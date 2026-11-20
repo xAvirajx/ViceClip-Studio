@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --font-main: "Montserrat", "Arial Black", -apple-system, sans-serif;
+        --accent: #FFE600;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: var(--font-main);
+        user-select: none;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        background: transparent;
+      }
+
+      /* Progress Bar */
+      #progress_bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 6px;
+        width: 0%;
+        background: linear-gradient(90deg, #FFE600, #FFE600);
+        box-shadow: 0 0 12px #FFE600;
+        z-index: 900;
+      }
+
+      /* Watermark @handle */
+      #watermark {
+        position: absolute;
+        top: 50px;
+        right: 45px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        color: #FFFFFF;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        backdrop-filter: blur(8px);
+        z-index: 500;
+      }
+
+      /* Hook Banner */
+      #hook_banner {
+        position: absolute;
+        top: 320px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 960px;
+        background: rgba(14, 14, 18, 0.90);
+        border: 3px solid var(--accent);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 230, 0, 0.25);
+        border-radius: 24px;
+        padding: 18px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 600;
+      }
+      #hook_tag {
+        background: var(--accent);
+        color: #000000;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 4px 14px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+      #hook_text {
+        color: #FFFFFF;
+        font-size: 46px;
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        text-shadow: 0 3px 6px rgba(0, 0, 0, 0.8);
+      }
+
+      /* Subtitles Container */
+      #subtitles_container {
+        position: absolute;
+        top: 1520px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 700;
+      }
+      .caption-chunk {
+        position: absolute;
+        width: 92%;
+        text-align: center;
+        opacity: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .caption-word {
+        display: inline-block;
+        font-size: 68px;
+        font-weight: 900;
+        color: #FFFFFF;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        text-shadow: 0 4px 0 #000000, 0 8px 16px rgba(0, 0, 0, 0.85);
+        -webkit-text-stroke: 3px #000000;
+        transform-origin: center bottom;
+      }
+
+      /* Impact Words */
+      .impact-hit {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        z-index: 800;
+        pointer-events: none;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .impact-text {
+        font-size: 150px;
+        font-weight: 900;
+        color: #FFE600;
+        text-transform: uppercase;
+        letter-spacing: -0.03em;
+        -webkit-text-stroke: 5px #000000;
+        text-shadow: 0 0 35px rgba(255, 230, 0, 0.8), 0 10px 24px rgba(0,0,0,0.9);
+      }
+
+      /* Stacked Repeating Text Wall */
+      .stacked-text-wall {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-5deg);
+        width: 120%;
+        opacity: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        pointer-events: none;
+        z-index: 750;
+        overflow: hidden;
+      }
+      .wall-row {
+        font-size: 78px;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+        -webkit-text-stroke: 3px #000000;
+      }
+
+      /* Fullscreen Flash */
+      #flash_overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #FFFFFF;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 850;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="12.000"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div id="progress_bar"></div>
+      <div id="watermark">
+        <span>🎬</span>
+        <span>@gamerfleet</span>
+      </div>
+
+      <div id="hook_banner">
+        <div id="hook_tag">🔥 VIRAL HOOK</div>
+        <div id="hook_text">WHEN THE CLUTCH GOES WRONG 💀</div>
+      </div>
+
+      
+        <div id="stacked_text_wall" class="stacked-text-wall">
+          <div class="wall-row wall-left" style="color: #FFE600;">BAWAL SCENE · BAWAL SCENE · BAWAL SCENE · BAWAL SCENE</div><div class="wall-row wall-right" style="color: #FFFFFF;">BAWAL SCENE · BAWAL SCENE · BAWAL SCENE · BAWAL SCENE</div><div class="wall-row wall-left" style="color: #FFE600;">BAWAL SCENE · BAWAL SCENE · BAWAL SCENE · BAWAL SCENE</div><div class="wall-row wall-right" style="color: #FFFFFF;">BAWAL SCENE · BAWAL SCENE · BAWAL SCENE · BAWAL SCENE</div><div class="wall-row wall-left" style="color: #FFE600;">BAWAL SCENE · BAWAL SCENE · BAWAL SCENE · BAWAL SCENE</div>
+        </div>
+        
+
+      <div id="subtitles_container">
+        
+        <div class="caption-chunk" id="chunk_0" data-start="0.0" data-end="1.46">
+          <span class="caption-word" id="w_0_0">VIRAL</span>
+        </div>
+        
+      </div>
+
+      
+        <div class="impact-hit" id="impact_0">
+          <span class="impact-text">VIRAL</span>
+        </div>
+        
+
+      <div id="flash_overlay"></div>
+    </div>
+
+    <script>
+      
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // 1. Progress Bar
+    tl.fromTo("#progress_bar", 
+      { width: "0%" }, 
+      { width: "100%", duration: 12.000, ease: "none" }, 
+      0
+    );
+
+    // 2. Hook Banner Animation (0.0s to 3.40s)
+    tl.fromTo("#hook_banner",
+      { y: -120, opacity: 0, scale: 0.85 },
+      { y: 0, opacity: 1, scale: 1.0, duration: 0.38, ease: "back.out(1.7)" },
+      0.08
+    );
+    tl.to("#hook_banner",
+      { y: -60, opacity: 0, scale: 0.92, duration: 0.28, ease: "power2.in" },
+      3.120
+    );
+
+    // Flash-through-white at hook banner transition
+    tl.fromTo("#flash_overlay",
+      { opacity: 0 },
+      { opacity: 0.85, duration: 0.04, yoyo: true, repeat: 1, ease: "power1.inOut" },
+      3.120
+    );
+    
+    // Stacked Text Wall Animation
+    tl.fromTo("#stacked_text_wall",
+      { opacity: 0, scale: 1.15 },
+      { opacity: 1, scale: 1.0, duration: 0.12, ease: "power3.out" },
+      3.200
+    );
+    tl.to(".wall-left", { x: -180, duration: 0.650, ease: "none" }, 3.200);
+    tl.to(".wall-right", { x: 180, duration: 0.650, ease: "none" }, 3.200);
+    tl.to("#stacked_text_wall",
+      { opacity: 0, duration: 0.10, ease: "power2.in" },
+      3.750
+    );
+    
+    // Chunk 0
+    tl.fromTo("#chunk_0",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      0.000
+    );
+    tl.to("#chunk_0",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      1.460
+    );
+    
+    tl.fromTo("#w_0_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FFE600", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      0.000
+    );
+    tl.to("#w_0_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      1.460
+    );
+    
+    // Center Impact Word: VIRAL
+    tl.fromTo("#impact_0",
+      { opacity: 0, scale: 1.35, rotation: -4 },
+      { opacity: 1, scale: 1.0, rotation: 0, duration: 0.09, ease: "elastic.out(1, 0.4)" },
+      0.000
+    );
+    tl.to("#impact_0",
+      { opacity: 0, scale: 0.85, duration: 0.08, ease: "power2.in" },
+      1.460
+    );
+    
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+    
+    </script>
+  </body>
+</html>

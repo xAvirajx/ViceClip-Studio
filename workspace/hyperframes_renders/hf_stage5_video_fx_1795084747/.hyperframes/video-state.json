@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "historyId": "f7bdfe56-4220-4665-ac92-6c5cf66d4fde",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "hyperframes.json": {
+      "hash": "0d87045c83d8c1d3e315dab1b79aceee43a7a7397c619f5cf309f83b7e0126d9",
+      "content": "C:\\Users\\hp\\.cache\\hyperframes\\history\\f7bdfe56-4220-4665-ac92-6c5cf66d4fde\\blobs\\0d\\0d87045c83d8c1d3e315dab1b79aceee43a7a7397c619f5cf309f83b7e0126d9"
+    },
+    "index.html": {
+      "hash": "6c19e19c968e127a0dbd0d6cac60e9e2b862576ec7661a15355ed3444e29f9d9",
+      "content": "C:\\Users\\hp\\.cache\\hyperframes\\history\\f7bdfe56-4220-4665-ac92-6c5cf66d4fde\\blobs\\6c\\6c19e19c968e127a0dbd0d6cac60e9e2b862576ec7661a15355ed3444e29f9d9"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "6241320b-eca2-4bad-88d5-8aec024e8096",
+      "completedAt": 1795084799901,
+      "output": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\hyperframes_renders\\hf_stage5_video_fx_1795084747\\overlay_alpha.webm",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

@@ -1,0 +1,50 @@
+{
+  "job_id": "job_meme_proof_1795156125",
+  "clip_id": "SPRINT6_VIRAL_MEME",
+  "status": "FAILED",
+  "percent": 68,
+  "current_stage": "fx_and_audio_mix",
+  "message": "Failed: FFmpeg native kinetic overlay and subtitle burning failed for stage5_video_fx.mp4!",
+  "preview_frame_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_meme_proof_1795156125_stage3.jpg",
+  "stages": {
+    "hook_teaser": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Cold-open teaser placed cleanly at 00:00",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_meme_proof_1795156125_stage1.jpg"
+    },
+    "dead_air_cut": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Tightened: 26.8s -> 25.7s (2 cuts)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_meme_proof_1795156125_stage2.jpg"
+    },
+    "smart_ratio": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Framed ratio: 9:16_split (Hook Y: 730, Caption Y: 1460)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_meme_proof_1795156125_stage3.jpg"
+    },
+    "aligned_captions": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Aligned 134 words (45 dynamic cards, 2 center impact hits)"
+    },
+    "fx_and_audio_mix": {
+      "status": "RUNNING",
+      "percent": 0,
+      "message": "Applying 'Meme Chaos / Hinglish Comedy' FX, snap zooms & broadcast audio ducking..."
+    },
+    "thumbnail_and_metadata": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    }
+  },
+  "output_video": "",
+  "thumbnail_path": "",
+  "metadata_path": "",
+  "error": "FFmpeg native kinetic overlay and subtitle burning failed for stage5_video_fx.mp4!",
+  "created_at": 1795156125.4079921,
+  "updated_at": 1795156366.8974025
+}

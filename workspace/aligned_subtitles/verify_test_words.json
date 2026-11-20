@@ -1,0 +1,483 @@
+{
+  "trimmed_video": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\aligned_subtitles\\verify_test_trimmed.mp4",
+  "duration": 15.066667,
+  "word_count": 28,
+  "chunk_count": 10,
+  "words": [
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 8.15,
+      "end": 8.83,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 8.83,
+      "end": 9.51,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 9.51,
+      "end": 10.01,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 10.01,
+      "end": 10.35,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 11.74,
+      "end": 12.56,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 12.56,
+      "end": 12.88,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 12.88,
+      "end": 13.6,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 13.6,
+      "end": 13.94,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 13.94,
+      "end": 14.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 14.02,
+      "end": 14.16,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 14.16,
+      "end": 14.38,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 14.38,
+      "end": 14.76,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 14.76,
+      "end": 14.94,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 14.94,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छा",
+      "clean_word": "BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    },
+    {
+      "word": "बच्छ",
+      "clean_word": "BACHCHH",
+      "start": 15.02,
+      "end": 15.02,
+      "confidence": 0.95
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 8.15,
+      "end": 10.01,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 8.15,
+          "end": 8.83,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 8.83,
+          "end": 9.51,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 9.51,
+          "end": 10.01,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "text": "BACHCHHAA",
+      "start": 10.01,
+      "end": 10.35,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 10.01,
+          "end": 10.35,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 11.74,
+      "end": 13.6,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 11.74,
+          "end": 12.56,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 12.56,
+          "end": 12.88,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 12.88,
+          "end": 13.6,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 4,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 13.6,
+      "end": 14.16,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 13.6,
+          "end": 13.94,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 13.94,
+          "end": 14.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 14.02,
+          "end": 14.16,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 5,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 14.16,
+      "end": 14.94,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 14.16,
+          "end": 14.38,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 14.38,
+          "end": 14.76,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 14.76,
+          "end": 14.94,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 6,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 14.94,
+      "end": 15.02,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 14.94,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 7,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 8,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 9,
+      "text": "BACHCHHAA BACHCHHAA BACHCHHAA",
+      "start": 15.02,
+      "end": 15.02,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "chunk_id": 10,
+      "text": "BACHCHHAA BACHCHHAA BACHCHH",
+      "start": 15.02,
+      "end": 15.02,
+      "words": [
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छा",
+          "clean_word": "BACHCHHAA",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        },
+        {
+          "word": "बच्छ",
+          "clean_word": "BACHCHH",
+          "start": 15.02,
+          "end": 15.02,
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "ass_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\aligned_subtitles\\verify_test_captions.ass"
+}

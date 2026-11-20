@@ -1,0 +1,51 @@
+{
+  "job_id": "job_SPRINT7_MEME_CHAOS_1795163563",
+  "clip_id": "SPRINT7_MEME_CHAOS",
+  "status": "COMPLETED",
+  "percent": 100,
+  "current_stage": "completed",
+  "message": "Viral edit completed successfully",
+  "preview_frame_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT7_MEME_CHAOS_1795163563_stage5.jpg",
+  "stages": {
+    "hook_teaser": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Cold-open teaser placed cleanly at 00:00",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT7_MEME_CHAOS_1795163563_stage1.jpg"
+    },
+    "dead_air_cut": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Tightened: 26.8s -> 25.7s (2 cuts)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT7_MEME_CHAOS_1795163563_stage2.jpg"
+    },
+    "smart_ratio": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Framed ratio: 9:16_split (Hook Y: 730, Caption Y: 1460)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT7_MEME_CHAOS_1795163563_stage3.jpg"
+    },
+    "aligned_captions": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Aligned 134 words (45 dynamic cards, 2 center impact hits)"
+    },
+    "fx_and_audio_mix": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Style FX applied (ffmpeg_native) + mastered -15dB ducked BGM + SFX",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT7_MEME_CHAOS_1795163563_stage5.jpg"
+    },
+    "thumbnail_and_metadata": {
+      "status": "DONE",
+      "percent": 100,
+      "message": "High-CTR thumbnail & metadata generated"
+    }
+  },
+  "output_video": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\SPRINT7_MEME_CHAOS_viral.mp4",
+  "thumbnail_path": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\SPRINT7_MEME_CHAOS_thumb.jpg",
+  "metadata_path": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\SPRINT7_MEME_CHAOS_meta.json",
+  "error": null,
+  "created_at": 1795163563.226432,
+  "updated_at": 1795163870.656799
+}

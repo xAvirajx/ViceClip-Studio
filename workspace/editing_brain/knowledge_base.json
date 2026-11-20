@@ -1,0 +1,173 @@
+{
+  "brain_enabled": true,
+  "auto_apply": true,
+  "enabled": true,
+  "total_archetypes": 10,
+  "total_blueprints": 10,
+  "avg_cut_pace_sec": 1.45,
+  "preferred_hook_window": "1.5s - 2.2s",
+  "last_updated": "2026-11-20T17:41:26Z",
+  "blueprints": [
+    {
+      "id": "banter_comedy_engine",
+      "name": "Banter Comedy / GamerFleet Split",
+      "creator_reference": "@GAMERFLEETOG",
+      "file": "BANTER_COMEDY_ENGINE.md",
+      "presets": [
+        "meme_chaos",
+        "rage_funny",
+        "banter_comedy"
+      ],
+      "bgm_mood": "comedy_banter",
+      "framing_mode": "split_40_60_flush"
+    },
+    {
+      "id": "fps_clutch_beat_engine",
+      "name": "FPS Clutch / Regaltos Sigma Drift",
+      "creator_reference": "@SOUL_REGALTOS",
+      "file": "FPS_CLUTCH_BEAT_ENGINE.md",
+      "presets": [
+        "phonk_clutch",
+        "dark_sigma",
+        "esports_highlight"
+      ],
+      "bgm_mood": "phonk_clutch",
+      "framing_mode": "16_9_cinema_letterbox"
+    },
+    {
+      "id": "hype_story_montage_engine",
+      "name": "Hype Story / CarryMinati Chaos",
+      "creator_reference": "@CARRYMINATI",
+      "file": "HYPE_STORY_MONTAGE_ENGINE.md",
+      "presets": [
+        "hype_story",
+        "gta6_hype",
+        "nostalgia_edit"
+      ],
+      "bgm_mood": "cinematic_story",
+      "framing_mode": "full_bleed_action"
+    },
+    {
+      "id": "action_montage_engine",
+      "name": "Action Montage / Scout OP AMV",
+      "creator_reference": "@SCOUTOP",
+      "file": "ACTION_MONTAGE_ENGINE.md",
+      "presets": [
+        "montage_action",
+        "anime_amv",
+        "glitch_cyber"
+      ],
+      "bgm_mood": "montage_hype",
+      "framing_mode": "full_bleed_action"
+    },
+    {
+      "id": "luxury_cinematic_engine",
+      "name": "Dark Luxury / Alex Erwn Aesthetic",
+      "creator_reference": "@ALEXERWN",
+      "file": "LUXURY_CINEMATIC_ENGINE.md",
+      "presets": [
+        "luxury_cars",
+        "aesthetic_vlog"
+      ],
+      "bgm_mood": "dark_luxury",
+      "framing_mode": "4_5_luxury"
+    },
+    {
+      "id": "podcast_hero_word_engine",
+      "name": "Podcast Hero Word / Prakhar & Venture",
+      "creator_reference": "@PRVKHVR_VENTURE",
+      "file": "PODCAST_HERO_WORD_ENGINE.md",
+      "presets": [
+        "podcast_viral",
+        "story_narration"
+      ],
+      "bgm_mood": "emotional_podcast",
+      "framing_mode": "16_9_cinema_letterbox"
+    },
+    {
+      "id": "travel_ambient_drop_engine",
+      "name": "Travel Ambient Drop / Adriana Maria",
+      "creator_reference": "@ADRIANA_MARIA_",
+      "file": "TRAVEL_AMBIENT_DROP_ENGINE.md",
+      "presets": [
+        "cinematic_travel"
+      ],
+      "bgm_mood": "travel_upbeat",
+      "framing_mode": "full_bleed_action"
+    },
+    {
+      "id": "asmr_foley_discipline_engine",
+      "name": "ASMR Foley Discipline / Sahaj Gym",
+      "creator_reference": "@SAHAJ_7",
+      "file": "ASMR_FOLEY_DISCIPLINE_ENGINE.md",
+      "presets": [
+        "discipline_asmr",
+        "gym_lifestyle"
+      ],
+      "bgm_mood": "none",
+      "framing_mode": "full_bleed_action"
+    },
+    {
+      "id": "travel_lyric_drop_engine",
+      "name": "Travel Lyric Drop / Sunset Vlog",
+      "creator_reference": "@EUNNNND",
+      "file": "TRAVEL_LYRIC_DROP_ENGINE.md",
+      "presets": [
+        "vibrant_vlog",
+        "sunset_montage"
+      ],
+      "bgm_mood": "travel_upbeat",
+      "framing_mode": "full_bleed_action"
+    },
+    {
+      "id": "founder_depth_text_engine",
+      "name": "Founder Depth Text / ByFounders & 101x",
+      "creator_reference": "@byfounders_",
+      "file": "FOUNDER_DEPTH_TEXT_ENGINE.md",
+      "presets": [
+        "founder_depth",
+        "hormozi_hype",
+        "keynote_viral"
+      ],
+      "bgm_mood": "founder_dark_hiphop",
+      "framing_mode": "16_9_cinema_letterbox"
+    }
+  ],
+  "active_rules": [
+    {
+      "id": "rule_zero_divider_lines",
+      "name": "Zero Neon Divider Seams",
+      "rule": "Render split-screen gaming reels with 0px flush border; never use thick yellow/pink divider lines.",
+      "weight": 1.0,
+      "category": "framing"
+    },
+    {
+      "id": "rule_tighter_gameplay_crop",
+      "name": "1.10x Center-Biased Gameplay Crop",
+      "rule": "Crop bottom gameplay at 1.10x to eliminate GTA XP rank bars and in-game mission subtitles.",
+      "weight": 1.0,
+      "category": "framing"
+    },
+    {
+      "id": "rule_no_cluttered_hook_boxes",
+      "name": "Zero Amateur Hook Boxes",
+      "rule": "Eliminate box pills over gameplay; let natural speech, sound design, and clean captions drive retention.",
+      "weight": 1.0,
+      "category": "typography"
+    },
+    {
+      "id": "rule_vibrant_sigma_grade",
+      "name": "Vibrant High-Contrast Sigma Phonk Grade",
+      "rule": "Never crush shadows below mean brightness 30.0; use contrast=1.18:brightness=0.03:saturation=1.15.",
+      "weight": 1.0,
+      "category": "color"
+    },
+    {
+      "id": "rule_depth_text_compositing",
+      "name": "True Text-Behind-Person Depth Compositing",
+      "rule": "In founder and keynote reels, composite giant bold serif text behind the speaker's head and shoulders.",
+      "weight": 1.0,
+      "category": "depth"
+    }
+  ]
+}

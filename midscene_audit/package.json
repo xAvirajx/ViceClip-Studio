@@ -1,0 +1,20 @@
+{
+  "name": "midscene_audit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@midscene/web": "^1.18.1",
+    "@playwright/test": "^1.65.1",
+    "dotenv": "^18.0.10",
+    "playwright": "^1.65.1",
+    "tsx": "^4.23.15"
+  }
+}

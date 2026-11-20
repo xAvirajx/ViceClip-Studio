@@ -1,0 +1,2361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --font-main: "Montserrat", "Arial Black", -apple-system, sans-serif;
+        --accent: #FF2A55;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: var(--font-main);
+        user-select: none;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        background: transparent;
+      }
+
+      /* Progress Bar */
+      #progress_bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 6px;
+        width: 0%;
+        background: linear-gradient(90deg, #FFE600, #FF2A55);
+        box-shadow: 0 0 12px #FF2A55;
+        z-index: 900;
+      }
+
+      /* Watermark @handle */
+      #watermark {
+        position: absolute;
+        top: 50px;
+        right: 45px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        color: #FFFFFF;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        backdrop-filter: blur(8px);
+        z-index: 500;
+      }
+
+      /* Hook Banner */
+      #hook_banner {
+        position: absolute;
+        top: 730px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 960px;
+        background: rgba(14, 14, 18, 0.90);
+        border: 3px solid var(--accent);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 230, 0, 0.25);
+        border-radius: 24px;
+        padding: 18px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 600;
+      }
+      #hook_tag {
+        background: var(--accent);
+        color: #000000;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 4px 14px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+      #hook_text {
+        color: #FFFFFF;
+        font-size: 46px;
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        text-shadow: 0 3px 6px rgba(0, 0, 0, 0.8);
+      }
+
+      /* Subtitles Container */
+      #subtitles_container {
+        position: absolute;
+        top: 1460px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 700;
+      }
+      .caption-chunk {
+        position: absolute;
+        width: 92%;
+        text-align: center;
+        opacity: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .caption-word {
+        display: inline-block;
+        font-size: 68px;
+        font-weight: 900;
+        color: #FFFFFF;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        text-shadow: 0 4px 0 #000000, 0 8px 16px rgba(0, 0, 0, 0.85);
+        -webkit-text-stroke: 3px #000000;
+        transform-origin: center bottom;
+      }
+
+      /* Impact Words */
+      .impact-hit {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        z-index: 800;
+        pointer-events: none;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .impact-text {
+        font-size: 150px;
+        font-weight: 900;
+        color: #FFE600;
+        text-transform: uppercase;
+        letter-spacing: -0.03em;
+        -webkit-text-stroke: 5px #000000;
+        text-shadow: 0 0 35px rgba(255, 230, 0, 0.8), 0 10px 24px rgba(0,0,0,0.9);
+      }
+
+      /* Stacked Repeating Text Wall */
+      .stacked-text-wall {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-5deg);
+        width: 120%;
+        opacity: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        pointer-events: none;
+        z-index: 750;
+        overflow: hidden;
+      }
+      .wall-row {
+        font-size: 78px;
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+        -webkit-text-stroke: 3px #000000;
+      }
+
+      /* Fullscreen Flash */
+      #flash_overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #FFFFFF;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 850;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="27.567"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div id="progress_bar"></div>
+      <div id="watermark">
+        <span>🎬</span>
+        <span>@gamerfleet</span>
+      </div>
+
+      <div id="hook_banner">
+        <div id="hook_tag">🔥 VIRAL HOOK</div>
+        <div id="hook_text">HELICOPTER PAIDAL JAANA</div>
+      </div>
+
+      
+        <div id="stacked_text_wall" class="stacked-text-wall">
+          <div class="wall-row wall-left" style="color: #FF2A55;">CLUTCH GOD · CLUTCH GOD · CLUTCH GOD · CLUTCH GOD</div><div class="wall-row wall-right" style="color: #FFFFFF;">CLUTCH GOD · CLUTCH GOD · CLUTCH GOD · CLUTCH GOD</div><div class="wall-row wall-left" style="color: #FF2A55;">CLUTCH GOD · CLUTCH GOD · CLUTCH GOD · CLUTCH GOD</div><div class="wall-row wall-right" style="color: #FFFFFF;">CLUTCH GOD · CLUTCH GOD · CLUTCH GOD · CLUTCH GOD</div><div class="wall-row wall-left" style="color: #FF2A55;">CLUTCH GOD · CLUTCH GOD · CLUTCH GOD · CLUTCH GOD</div>
+        </div>
+        
+
+      <div id="subtitles_container">
+        
+        <div class="caption-chunk" id="chunk_0" data-start="0.0" data-end="0.879">
+          <span class="caption-word" id="w_0_0">ARRE</span> <span class="caption-word" id="w_0_1">TERI</span> <span class="caption-word" id="w_0_2">HELICOPTER</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_1" data-start="0.881" data-end="2.224">
+          <span class="caption-word" id="w_1_0">KABHI</span> <span class="caption-word" id="w_1_1">BAATCHEET</span> <span class="caption-word" id="w_1_2">NAHI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_2" data-start="2.224" data-end="3.923">
+          <span class="caption-word" id="w_2_0">YARA</span> <span class="caption-word" id="w_2_1">HELICOPTER</span> <span class="caption-word" id="w_2_2">REQUEST</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_3" data-start="3.924" data-end="5.01">
+          <span class="caption-word" id="w_3_0">NAHI</span> <span class="caption-word" id="w_3_1">AA</span> <span class="caption-word" id="w_3_2">RAHA</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_4" data-start="5.01" data-end="5.79">
+          <span class="caption-word" id="w_4_0">BHAI</span> <span class="caption-word" id="w_4_1">HELICOPTER</span> <span class="caption-word" id="w_4_2">PAIDAL</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_5" data-start="5.79" data-end="6.318">
+          <span class="caption-word" id="w_5_0">JAANA</span> <span class="caption-word" id="w_5_1">PAE</span> <span class="caption-word" id="w_5_2">ARRE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_6" data-start="6.318" data-end="6.869">
+          <span class="caption-word" id="w_6_0">BOAT</span> <span class="caption-word" id="w_6_1">TOH</span> <span class="caption-word" id="w_6_2">VO</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_7" data-start="6.869" data-end="7.467">
+          <span class="caption-word" id="w_7_0">HO</span> <span class="caption-word" id="w_7_1">JATI</span> <span class="caption-word" id="w_7_2">HAI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_8" data-start="7.468" data-end="8.253">
+          <span class="caption-word" id="w_8_0">NA</span> <span class="caption-word" id="w_8_1">KOSA</span> <span class="caption-word" id="w_8_2">KA</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_9" data-start="8.253" data-end="9.13">
+          <span class="caption-word" id="w_9_0">SERVICE</span> <span class="caption-word" id="w_9_1">BHI</span> <span class="caption-word" id="w_9_2">ACHHA</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_10" data-start="9.13" data-end="10.829">
+          <span class="caption-word" id="w_10_0">ARRE</span> <span class="caption-word" id="w_10_1">BHAI</span> <span class="caption-word" id="w_10_2">KYA</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_11" data-start="10.829" data-end="12.162">
+          <span class="caption-word" id="w_11_0">MAIN</span> <span class="caption-word" id="w_11_1">MANGWA</span> <span class="caption-word" id="w_11_2">DOON</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_12" data-start="12.162" data-end="12.763">
+          <span class="caption-word" id="w_12_0">HELICOPTER</span> <span class="caption-word" id="w_12_1">BHAI</span> <span class="caption-word" id="w_12_2">TUM</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_13" data-start="12.763" data-end="13.19">
+          <span class="caption-word" id="w_13_0">IGI</span> <span class="caption-word" id="w_13_1">MEIN</span> <span class="caption-word" id="w_13_2">KAISE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_14" data-start="13.19" data-end="13.509">
+          <span class="caption-word" id="w_14_0">TAP</span> <span class="caption-word" id="w_14_1">KE</span> <span class="caption-word" id="w_14_2">AATE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_15" data-start="13.509" data-end="16.051">
+          <span class="caption-word" id="w_15_0">HO</span> <span class="caption-word" id="w_15_1">ANDAR</span> <span class="caption-word" id="w_15_2">YES</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_16" data-start="16.051" data-end="17.978">
+          <span class="caption-word" id="w_16_0">SIR</span> <span class="caption-word" id="w_16_1">BHAI</span> <span class="caption-word" id="w_16_2">VO</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_17" data-start="17.978" data-end="18.649">
+          <span class="caption-word" id="w_17_0">ROPE</span> <span class="caption-word" id="w_17_1">HOTI</span> <span class="caption-word" id="w_17_2">HAI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_18" data-start="18.649" data-end="19.337">
+          <span class="caption-word" id="w_18_0">EK</span> <span class="caption-word" id="w_18_1">ROPE</span> <span class="caption-word" id="w_18_2">HOTI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_19" data-start="19.358" data-end="20.033">
+          <span class="caption-word" id="w_19_0">HAI</span> <span class="caption-word" id="w_19_1">UDHAR</span> <span class="caption-word" id="w_19_2">TOWER</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_20" data-start="20.033" data-end="20.825">
+          <span class="caption-word" id="w_20_0">PE</span> <span class="caption-word" id="w_20_1">CHADH</span> <span class="caption-word" id="w_20_2">KE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_21" data-start="20.825" data-end="21.688">
+          <span class="caption-word" id="w_21_0">ROPE</span> <span class="caption-word" id="w_21_1">SE</span> <span class="caption-word" id="w_21_2">AATE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_22" data-start="21.728" data-end="22.689">
+          <span class="caption-word" id="w_22_0">HAIN</span> <span class="caption-word" id="w_22_1">ANDAR</span> <span class="caption-word" id="w_22_2">HANSI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_23" data-start="22.689" data-end="23.713">
+          <span class="caption-word" id="w_23_0">ROPE</span> <span class="caption-word" id="w_23_1">DHOONDHNI</span> <span class="caption-word" id="w_23_2">PADEGI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_24" data-start="23.714" data-end="24.75">
+          <span class="caption-word" id="w_24_0">BHAI</span> <span class="caption-word" id="w_24_1">JAB</span> <span class="caption-word" id="w_24_2">VAISE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_25" data-start="24.75" data-end="25.23">
+          <span class="caption-word" id="w_25_0">JA</span> <span class="caption-word" id="w_25_1">RAHE</span> <span class="caption-word" id="w_25_2">THE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_26" data-start="25.23" data-end="25.692">
+          <span class="caption-word" id="w_26_0">MUMBAI</span> <span class="caption-word" id="w_26_1">TAB</span> <span class="caption-word" id="w_26_2">TOH</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_27" data-start="25.692" data-end="26.119">
+          <span class="caption-word" id="w_27_0">TUM</span> <span class="caption-word" id="w_27_1">KAH</span> <span class="caption-word" id="w_27_2">RAHE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_28" data-start="26.119" data-end="26.481">
+          <span class="caption-word" id="w_28_0">THE</span> <span class="caption-word" id="w_28_1">MAIN</span> <span class="caption-word" id="w_28_2">AISE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_29" data-start="26.481" data-end="27.105">
+          <span class="caption-word" id="w_29_0">AAYA</span> <span class="caption-word" id="w_29_1">TAP</span> <span class="caption-word" id="w_29_2">HOON</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_30" data-start="27.105" data-end="27.567">
+          <span class="caption-word" id="w_30_0">DEEWAR</span> <span class="caption-word" id="w_30_1">KE</span> <span class="caption-word" id="w_30_2">DEEWAR</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_31" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_31_0">YE</span> <span class="caption-word" id="w_31_1">RAHA</span> <span class="caption-word" id="w_31_2">DARWAZA</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_32" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_32_0">MIL</span> <span class="caption-word" id="w_32_1">GAYA</span> <span class="caption-word" id="w_32_2">HAN</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_33" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_33_0">IGI</span> <span class="caption-word" id="w_33_1">YE</span> <span class="caption-word" id="w_33_2">MEIN</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_34" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_34_0">YE</span> <span class="caption-word" id="w_34_1">KYA</span> <span class="caption-word" id="w_34_2">HO</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_35" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_35_0">RAHA</span> <span class="caption-word" id="w_35_1">HAI</span> <span class="caption-word" id="w_35_2">MUMBAI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_36" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_36_0">MEIN</span> <span class="caption-word" id="w_36_1">DEEWAR</span> <span class="caption-word" id="w_36_2">ACHHA</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_37" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_37_0">IGI</span> <span class="caption-word" id="w_37_1">BOL</span> <span class="caption-word" id="w_37_2">RAHE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_38" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_38_0">HO</span> <span class="caption-word" id="w_38_1">AAP</span> <span class="caption-word" id="w_38_2">MERE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_39" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_39_0">KO</span> <span class="caption-word" id="w_39_1">LAGA</span> <span class="caption-word" id="w_39_2">IGI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_40" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_40_0">BOL</span> <span class="caption-word" id="w_40_1">RAHE</span> <span class="caption-word" id="w_40_2">HO</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_41" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_41_0">AAP</span> <span class="caption-word" id="w_41_1">IGI</span> <span class="caption-word" id="w_41_2">ARRE</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_42" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_42_0">NAHI</span> <span class="caption-word" id="w_42_1">SAMAJHE</span> <span class="caption-word" id="w_42_2">NAHI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_43" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_43_0">DO</span> <span class="caption-word" id="w_43_1">IGI</span> <span class="caption-word" id="w_43_2">HAI</span>
+        </div>
+        
+        <div class="caption-chunk" id="chunk_44" data-start="27.517" data-end="27.567">
+          <span class="caption-word" id="w_44_0">NA</span> <span class="caption-word" id="w_44_1">BHAI</span>
+        </div>
+        
+      </div>
+
+      
+        <div class="impact-hit" id="impact_0">
+          <span class="impact-text">BHAI</span>
+        </div>
+        
+        <div class="impact-hit" id="impact_1">
+          <span class="impact-text">BHAI</span>
+        </div>
+        
+        <div class="impact-hit" id="impact_2">
+          <span class="impact-text">BHAI</span>
+        </div>
+        
+        <div class="impact-hit" id="impact_3">
+          <span class="impact-text">BHAI</span>
+        </div>
+        
+
+      <div id="flash_overlay"></div>
+    </div>
+
+    <script>
+      
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // 1. Progress Bar
+    tl.fromTo("#progress_bar", 
+      { width: "0%" }, 
+      { width: "100%", duration: 27.567, ease: "none" }, 
+      0
+    );
+
+    // 2. Hook Banner Animation (0.0s to 3.40s)
+    tl.fromTo("#hook_banner",
+      { y: -120, opacity: 0, scale: 0.85 },
+      { y: 0, opacity: 1, scale: 1.0, duration: 0.38, ease: "back.out(1.7)" },
+      0.08
+    );
+    tl.to("#hook_banner",
+      { y: -60, opacity: 0, scale: 0.92, duration: 0.28, ease: "power2.in" },
+      3.120
+    );
+
+    // Flash-through-white at hook banner transition
+    tl.fromTo("#flash_overlay",
+      { opacity: 0 },
+      { opacity: 0.85, duration: 0.04, yoyo: true, repeat: 1, ease: "power1.inOut" },
+      3.120
+    );
+    
+    // Stacked Text Wall Animation
+    tl.fromTo("#stacked_text_wall",
+      { opacity: 0, scale: 1.15 },
+      { opacity: 1, scale: 1.0, duration: 0.12, ease: "power3.out" },
+      3.200
+    );
+    tl.to(".wall-left", { x: -180, duration: 0.650, ease: "none" }, 3.200);
+    tl.to(".wall-right", { x: 180, duration: 0.650, ease: "none" }, 3.200);
+    tl.to("#stacked_text_wall",
+      { opacity: 0, duration: 0.10, ease: "power2.in" },
+      3.750
+    );
+    
+    // Chunk 0
+    tl.fromTo("#chunk_0",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      0.000
+    );
+    tl.to("#chunk_0",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      0.879
+    );
+    
+    tl.fromTo("#w_0_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      0.000
+    );
+    tl.to("#w_0_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      0.100
+    );
+    
+    tl.fromTo("#w_0_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      0.100
+    );
+    tl.to("#w_0_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      0.490
+    );
+    
+    tl.fromTo("#w_0_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      0.490
+    );
+    tl.to("#w_0_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      0.879
+    );
+    
+    // Chunk 1
+    tl.fromTo("#chunk_1",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      0.881
+    );
+    tl.to("#chunk_1",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      2.224
+    );
+    
+    tl.fromTo("#w_1_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      0.881
+    );
+    tl.to("#w_1_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      1.269
+    );
+    
+    tl.fromTo("#w_1_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      1.269
+    );
+    tl.to("#w_1_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      1.658
+    );
+    
+    tl.fromTo("#w_1_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      1.658
+    );
+    tl.to("#w_1_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      2.224
+    );
+    
+    // Chunk 2
+    tl.fromTo("#chunk_2",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      2.224
+    );
+    tl.to("#chunk_2",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      3.923
+    );
+    
+    tl.fromTo("#w_2_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      2.224
+    );
+    tl.to("#w_2_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      2.790
+    );
+    
+    tl.fromTo("#w_2_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      2.791
+    );
+    tl.to("#w_2_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      3.357
+    );
+    
+    tl.fromTo("#w_2_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      3.357
+    );
+    tl.to("#w_2_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      3.923
+    );
+    
+    // Chunk 3
+    tl.fromTo("#chunk_3",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      3.924
+    );
+    tl.to("#chunk_3",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      5.010
+    );
+    
+    tl.fromTo("#w_3_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      3.924
+    );
+    tl.to("#w_3_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      4.490
+    );
+    
+    tl.fromTo("#w_3_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      4.490
+    );
+    tl.to("#w_3_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      4.750
+    );
+    
+    tl.fromTo("#w_3_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      4.750
+    );
+    tl.to("#w_3_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      5.010
+    );
+    
+    // Chunk 4
+    tl.fromTo("#chunk_4",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      5.010
+    );
+    tl.to("#chunk_4",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      5.790
+    );
+    
+    tl.fromTo("#w_4_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      5.010
+    );
+    tl.to("#w_4_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      5.270
+    );
+    
+    tl.fromTo("#w_4_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      5.270
+    );
+    tl.to("#w_4_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      5.530
+    );
+    
+    tl.fromTo("#w_4_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      5.530
+    );
+    tl.to("#w_4_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      5.790
+    );
+    
+    // Chunk 5
+    tl.fromTo("#chunk_5",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      5.790
+    );
+    tl.to("#chunk_5",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      6.318
+    );
+    
+    tl.fromTo("#w_5_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      5.790
+    );
+    tl.to("#w_5_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      5.966
+    );
+    
+    tl.fromTo("#w_5_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      5.966
+    );
+    tl.to("#w_5_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      6.142
+    );
+    
+    tl.fromTo("#w_5_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      6.142
+    );
+    tl.to("#w_5_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      6.318
+    );
+    
+    // Chunk 6
+    tl.fromTo("#chunk_6",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      6.318
+    );
+    tl.to("#chunk_6",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      6.869
+    );
+    
+    tl.fromTo("#w_6_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      6.318
+    );
+    tl.to("#w_6_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      6.494
+    );
+    
+    tl.fromTo("#w_6_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      6.494
+    );
+    tl.to("#w_6_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      6.670
+    );
+    
+    tl.fromTo("#w_6_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      6.670
+    );
+    tl.to("#w_6_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      6.869
+    );
+    
+    // Chunk 7
+    tl.fromTo("#chunk_7",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      6.869
+    );
+    tl.to("#chunk_7",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      7.467
+    );
+    
+    tl.fromTo("#w_7_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      6.869
+    );
+    tl.to("#w_7_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      7.068
+    );
+    
+    tl.fromTo("#w_7_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      7.069
+    );
+    tl.to("#w_7_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      7.268
+    );
+    
+    tl.fromTo("#w_7_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      7.268
+    );
+    tl.to("#w_7_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      7.467
+    );
+    
+    // Chunk 8
+    tl.fromTo("#chunk_8",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      7.468
+    );
+    tl.to("#chunk_8",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      8.253
+    );
+    
+    tl.fromTo("#w_8_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      7.468
+    );
+    tl.to("#w_8_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      7.667
+    );
+    
+    tl.fromTo("#w_8_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      7.667
+    );
+    tl.to("#w_8_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      7.960
+    );
+    
+    tl.fromTo("#w_8_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      7.960
+    );
+    tl.to("#w_8_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      8.253
+    );
+    
+    // Chunk 9
+    tl.fromTo("#chunk_9",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      8.253
+    );
+    tl.to("#chunk_9",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      9.130
+    );
+    
+    tl.fromTo("#w_9_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      8.253
+    );
+    tl.to("#w_9_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      8.545
+    );
+    
+    tl.fromTo("#w_9_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      8.545
+    );
+    tl.to("#w_9_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      8.838
+    );
+    
+    tl.fromTo("#w_9_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      8.838
+    );
+    tl.to("#w_9_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      9.130
+    );
+    
+    // Chunk 10
+    tl.fromTo("#chunk_10",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      9.130
+    );
+    tl.to("#chunk_10",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      10.829
+    );
+    
+    tl.fromTo("#w_10_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      9.130
+    );
+    tl.to("#w_10_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      9.696
+    );
+    
+    tl.fromTo("#w_10_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      9.696
+    );
+    tl.to("#w_10_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      10.262
+    );
+    
+    tl.fromTo("#w_10_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      10.263
+    );
+    tl.to("#w_10_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      10.829
+    );
+    
+    // Chunk 11
+    tl.fromTo("#chunk_11",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      10.829
+    );
+    tl.to("#chunk_11",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      12.162
+    );
+    
+    tl.fromTo("#w_11_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      10.829
+    );
+    tl.to("#w_11_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      11.395
+    );
+    
+    tl.fromTo("#w_11_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      11.396
+    );
+    tl.to("#w_11_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      11.962
+    );
+    
+    tl.fromTo("#w_11_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      11.962
+    );
+    tl.to("#w_11_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      12.162
+    );
+    
+    // Chunk 12
+    tl.fromTo("#chunk_12",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      12.162
+    );
+    tl.to("#chunk_12",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      12.763
+    );
+    
+    tl.fromTo("#w_12_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      12.162
+    );
+    tl.to("#w_12_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      12.362
+    );
+    
+    tl.fromTo("#w_12_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      12.362
+    );
+    tl.to("#w_12_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      12.562
+    );
+    
+    tl.fromTo("#w_12_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      12.563
+    );
+    tl.to("#w_12_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      12.763
+    );
+    
+    // Chunk 13
+    tl.fromTo("#chunk_13",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      12.763
+    );
+    tl.to("#chunk_13",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      13.190
+    );
+    
+    tl.fromTo("#w_13_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      12.763
+    );
+    tl.to("#w_13_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      12.963
+    );
+    
+    tl.fromTo("#w_13_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      12.963
+    );
+    tl.to("#w_13_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      13.083
+    );
+    
+    tl.fromTo("#w_13_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      13.083
+    );
+    tl.to("#w_13_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      13.190
+    );
+    
+    // Chunk 14
+    tl.fromTo("#chunk_14",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      13.190
+    );
+    tl.to("#chunk_14",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      13.509
+    );
+    
+    tl.fromTo("#w_14_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      13.190
+    );
+    tl.to("#w_14_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      13.296
+    );
+    
+    tl.fromTo("#w_14_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      13.296
+    );
+    tl.to("#w_14_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      13.403
+    );
+    
+    tl.fromTo("#w_14_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      13.403
+    );
+    tl.to("#w_14_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      13.509
+    );
+    
+    // Chunk 15
+    tl.fromTo("#chunk_15",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      13.509
+    );
+    tl.to("#chunk_15",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      16.051
+    );
+    
+    tl.fromTo("#w_15_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      13.509
+    );
+    tl.to("#w_15_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      14.348
+    );
+    
+    tl.fromTo("#w_15_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      14.348
+    );
+    tl.to("#w_15_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      15.200
+    );
+    
+    tl.fromTo("#w_15_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      15.200
+    );
+    tl.to("#w_15_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      16.051
+    );
+    
+    // Chunk 16
+    tl.fromTo("#chunk_16",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      16.051
+    );
+    tl.to("#chunk_16",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      17.978
+    );
+    
+    tl.fromTo("#w_16_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      16.051
+    );
+    tl.to("#w_16_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      16.903
+    );
+    
+    tl.fromTo("#w_16_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      16.903
+    );
+    tl.to("#w_16_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      17.754
+    );
+    
+    tl.fromTo("#w_16_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      17.754
+    );
+    tl.to("#w_16_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      17.978
+    );
+    
+    // Chunk 17
+    tl.fromTo("#chunk_17",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      17.978
+    );
+    tl.to("#chunk_17",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      18.649
+    );
+    
+    tl.fromTo("#w_17_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      17.978
+    );
+    tl.to("#w_17_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      18.202
+    );
+    
+    tl.fromTo("#w_17_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      18.202
+    );
+    tl.to("#w_17_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      18.426
+    );
+    
+    tl.fromTo("#w_17_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      18.426
+    );
+    tl.to("#w_17_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      18.649
+    );
+    
+    // Chunk 18
+    tl.fromTo("#chunk_18",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      18.649
+    );
+    tl.to("#chunk_18",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      19.337
+    );
+    
+    tl.fromTo("#w_18_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      18.649
+    );
+    tl.to("#w_18_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      18.873
+    );
+    
+    tl.fromTo("#w_18_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      18.873
+    );
+    tl.to("#w_18_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      19.105
+    );
+    
+    tl.fromTo("#w_18_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      19.105
+    );
+    tl.to("#w_18_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      19.337
+    );
+    
+    // Chunk 19
+    tl.fromTo("#chunk_19",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      19.358
+    );
+    tl.to("#chunk_19",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      20.033
+    );
+    
+    tl.fromTo("#w_19_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      19.358
+    );
+    tl.to("#w_19_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      19.569
+    );
+    
+    tl.fromTo("#w_19_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      19.569
+    );
+    tl.to("#w_19_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      19.801
+    );
+    
+    tl.fromTo("#w_19_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      19.801
+    );
+    tl.to("#w_19_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      20.033
+    );
+    
+    // Chunk 20
+    tl.fromTo("#chunk_20",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      20.033
+    );
+    tl.to("#chunk_20",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      20.825
+    );
+    
+    tl.fromTo("#w_20_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      20.033
+    );
+    tl.to("#w_20_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      20.297
+    );
+    
+    tl.fromTo("#w_20_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      20.297
+    );
+    tl.to("#w_20_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      20.561
+    );
+    
+    tl.fromTo("#w_20_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      20.561
+    );
+    tl.to("#w_20_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      20.825
+    );
+    
+    // Chunk 21
+    tl.fromTo("#chunk_21",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      20.825
+    );
+    tl.to("#chunk_21",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      21.688
+    );
+    
+    tl.fromTo("#w_21_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      20.825
+    );
+    tl.to("#w_21_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      21.089
+    );
+    
+    tl.fromTo("#w_21_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      21.089
+    );
+    tl.to("#w_21_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      21.353
+    );
+    
+    tl.fromTo("#w_21_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      21.353
+    );
+    tl.to("#w_21_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      21.688
+    );
+    
+    // Chunk 22
+    tl.fromTo("#chunk_22",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      21.728
+    );
+    tl.to("#chunk_22",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      22.689
+    );
+    
+    tl.fromTo("#w_22_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      21.728
+    );
+    tl.to("#w_22_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      22.022
+    );
+    
+    tl.fromTo("#w_22_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      22.022
+    );
+    tl.to("#w_22_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      22.356
+    );
+    
+    tl.fromTo("#w_22_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      22.356
+    );
+    tl.to("#w_22_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      22.689
+    );
+    
+    // Chunk 23
+    tl.fromTo("#chunk_23",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      22.689
+    );
+    tl.to("#chunk_23",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      23.713
+    );
+    
+    tl.fromTo("#w_23_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      22.689
+    );
+    tl.to("#w_23_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      23.023
+    );
+    
+    tl.fromTo("#w_23_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      23.023
+    );
+    tl.to("#w_23_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      23.368
+    );
+    
+    tl.fromTo("#w_23_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      23.368
+    );
+    tl.to("#w_23_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      23.713
+    );
+    
+    // Chunk 24
+    tl.fromTo("#chunk_24",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      23.714
+    );
+    tl.to("#chunk_24",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      24.750
+    );
+    
+    tl.fromTo("#w_24_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      23.714
+    );
+    tl.to("#w_24_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      24.059
+    );
+    
+    tl.fromTo("#w_24_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      24.059
+    );
+    tl.to("#w_24_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      24.404
+    );
+    
+    tl.fromTo("#w_24_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      24.405
+    );
+    tl.to("#w_24_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      24.750
+    );
+    
+    // Chunk 25
+    tl.fromTo("#chunk_25",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      24.750
+    );
+    tl.to("#chunk_25",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      25.230
+    );
+    
+    tl.fromTo("#w_25_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      24.750
+    );
+    tl.to("#w_25_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      24.910
+    );
+    
+    tl.fromTo("#w_25_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      24.910
+    );
+    tl.to("#w_25_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.070
+    );
+    
+    tl.fromTo("#w_25_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.070
+    );
+    tl.to("#w_25_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.230
+    );
+    
+    // Chunk 26
+    tl.fromTo("#chunk_26",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      25.230
+    );
+    tl.to("#chunk_26",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      25.692
+    );
+    
+    tl.fromTo("#w_26_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.230
+    );
+    tl.to("#w_26_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.390
+    );
+    
+    tl.fromTo("#w_26_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.390
+    );
+    tl.to("#w_26_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.550
+    );
+    
+    tl.fromTo("#w_26_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.550
+    );
+    tl.to("#w_26_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.692
+    );
+    
+    // Chunk 27
+    tl.fromTo("#chunk_27",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      25.692
+    );
+    tl.to("#chunk_27",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      26.119
+    );
+    
+    tl.fromTo("#w_27_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.692
+    );
+    tl.to("#w_27_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.834
+    );
+    
+    tl.fromTo("#w_27_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.834
+    );
+    tl.to("#w_27_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      25.976
+    );
+    
+    tl.fromTo("#w_27_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      25.977
+    );
+    tl.to("#w_27_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      26.119
+    );
+    
+    // Chunk 28
+    tl.fromTo("#chunk_28",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      26.119
+    );
+    tl.to("#chunk_28",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      26.481
+    );
+    
+    tl.fromTo("#w_28_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      26.119
+    );
+    tl.to("#w_28_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      26.261
+    );
+    
+    tl.fromTo("#w_28_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      26.261
+    );
+    tl.to("#w_28_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      26.381
+    );
+    
+    tl.fromTo("#w_28_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      26.381
+    );
+    tl.to("#w_28_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      26.481
+    );
+    
+    // Chunk 29
+    tl.fromTo("#chunk_29",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      26.481
+    );
+    tl.to("#chunk_29",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.105
+    );
+    
+    tl.fromTo("#w_29_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      26.481
+    );
+    tl.to("#w_29_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      26.581
+    );
+    
+    tl.fromTo("#w_29_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      26.581
+    );
+    tl.to("#w_29_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.025
+    );
+    
+    tl.fromTo("#w_29_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.025
+    );
+    tl.to("#w_29_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.105
+    );
+    
+    // Chunk 30
+    tl.fromTo("#chunk_30",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.105
+    );
+    tl.to("#chunk_30",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_30_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.105
+    );
+    tl.to("#w_30_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.185
+    );
+    
+    tl.fromTo("#w_30_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.185
+    );
+    tl.to("#w_30_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.534
+    );
+    
+    tl.fromTo("#w_30_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_30_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 31
+    tl.fromTo("#chunk_31",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_31",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_31_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_31_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_31_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_31_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_31_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_31_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 32
+    tl.fromTo("#chunk_32",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_32",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_32_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_32_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_32_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_32_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_32_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_32_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 33
+    tl.fromTo("#chunk_33",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_33",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_33_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_33_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_33_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_33_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_33_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_33_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 34
+    tl.fromTo("#chunk_34",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_34",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_34_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_34_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_34_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_34_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_34_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_34_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 35
+    tl.fromTo("#chunk_35",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_35",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_35_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_35_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_35_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_35_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_35_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_35_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 36
+    tl.fromTo("#chunk_36",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_36",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_36_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_36_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_36_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_36_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_36_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_36_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 37
+    tl.fromTo("#chunk_37",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_37",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_37_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_37_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_37_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_37_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_37_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_37_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 38
+    tl.fromTo("#chunk_38",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_38",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_38_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_38_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_38_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_38_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_38_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_38_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 39
+    tl.fromTo("#chunk_39",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_39",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_39_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_39_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_39_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_39_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_39_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_39_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 40
+    tl.fromTo("#chunk_40",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_40",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_40_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_40_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_40_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_40_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_40_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_40_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 41
+    tl.fromTo("#chunk_41",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_41",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_41_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_41_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_41_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_41_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_41_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_41_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 42
+    tl.fromTo("#chunk_42",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_42",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_42_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_42_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_42_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_42_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_42_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_42_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 43
+    tl.fromTo("#chunk_43",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_43",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_43_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_43_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_43_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_43_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_43_2",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_43_2",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Chunk 44
+    tl.fromTo("#chunk_44",
+      { opacity: 0, y: 15, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.10, ease: "power2.out" },
+      27.517
+    );
+    tl.to("#chunk_44",
+      { opacity: 0, y: -10, duration: 0.08, ease: "power2.in" },
+      27.567
+    );
+    
+    tl.fromTo("#w_44_0",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_44_0",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    tl.fromTo("#w_44_1",
+      { color: "#FFFFFF", scale: 1.0 },
+      { color: "#FF2A55", scale: 1.18, duration: 0.06, ease: "back.out(2.0)" },
+      27.517
+    );
+    tl.to("#w_44_1",
+      { color: "#FFFFFF", scale: 1.0, duration: 0.08, ease: "power1.out" },
+      27.567
+    );
+    
+    // Center Impact Word: BHAI
+    tl.fromTo("#impact_0",
+      { opacity: 0, scale: 1.35, rotation: -4 },
+      { opacity: 1, scale: 1.0, rotation: 0, duration: 0.09, ease: "elastic.out(1, 0.4)" },
+      5.010
+    );
+    tl.to("#impact_0",
+      { opacity: 0, scale: 0.85, duration: 0.08, ease: "power2.in" },
+      5.270
+    );
+    
+    // Center Impact Word: BHAI
+    tl.fromTo("#impact_1",
+      { opacity: 0, scale: 1.35, rotation: -4 },
+      { opacity: 1, scale: 1.0, rotation: 0, duration: 0.09, ease: "elastic.out(1, 0.4)" },
+      9.696
+    );
+    tl.to("#impact_1",
+      { opacity: 0, scale: 0.85, duration: 0.08, ease: "power2.in" },
+      10.262
+    );
+    
+    // Center Impact Word: BHAI
+    tl.fromTo("#impact_2",
+      { opacity: 0, scale: 1.35, rotation: -4 },
+      { opacity: 1, scale: 1.0, rotation: 0, duration: 0.09, ease: "elastic.out(1, 0.4)" },
+      12.362
+    );
+    tl.to("#impact_2",
+      { opacity: 0, scale: 0.85, duration: 0.08, ease: "power2.in" },
+      12.562
+    );
+    
+    // Center Impact Word: BHAI
+    tl.fromTo("#impact_3",
+      { opacity: 0, scale: 1.35, rotation: -4 },
+      { opacity: 1, scale: 1.0, rotation: 0, duration: 0.09, ease: "elastic.out(1, 0.4)" },
+      16.903
+    );
+    tl.to("#impact_3",
+      { opacity: 0, scale: 0.85, duration: 0.08, ease: "power2.in" },
+      17.754
+    );
+    
+    window.__timelines["main"] = tl;
+    tl.seek(0);
+    
+    </script>
+  </body>
+</html>

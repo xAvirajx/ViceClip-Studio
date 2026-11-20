@@ -1,0 +1,43 @@
+[Script Info]
+Title: Viral Clipping Studio 3.0 Frame-Locked Aligned Subtitles
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Montserrat ExtraBold,74,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,1,0,1,5,2,2,60,60,420,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:08.15,0:00:08.83,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:08.83,0:00:09.51,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:09.51,0:00:10.01,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:10.01,0:00:10.35,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:11.74,0:00:12.56,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:12.56,0:00:12.88,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:12.88,0:00:13.60,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:13.60,0:00:13.94,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:13.94,0:00:14.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:14.02,0:00:14.16,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:14.16,0:00:14.38,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:14.38,0:00:14.76,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:14.76,0:00:14.94,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:14.94,0:00:15.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default}
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHH
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHHAA{Default} {\c&H00FFFFFF&}BACHCHH
+Dialogue: 0,0:00:15.02,0:00:15.02,Default,,0,0,0,,{\c&H00FFFFFF&}BACHCHHAA {\c&H00FFFFFF&}BACHCHHAA {\c&H0000E6FF&\fscx114\fscy114\t(0,90,\fscx100\fscy100)}BACHCHH{Default}

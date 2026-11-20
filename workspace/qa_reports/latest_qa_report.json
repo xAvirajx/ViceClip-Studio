@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "bug_count": 0,
+  "timestamp": "2026-11-13 21:59:18 IST",
+  "audit_duration_sec": 67.63,
+  "bugs": [],
+  "screenshots": [
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_main_editor.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_clips_editor.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_india_ist_schedule.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_reelmimic_outliers.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_16_styles_brand_kit.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_auto_publish_accounts.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_skills_agents.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_clips_filter_all.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_clips_filter_viral.png",
+    "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\qa_reports\\tab_clips_filter_ready.png"
+  ]
+}

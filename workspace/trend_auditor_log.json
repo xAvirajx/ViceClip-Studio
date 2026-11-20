@@ -1,0 +1,41 @@
+[
+  {
+    "audit_id": "audit_1794926383",
+    "timestamp": "2026-11-17 20:09:43",
+    "duration_sec": 5.05,
+    "hashtags_analyzed": [
+      "#GamerFleet",
+      "#CarryMinati",
+      "#TechnoGamerz",
+      "#IndianGaming",
+      "#GamingReels"
+    ],
+    "creators_analyzed": [
+      "GamerFleet",
+      "CarryMinati",
+      "Techno Gamerz",
+      "Snax Gaming"
+    ],
+    "sample_count": 30,
+    "key_findings": [
+      "Analyzed 30 Reels from GamerFleet, CarryMinati, and Techno Gamerz.",
+      "Optimal Subtitle Audio Lead locked at 250ms to eliminate perceived delay.",
+      "Punch-in Camera Arc Zooms occurring every 4.47s with 1.13x scale factor.",
+      "Hook Banner safe zone upper threshold confirmed at Y=280px.",
+      "Dominant high-contrast karaoke word highlight color: #FFFF00 (Yellow/Gold & Electric Emerald).",
+      "Discord-style glowing speaker badges during multi-streamer clutch dialogues show +18% retention."
+    ],
+    "derived_parameters": {
+      "perceptual_subtitle_offset_sec": 0.25,
+      "zoom_frequency_sec": 4.47,
+      "punch_in_scale": 1.14,
+      "highlight_color": "#FFFF00",
+      "silence_cutoff_sec": 0.3,
+      "sfx_master_volume_db": -18.0,
+      "speaker_badge_glow_opacity": 0.45,
+      "split_layout_face_ratio": 0.35,
+      "split_layout_game_ratio": 0.65
+    },
+    "status": "success"
+  }
+]

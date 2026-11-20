@@ -1,0 +1,16 @@
+# Semantic SFX Trigger Keywords (One keyword per line or comma-separated)
+khatam
+boom
+goli
+maro
+mara
+fail
+dead
+accident
+dhamaaka
+bust
+bhai
+wtf
+arrested
+gaya
+crash

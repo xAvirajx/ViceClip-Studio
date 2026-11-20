@@ -1,0 +1,10 @@
+{
+  "auto_pilot": true,
+  "red_clip_line": 3.0,
+  "daily_clip_cap": 15,
+  "clips_captured_today": 0,
+  "last_reset_date": "2026-11-20",
+  "min_spacing_hours": 4.0,
+  "ai_router_model": "Groq / Llama-3.3-70b",
+  "today_date": "2026-11-19"
+}

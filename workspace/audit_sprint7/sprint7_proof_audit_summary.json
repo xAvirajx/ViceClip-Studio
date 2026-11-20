@@ -1,0 +1,110 @@
+[
+  {
+    "cid": "SPRINT7_MEME_CHAOS",
+    "preset": "meme_chaos",
+    "render_time_s": 307.51,
+    "ffprobe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "v_codec": "h264",
+      "a_codec": "aac",
+      "duration": 26.37,
+      "size_mb": 24.77
+    },
+    "audio": {
+      "max_volume_db": -14.8,
+      "mean_volume_db": -35.7,
+      "zero_clipping": true,
+      "status": "PASS"
+    },
+    "line_audit": {
+      "timestamp": 3.2,
+      "frame_image": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\audit_sprint7\\proof_frame_SPRINT7_MEME_CHAOS_cutaway.jpg",
+      "yellow_pixel_count_at_seam": 0,
+      "horizontal_line_detected": false,
+      "status": "PASS (Clean Forehead / ZERO Line)"
+    },
+    "hinglish": {
+      "words_count": 134,
+      "transcript_sample": "ARRE TERI HELICOPTER KABHI BAATCHEET NAHI YARA HELICOPTER REQUEST NAHI AA RAHA BHAI HELICOPTER PAIDAL JAANA PAE ARRE BOA",
+      "hook_title": "Jab Helicopter Na Mile Toh Paidal Jana Padta Hai! \ud83d\ude81\ud83d\ude02",
+      "violations": [],
+      "clean_status": "PASS (100% Clean Hinglish)"
+    },
+    "blueprint_exists": true,
+    "blueprint_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\editing_brain\\blueprints\\SPRINT7_MEME_CHAOS.md"
+  },
+  {
+    "cid": "SPRINT7_PHONK_CLUTCH",
+    "preset": "phonk_clutch",
+    "render_time_s": 497.04,
+    "ffprobe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "v_codec": "h264",
+      "a_codec": "aac",
+      "duration": 27.57,
+      "size_mb": 13.1
+    },
+    "audio": {
+      "max_volume_db": -14.8,
+      "mean_volume_db": -35.7,
+      "zero_clipping": true,
+      "status": "PASS"
+    },
+    "line_audit": {
+      "timestamp": 3.2,
+      "frame_image": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\audit_sprint7\\proof_frame_SPRINT7_PHONK_CLUTCH_cutaway.jpg",
+      "yellow_pixel_count_at_seam": 0,
+      "horizontal_line_detected": false,
+      "status": "PASS (Clean Forehead / ZERO Line)"
+    },
+    "hinglish": {
+      "words_count": 134,
+      "transcript_sample": "ARRE TERI HELICOPTER KABHI BAATCHEET NAHI YARA HELICOPTER REQUEST NAHI AA RAHA BHAI HELICOPTER PAIDAL JAANA PAE ARRE BOA",
+      "hook_title": "Jab Helicopter Ne Dhokha Diya! \ud83d\ude81\ud83d\ude2d",
+      "violations": [],
+      "clean_status": "PASS (100% Clean Hinglish)"
+    },
+    "blueprint_exists": true,
+    "blueprint_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\editing_brain\\blueprints\\SPRINT7_PHONK_CLUTCH.md"
+  },
+  {
+    "cid": "SPRINT7_AUTO_DIRECTOR",
+    "preset": "auto",
+    "render_time_s": 346.53,
+    "ffprobe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30.0,
+      "v_codec": "h264",
+      "a_codec": "aac",
+      "duration": 26.37,
+      "size_mb": 24.76
+    },
+    "audio": {
+      "max_volume_db": -14.8,
+      "mean_volume_db": -35.7,
+      "zero_clipping": true,
+      "status": "PASS"
+    },
+    "line_audit": {
+      "timestamp": 3.2,
+      "frame_image": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\audit_sprint7\\proof_frame_SPRINT7_AUTO_DIRECTOR_cutaway.jpg",
+      "yellow_pixel_count_at_seam": 0,
+      "horizontal_line_detected": false,
+      "status": "PASS (Clean Forehead / ZERO Line)"
+    },
+    "hinglish": {
+      "words_count": 134,
+      "transcript_sample": "ARRE TERI HELICOPTER KABHI BAATCHEET NAHI YARA HELICOPTER REQUEST NAHI AA RAHA BHAI HELICOPTER PAIDAL JAANA PAE ARRE BOA",
+      "hook_title": "HELICOPTER HI NAHI MILA! \ud83d\ude81\ud83d\ude2d",
+      "violations": [],
+      "clean_status": "PASS (100% Clean Hinglish)"
+    },
+    "blueprint_exists": true,
+    "blueprint_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\editing_brain\\blueprints\\SPRINT7_AUTO_DIRECTOR.md"
+  }
+]

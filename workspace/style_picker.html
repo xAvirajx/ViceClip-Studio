@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Multi-Layout Style Picker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700;900&family=Playfair+Display:wght@700&family=Poppins:wght@700;900&family=Cinzel:wght@700;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090D16;
+            --surface: rgba(17, 24, 39, 0.85);
+            --surface-border: rgba(255, 255, 255, 0.12);
+            --primary: #FFE600;
+            --accent: #00F0FF;
+            --text: #F8FAFC;
+            --text-muted: #94A3B8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            padding: 40px 30px;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 60%);
+        }
+        .header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 40px;
+        }
+        .header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #00F0FF 50%, #FFE600 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        .preset-card {
+            background: var(--surface);
+            border: 1.5px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            backdrop-filter: blur(16px);
+            position: relative;
+        }
+        .preset-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 240, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 240, 255, 0.2);
+        }
+        .preset-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(255, 230, 0, 0.35);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #E2E8F0;
+            letter-spacing: 0.08em;
+        }
+        .badge-custom {
+            background: linear-gradient(135deg, #FF0077, #7000FF);
+            color: #FFFFFF;
+        }
+        .canvas-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+        .preview-box {
+            height: 140px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        .preview-inner {
+            padding: 14px 22px;
+            background: rgba(0, 0, 0, 0.65);
+            border-radius: 8px;
+        }
+        .sample-text {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+        }
+        .preset-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #FFFFFF;
+        }
+        .preset-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            height: 48px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 14px;
+        }
+        .swatches {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+        }
+        .font-info {
+            font-size: 12px;
+            color: #CBD5E1;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .primitives-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .primitive-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            background: rgba(0, 240, 255, 0.12);
+            color: #38BDF8;
+            border-radius: 4px;
+        }
+        .select-btn {
+            width: 100%;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: auto;
+        }
+        .preset-card:hover .select-btn, .select-btn:hover {
+            background: var(--primary);
+            color: #0B0F19;
+            border-color: var(--primary);
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10B981;
+            color: #FFFFFF;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Studio Visual Style Picker</h1>
+        <p>Choose from 16 Master-Class Layout Presets or your custom cloned reference styles. Click any preset to instantly apply it to your video render.</p>
+    </div>
+
+    <div class="grid">
+        
+        <div class="preset-card active" data-id="bold_hook" onclick="selectPreset('bold_hook')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FULL BLEED</span>
+            </div>
+            <div class="preview-box" style="background-color: #000000;">
+                <div class="preview-inner" style="
+                    border-radius: 0px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: none;
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFE600; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Bold Hook</h3>
+                <p class="preset-desc">High-energy full-bleed vertical speaker with neon yellow active-word punch and elastic scale bounce.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #FFE600;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #00FF66;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #000000;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Montserrat</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Hero Keyword Slam</span><span class="primitive-tag">Micro Cta</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'bold_hook')">Apply Bold Hook</button>
+        </div>
+        
+        <div class="preset-card " data-id="clean_creator" onclick="selectPreset('clean_creator')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">BLURRED BACKDROP</span>
+            </div>
+            <div class="preview-box" style="background-color: #121826;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 1px solid rgba(255,255,255,0.25);
+                    background: 0 30px 60px rgba(0,0,0,0.45);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Playfair Display, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFFFFF; background: rgba(192, 132, 252, 0.45); padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Clean Creator</h3>
+                <p class="preset-desc">Soft warm bright aesthetic, Playfair Display + Inter pairing, floating glassmorphic callouts, gentle drift.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #F3E8FF;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #C084FC;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFFFFF;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #121826;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Playfair Display + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Glass Ui</span><span class="primitive-tag">Floating Pill</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'clean_creator')">Apply Clean Creator</button>
+        </div>
+        
+        <div class="preset-card " data-id="podcast_clip" onclick="selectPreset('podcast_clip')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">BLURRED BACKDROP</span>
+            </div>
+            <div class="preview-box" style="background-color: #07090E;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 1.5px solid rgba(255,255,255,0.18);
+                    background: 0 25px 50px rgba(0,0,0,0.7);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #00F0FF; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Podcast Clip</h3>
+                <p class="preset-desc">Rounded card framed over darkened Gaussian-blurred speaker backdrop with top episode pill and 2-line subtitles.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #00F0FF;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #7000FF;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #00F0FF;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #07090E;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Glass Ui</span><span class="primitive-tag">Sine Waves</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'podcast_clip')">Apply Podcast Clip</button>
+        </div>
+        
+        <div class="preset-card " data-id="cinematic_trailer" onclick="selectPreset('cinematic_trailer')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FULL BLEED</span>
+            </div>
+            <div class="preview-box" style="background-color: #050505;">
+                <div class="preview-inner" style="
+                    border-radius: 0px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: none;
+                ">
+                    <span class="sample-text" style="
+                        font-family: Cinzel, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFFFFF; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Cinematic Trailer</h3>
+                <p class="preset-desc">Filmic letterbox bars, warm contrast grade, slow push-in, clean white editorial titles, whoosh beat flashes.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #E2E8F0;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #94A3B8;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFFFFF;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #050505;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Cinzel + Montserrat</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Hero Keyword Slam</span><span class="primitive-tag">Split Mask</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'cinematic_trailer')">Apply Cinematic Trailer</button>
+        </div>
+        
+        <div class="preset-card " data-id="vlog_story" onclick="selectPreset('vlog_story')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FULL BLEED</span>
+            </div>
+            <div class="preview-box" style="background-color: #1E1E2F;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: none;
+                ">
+                    <span class="sample-text" style="
+                        font-family: Caveat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFA502; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Vlog Story</h3>
+                <p class="preset-desc">Playful handwritten and bold font pairing (Caveat + Poppins), pop-up sticker badges, polaroid tape accents.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #FF4757;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #2ED573;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFA502;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #1E1E2F;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Caveat + Poppins</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Hand Drawn Arrow</span><span class="primitive-tag">Micro Cta</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'vlog_story')">Apply Vlog Story</button>
+        </div>
+        
+        <div class="preset-card " data-id="luxury_minimal" onclick="selectPreset('luxury_minimal')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FRAMED CARD</span>
+            </div>
+            <div class="preview-box" style="background-color: #0A0A0C;">
+                <div class="preview-inner" style="
+                    border-radius: 12px;
+                    border: 1px solid rgba(212, 175, 55, 0.45);
+                    background: 0 30px 70px rgba(0,0,0,0.85);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Cinzel, sans-serif;
+                        color: #F8FAFC;
+                    ">
+                        VIRAL <span style="color: #D4AF37; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Luxury Minimal</h3>
+                <p class="preset-desc">Desaturated moody dark grade, high-contrast serif (Cinzel/Playfair), razor-thin gold borders, slow elegant pans.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #D4AF37;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #E5C158;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #D4AF37;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #0A0A0C;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Cinzel + Playfair Display</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Split Mask</span><span class="primitive-tag">Glass Ui</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'luxury_minimal')">Apply Luxury Minimal</button>
+        </div>
+        
+        <div class="preset-card " data-id="documentary_explainer" onclick="selectPreset('documentary_explainer')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">PARCHMENT PAPER</span>
+            </div>
+            <div class="preview-box" style="background-color: #F5EFE6;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 2px solid rgba(44, 34, 24, 0.35);
+                    background: 0 25px 50px rgba(44, 34, 24, 0.3);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #1F1B16;
+                    ">
+                        VIRAL <span style="color: #1A1814; background: #FFE600; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Documentary Explainer</h3>
+                <p class="preset-desc">Parchment canvas, framed 16:9 card with masking-tape corners, handwritten header, yellow highlighter swipe, kinetic takeovers.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #2A2218;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #C84B31;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #1A1814;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #F5EFE6;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Marker Swipe</span><span class="primitive-tag">Kinetic Takeover</span><span class="primitive-tag">Tape Card</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'documentary_explainer')">Apply Documentary Explainer</button>
+        </div>
+        
+        <div class="preset-card " data-id="tech_saas" onclick="selectPreset('tech_saas')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">GRID DARK</span>
+            </div>
+            <div class="preview-box" style="background-color: #0B0F19;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 1px solid rgba(0, 240, 255, 0.25);
+                    background: 0 20px 60px rgba(0, 0, 0, 0.8);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #00F0FF; background: rgba(0, 240, 255, 0.15); padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Tech / SaaS Explainer</h3>
+                <p class="preset-desc">Dark slate/grid UI canvas, glassmorphic floating cards, neon cyan/emerald gradients, browser chrome window frames.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #00F0FF;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #10B981;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #00F0FF;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #0B0F19;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Glass Ui</span><span class="primitive-tag">Browser Chrome</span><span class="primitive-tag">Dot Grid</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'tech_saas')">Apply Tech / SaaS Explainer</button>
+        </div>
+        
+        <div class="preset-card " data-id="data_story" onclick="selectPreset('data_story')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">GRID DARK</span>
+            </div>
+            <div class="preview-box" style="background-color: #070C16;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 1.5px solid rgba(56, 189, 248, 0.35);
+                    background: 0 25px 60px rgba(0, 0, 0, 0.9);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #38BDF8; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Data Story</h3>
+                <p class="preset-desc">Automated 10x10 dot-matrix percentage grids (≈5% RETENTION), animated charts, and rolling big-number stat counters.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #38BDF8;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #F43F5E;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #38BDF8;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #070C16;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Dot Matrix</span><span class="primitive-tag">Rolling Counter</span><span class="primitive-tag">Bar Chart</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'data_story')">Apply Data Story</button>
+        </div>
+        
+        <div class="preset-card " data-id="kinetic_type" onclick="selectPreset('kinetic_type')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FULL BLEED</span>
+            </div>
+            <div class="preview-box" style="background-color: #050505;">
+                <div class="preview-inner" style="
+                    border-radius: 0px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: none;
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFE600; background: rgba(255, 0, 85, 0.5); padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Kinetic Type</h3>
+                <p class="preset-desc">Text-led layout with dimmed speaker background, large beat-synced word stacks and 3D metallic keyword headers.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #FF0055;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #050505;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Montserrat</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Hero Keyword Slam</span><span class="primitive-tag">Kinetic Takeover</span><span class="primitive-tag">Typewriter</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'kinetic_type')">Apply Kinetic Type</button>
+        </div>
+        
+        <div class="preset-card " data-id="brand_story" onclick="selectPreset('brand_story')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FRAMED CARD</span>
+            </div>
+            <div class="preview-box" style="background-color: #0F172A;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 1px solid rgba(255,255,255,0.15);
+                    background: 0 30px 60px rgba(0,0,0,0.5);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Inter, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFFFFF; background: rgba(59, 130, 246, 0.5); padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Brand Story</h3>
+                <p class="preset-desc">Clean neutral studio canvas, speaker in an elevated vertical card with floating glassmorphic callouts alongside.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #3B82F6;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #60A5FA;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFFFFF;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #0F172A;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Inter + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Glass Ui</span><span class="primitive-tag">Floating Pill</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'brand_story')">Apply Brand Story</button>
+        </div>
+        
+        <div class="preset-card " data-id="meme_comedy" onclick="selectPreset('meme_comedy')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FULL BLEED</span>
+            </div>
+            <div class="preview-box" style="background-color: #000000;">
+                <div class="preview-inner" style="
+                    border-radius: 0px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: none;
+                ">
+                    <span class="sample-text" style="
+                        font-family: Poppins, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFE600; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Meme / Comedy</h3>
+                <p class="preset-desc">Classic top white banner headline (Poppins Bold), comedic punch-zooms, subtle punchline screen shake, pop SFX.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #FFE600;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #FF2A2A;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #000000;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Poppins + Poppins</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Micro Cta</span><span class="primitive-tag">Hand Drawn Arrow</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'meme_comedy')">Apply Meme / Comedy</button>
+        </div>
+        
+        <div class="preset-card " data-id="minimal_editorial" onclick="selectPreset('minimal_editorial')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FRAMED CARD</span>
+            </div>
+            <div class="preview-box" style="background-color: #F8FAFC;">
+                <div class="preview-inner" style="
+                    border-radius: 8px;
+                    border: 1px solid #E2E8F0;
+                    background: 0 20px 40px rgba(0,0,0,0.08);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Playfair Display, sans-serif;
+                        color: #0F172A;
+                    ">
+                        VIRAL <span style="color: #0F172A; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Minimal Editorial</h3>
+                <p class="preset-desc">Clean off-white and charcoal editorial canvas, refined typography, animated underlines, generous breathing room.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #0F172A;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #334155;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #0F172A;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #F8FAFC;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Playfair Display + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Split Mask</span><span class="primitive-tag">Typewriter</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'minimal_editorial')">Apply Minimal Editorial</button>
+        </div>
+        
+        <div class="preset-card " data-id="breaking_news" onclick="selectPreset('breaking_news')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">FULL BLEED</span>
+            </div>
+            <div class="preview-box" style="background-color: #0A0A0A;">
+                <div class="preview-inner" style="
+                    border-radius: 0px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: none;
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFE600; background: #EF4444; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Breaking News</h3>
+                <p class="preset-desc">Live newsroom lower-third ticker bar, urgent red/white hook banner flash header, crisp broadcast typography.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #EF4444;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #F59E0B;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #0A0A0A;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Montserrat</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Hero Keyword Slam</span><span class="primitive-tag">Glass Ui</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'breaking_news')">Apply Breaking News</button>
+        </div>
+        
+        <div class="preset-card " data-id="split_debate" onclick="selectPreset('split_debate')">
+            <div class="card-header">
+                <span class="badge ">PRESET</span>
+                <span class="canvas-tag">SPLIT SCREEN</span>
+            </div>
+            <div class="preview-box" style="background-color: #0B0F19;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 2px solid rgba(255,255,255,0.2);
+                    background: 0 20px 50px rgba(0,0,0,0.8);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFE600; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">Split Debate (2-Speaker)</h3>
+                <p class="preset-desc">Stacked top/bottom split-screen (1080x960 + 1080x960) with active-speaker glow border and center karaoke divider.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #00F0FF;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #FF0077;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #0B0F19;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Sine Waves</span><span class="primitive-tag">Glass Ui</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'split_debate')">Apply Split Debate (2-Speaker)</button>
+        </div>
+        
+        <div class="preset-card " data-id="your_brand" onclick="selectPreset('your_brand')">
+            <div class="card-header">
+                <span class="badge badge-custom">🎨 BRAND CONFIG</span>
+                <span class="canvas-tag">FRAMED CARD</span>
+            </div>
+            <div class="preview-box" style="background-color: #0D1117;">
+                <div class="preview-inner" style="
+                    border-radius: 14px;
+                    border: 2px solid rgba(255, 51, 102, 0.4);
+                    background: 0 20px 50px rgba(0, 0, 0, 0.6);
+                ">
+                    <span class="sample-text" style="
+                        font-family: Montserrat, sans-serif;
+                        color: #FFFFFF;
+                    ">
+                        VIRAL <span style="color: #FFE600; background: transparent; padding: 2px 6px; border-radius: 4px;">REEL</span>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="preset-title">My Studio Brand</h3>
+                <p class="preset-desc">Custom brand identity configured in workspace/brand_preset.json.</p>
+                <div class="swatches">
+                    <span class="swatch" style="background-color: #FF3366;" title="Primary"></span>
+                    <span class="swatch" style="background-color: #00F0FF;" title="Accent"></span>
+                    <span class="swatch" style="background-color: #FFE600;" title="Highlight"></span>
+                    <span class="swatch" style="background-color: #0D1117;" title="Background"></span>
+                </div>
+                <div class="font-info">
+                    <span>🔤 Montserrat + Inter</span>
+                </div>
+                <div class="primitives-list">
+                    <span class="primitive-tag">Glass Ui</span><span class="primitive-tag">Dot Matrix</span><span class="primitive-tag">Sine Waves</span>
+                </div>
+            </div>
+            <button class="select-btn" onclick="applyPreset(event, 'your_brand')">Apply My Studio Brand</button>
+        </div>
+        
+    </div>
+
+    <div id="toast" class="toast">✓ Style Selected! Continuing pipeline...</div>
+
+    <script>
+        function selectPreset(presetId) {
+            document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+            const card = document.querySelector(`[data-id="${presetId}"]`);
+            if (card) card.classList.add('active');
+        }
+
+        function applyPreset(event, presetId) {
+            event.stopPropagation();
+            selectPreset(presetId);
+            
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+
+            fetch('/select', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preset: presetId })
+            }).then(res => {
+                setTimeout(() => {
+                    window.close();
+                }, 600);
+            }).catch(err => {
+                console.error('Selection post failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>

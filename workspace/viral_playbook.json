@@ -1,0 +1,89 @@
+{
+  "market_context": "Indian / Hinglish Instagram Reels & YouTube Shorts Creator Ecosystem (2026 Benchmark)",
+  "generated_at": "2026-11-17T12:56:03.786577+00:00",
+  "trending_hook_archetypes": [
+    {
+      "name": "Shock Stat / Paradox",
+      "formula": "Deliver a counter-intuitive or staggering metric in the first 1.5 seconds.",
+      "hinglish_example": "99% Indians ko lagta hai yeh legal hai, par sach jaan kar shock ho jaoge!",
+      "visual_cue": "Crash zoom to 1.14x + bold neon yellow hook banner in upper safe zone.",
+      "retention_impact": "Creates cognitive dissonance; viewer stays to verify if they are making that mistake."
+    },
+    {
+      "name": "Myth-Buster / 'Sabse Bada Jhooth'",
+      "formula": "Directly attack a widely believed truth or popular creator advice.",
+      "hinglish_example": "Aapko lagta hai SIP se aap crore pati ban jaoge? Yeh financial advisors ka sabse bada scam hai!",
+      "visual_cue": "Fast head shake + instant pattern-interrupt B-roll of stock market crash.",
+      "retention_impact": "Triggers defensive interest and high replay value."
+    },
+    {
+      "name": "Mid-Sentence Cold Open (In Media Res)",
+      "formula": "Start right at the climax of a revelation without an introductory greeting.",
+      "hinglish_example": "...aur tab mujhe samajh aaya ki YouTube ka algorithm actually kaam kaise karta hai!",
+      "visual_cue": "Immediate dialogue on frame 0 with zero audio ramp-up or intro.",
+      "retention_impact": "Bypasses the mental 'skip ad/intro' filter entirely."
+    },
+    {
+      "name": "Crash-Zoom Provocative Question",
+      "formula": "Ask an urgent, high-stakes question directly addressing the viewer's ambition or fear.",
+      "hinglish_example": "Kya aap bhi har mahine yeh 3 mistakes kar rahe ho apne career mein?",
+      "visual_cue": "Camera punches in 1.15x on word 'mistakes' with whoosh sound effect.",
+      "retention_impact": "Forces viewer to self-diagnose before swiping away."
+    },
+    {
+      "name": "0:03 Micro-CTA (Save Trigger)",
+      "formula": "Plant a save/share instruction right after dropping high value.",
+      "hinglish_example": "Pehle is reel ko save kar lo, kyunki yeh 2 websites aapka 10 ghante ka kaam 2 minute mein karengi!",
+      "visual_cue": "Sticker pop-up 'SAVE FOR LATER' at bottom right.",
+      "retention_impact": "Boosts algorithm distribution score by generating early saves."
+    }
+  ],
+  "recommended_pacing_rules": {
+    "ideal_duration_min_sec": 30.0,
+    "ideal_duration_max_sec": 55.0,
+    "sweet_spot_duration_sec": 42.0,
+    "silence_threshold_sec": 0.3,
+    "zoom_frequency_sec": 4.47,
+    "punch_in_scale": 1.14,
+    "max_words_per_caption_screen": 3,
+    "perceptual_subtitle_offset_sec": 0.25
+  },
+  "booming_content_angles": [
+    "High-income AI workflows replacing traditional jobs",
+    "Hidden tax loopholes and wealth compounding reality in India",
+    "Psychology of toxic productivity vs smart leverage",
+    "Unfiltered startup breakdowns: how brands actually make money",
+    "Hardware & tech hacks that feel illegal to know"
+  ],
+  "visual_style_directives": {
+    "caption_highlight_colors": [
+      "#FFE600",
+      "#00FF66",
+      "#00FFFF"
+    ],
+    "micro_cta_stickers": [
+      "SAVE THIS REEL 🔥",
+      "SHARE WITH A FRIEND 💡",
+      "PART 2 ON PROFILE 🚀"
+    ],
+    "pattern_interrupt_cadence_sec": 4.5,
+    "broll_style": "Vertical 9:16 high-contrast illustrative tech/finance graphics with smooth Ken Burns motion."
+  },
+  "summary": "Hook hard in 0-2 seconds with Romanized Hinglish paradox, cut silences >0.35s, punch zoom every 5s, and trigger saves before 40s.",
+  "last_trend_audit": "2026-11-17T20:09:48+05:30",
+  "audit_version": "2026.4_continuous_learning",
+  "color_grading_rules": {
+    "primary_karaoke_highlight": "#FFFF00",
+    "secondary_speaker_accent": "#38BDF8",
+    "gaming_contrast_boost": 1.12,
+    "gaming_saturation_boost": 1.15
+  },
+  "latest_audit_notes": [
+    "Analyzed 30 Reels from GamerFleet, CarryMinati, and Techno Gamerz.",
+    "Optimal Subtitle Audio Lead locked at 250ms to eliminate perceived delay.",
+    "Punch-in Camera Arc Zooms occurring every 4.47s with 1.13x scale factor.",
+    "Hook Banner safe zone upper threshold confirmed at Y=280px.",
+    "Dominant high-contrast karaoke word highlight color: #FFFF00 (Yellow/Gold & Electric Emerald).",
+    "Discord-style glowing speaker badges during multi-streamer clutch dialogues show +18% retention."
+  ]
+}

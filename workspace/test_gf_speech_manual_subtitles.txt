@@ -1,0 +1,10 @@
+# Manual Subtitle Editor - Edit words/timing below, then re-run with --subtitles <path>
+# Format: MM:SS.s - MM:SS.s | Subtitle Text
+
+00:00.650 - 00:01.510 | pujaree
+00:01.510 - 00:01.690 | main
+00:01.690 - 00:02.070 | puja
+00:02.070 - 00:02.350 | jan
+00:02.350 - 00:04.970 | puja
+00:04.970 - 00:05.410 | puja
+00:14.680 - 00:14.980 | pu

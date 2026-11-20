@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "success": true,
+  "mode": "builtin",
+  "n8n_webhook_url": "http://127.0.0.1:5678/webhook/viral-clip-ready",
+  "auto_dispatch": true,
+  "last_dispatch": null,
+  "dispatch_count": 0,
+  "status": "Active (Built-In)"
+}

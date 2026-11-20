@@ -1,0 +1,5 @@
+# Manual Subtitle Editor - Edit words/timing below, then re-run with --subtitles <path>
+# Format: MM:SS.s - MM:SS.s | Subtitle Text
+
+00:00.000 - 00:00.300 | ouch
+00:00.820 - 00:01.080 | ouch

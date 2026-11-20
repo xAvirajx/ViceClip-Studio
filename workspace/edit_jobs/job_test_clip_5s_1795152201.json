@@ -1,0 +1,47 @@
+{
+  "job_id": "job_test_clip_5s_1795152201",
+  "clip_id": "test_clip_5s",
+  "status": "RUNNING",
+  "percent": 5,
+  "current_stage": "hook_teaser",
+  "message": "Scanning audio RMS energy envelope & slicing 2.0s climax hook...",
+  "preview_frame_path": "",
+  "stages": {
+    "hook_teaser": {
+      "status": "RUNNING",
+      "percent": 0,
+      "message": "Scanning audio RMS energy envelope & slicing 2.0s climax hook..."
+    },
+    "dead_air_cut": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    },
+    "smart_ratio": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    },
+    "aligned_captions": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    },
+    "fx_and_audio_mix": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    },
+    "thumbnail_and_metadata": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    }
+  },
+  "output_video": "",
+  "thumbnail_path": "",
+  "metadata_path": "",
+  "error": null,
+  "created_at": 1795152206.674072,
+  "updated_at": 1795152206.6848207
+}

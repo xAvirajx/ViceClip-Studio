@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-11-17 15:48:06 IST",
+  "total_checks": 29,
+  "passed_checks": 29,
+  "failed_checks": 0,
+  "errors": [],
+  "screenshots": {
+    "clips_editor": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_tab_clips_editor.png",
+    "india_ist_schedule": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_tab_india_ist_schedule.png",
+    "reelmimic_outliers": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_tab_reelmimic_outliers.png",
+    "16_styles_brand_kit": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_tab_16_styles_brand_kit.png",
+    "auto_publish_accounts": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_tab_auto_publish_accounts.png",
+    "skills_agents": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_tab_skills_agents.png",
+    "main_editor_full": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\antigravity_audits\\antigravity_main_editor_full.png"
+  },
+  "dom_metrics": {
+    "viewport": {
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollX": 0,
+      "scrollY": 0,
+      "headerBottom": 68,
+      "workspaceTop": 68,
+      "workspaceBottom": 862,
+      "footerTop": 862
+    },
+    "aesthetic": {
+      "bodyBg": "rgb(3, 3, 5)",
+      "hasMesh": true,
+      "hasNoise": true,
+      "hasGreen": false,
+      "panelBlur": "blur(24px) saturate(1.2)",
+      "panelRadius": "24px",
+      "panelShadow": "rgba(0, 0, 0, 0.9) 0px 40px 100px -10px, rgba(0, 0, 0, 0.7) 0px 20px 40px -20px, rgba(139, 92, 246, 0.1) 0px 0px 30px 0px, rgba(255, 255, 255, 0.06) 0px 1px 1px 0px inset, rgba(255, 255, 255, 0.01) 0px -1px 1px 0px inset"
+    },
+    "preset_dropdown": {
+      "selectRight": 932,
+      "cardRight": 949,
+      "selectWidth": 528,
+      "cardWidth": 562,
+      "fits": true
+    },
+    "video_player": {
+      "videoRight": 1300.0625,
+      "stageRight": 1401,
+      "windowWidth": 1440,
+      "videoWidth": 190.125,
+      "videoHeight": 338,
+      "stageHeight": 340,
+      "visible": true
+    }
+  },
+  "audit_passed": true
+}

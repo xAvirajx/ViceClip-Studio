@@ -1,0 +1,15 @@
+# Semantic SFX Trigger Keywords (One keyword per line or comma-separated)
+bhaago
+bhagao
+police
+bachao
+danger
+khatra
+last
+seconds
+climax
+chori
+heist
+alarm
+siren
+piche

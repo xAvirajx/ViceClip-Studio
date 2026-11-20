@@ -1,0 +1,19 @@
+{
+  "input_video": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\raw_live_clips\\kaicenat_20261117_201457_raw90s.mp4",
+  "output_video": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\processed_live_clips\\kaicenat_20261117_201611_vertical.mp4",
+  "creator": "kaicenat",
+  "timestamp": "20261117_201611",
+  "analysis": {
+    "classification": "gameplay",
+    "confidence": 0.88,
+    "facecam_detected": true,
+    "facecam_box": [
+      0.777,
+      0.07,
+      0.076,
+      0.128
+    ],
+    "face_center_x": 0.815
+  },
+  "target_resolution": "1080x1920 (9:16)"
+}

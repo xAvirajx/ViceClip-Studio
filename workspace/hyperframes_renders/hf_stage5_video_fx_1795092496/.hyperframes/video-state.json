@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "historyId": "fa26e51e-48b7-47ba-b7cf-79b91ef762a0",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "hyperframes.json": {
+      "hash": "0d87045c83d8c1d3e315dab1b79aceee43a7a7397c619f5cf309f83b7e0126d9",
+      "content": "C:\\Users\\hp\\.cache\\hyperframes\\history\\fa26e51e-48b7-47ba-b7cf-79b91ef762a0\\blobs\\0d\\0d87045c83d8c1d3e315dab1b79aceee43a7a7397c619f5cf309f83b7e0126d9"
+    },
+    "index.html": {
+      "hash": "d3d4fe52f132ec6c271429c6fea721dbdfc7e1882ce998c4f110a4ccf03d91cb",
+      "content": "C:\\Users\\hp\\.cache\\hyperframes\\history\\fa26e51e-48b7-47ba-b7cf-79b91ef762a0\\blobs\\d3\\d3d4fe52f132ec6c271429c6fea721dbdfc7e1882ce998c4f110a4ccf03d91cb"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}

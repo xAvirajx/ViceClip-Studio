@@ -1,0 +1,51 @@
+{
+  "job_id": "job_SPRINT8_MEME_MUSIC_1795172838",
+  "clip_id": "SPRINT8_MEME_MUSIC",
+  "status": "COMPLETED",
+  "percent": 100,
+  "current_stage": "completed",
+  "message": "Viral edit completed successfully",
+  "preview_frame_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT8_MEME_MUSIC_1795172838_stage5.jpg",
+  "stages": {
+    "hook_teaser": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Cold-open teaser placed cleanly at 00:00",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT8_MEME_MUSIC_1795172838_stage1.jpg"
+    },
+    "dead_air_cut": {
+      "status": "RUNNING",
+      "percent": 0,
+      "message": "Compressing video to tight 14\u201319s high-retention viral story arc...",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT8_MEME_MUSIC_1795172838_stage2.jpg"
+    },
+    "smart_ratio": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Framed ratio: 9:16_split (Hook Y: 730, Caption Y: 1460)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT8_MEME_MUSIC_1795172838_stage3.jpg"
+    },
+    "aligned_captions": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Aligned 134 words (45 dynamic cards, 2 center impact hits)"
+    },
+    "fx_and_audio_mix": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Style FX applied (ffmpeg_native) + mastered -15dB ducked BGM + SFX",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT8_MEME_MUSIC_1795172838_stage5.jpg"
+    },
+    "thumbnail_and_metadata": {
+      "status": "DONE",
+      "percent": 100,
+      "message": "High-CTR thumbnail & metadata generated"
+    }
+  },
+  "output_video": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\SPRINT8_MEME_MUSIC_viral.mp4",
+  "thumbnail_path": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\SPRINT8_MEME_MUSIC_thumb.jpg",
+  "metadata_path": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\SPRINT8_MEME_MUSIC_meta.json",
+  "error": null,
+  "created_at": 1795172838.7247765,
+  "updated_at": 1795173303.1674974
+}

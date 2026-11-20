@@ -1,0 +1,7 @@
+{
+  "name": "sunehri-edit",
+  "owner": { "name": "Sahil Sharma" },
+  "plugins": [
+    { "name": "sunehri-edit", "source": "./", "description": "Sunehri Edit Kit: prompt-to-video editing." }
+  ]
+}

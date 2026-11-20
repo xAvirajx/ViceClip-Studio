@@ -1,0 +1,83 @@
+{
+  "updated_at": "2026-11-17 23:10:16 IST",
+  "blueprints": [
+    {
+      "reference_id": "ref_heist_01",
+      "hook_anatomy": {
+        "frame_0_to_1s": "Full face reaction + bold visual question banner",
+        "frame_1_to_3s": "Fast zoom-in (1.15x) + sound effect whoosh + keyword punch",
+        "hook_rule": "First sentence must finish before 2.8s",
+        "words_spoken_first_3s": 12
+      },
+      "pacing": {
+        "target_words_per_minute": 245,
+        "max_silence_gap_sec": 0.2,
+        "punch_in_zoom_frequency_sec": 3.5
+      },
+      "sound_design": {
+        "whoosh_on_cuts": true,
+        "pop_on_badges": true,
+        "bgm_ducking_db": -16.0,
+        "vocal_mastering_lufs": -16.0
+      },
+      "visual_layering": {
+        "top_zone": "35% facecam tight crop",
+        "bottom_zone": "65% gameplay action",
+        "divider_style": "seamless_vstack_zero_line",
+        "creator_badge": "180x180 paper-cutout at x=40, y=1200"
+      }
+    },
+    {
+      "reference_id": "ref_chaos_02",
+      "hook_anatomy": {
+        "frame_0_to_1s": "Full face reaction + bold visual question banner",
+        "frame_1_to_3s": "Fast zoom-in (1.15x) + sound effect whoosh + keyword punch",
+        "hook_rule": "First sentence must finish before 2.8s",
+        "words_spoken_first_3s": 12
+      },
+      "pacing": {
+        "target_words_per_minute": 245,
+        "max_silence_gap_sec": 0.2,
+        "punch_in_zoom_frequency_sec": 3.5
+      },
+      "sound_design": {
+        "whoosh_on_cuts": true,
+        "pop_on_badges": true,
+        "bgm_ducking_db": -16.0,
+        "vocal_mastering_lufs": -16.0
+      },
+      "visual_layering": {
+        "top_zone": "35% facecam tight crop",
+        "bottom_zone": "65% gameplay action",
+        "divider_style": "seamless_vstack_zero_line",
+        "creator_badge": "180x180 paper-cutout at x=40, y=1200"
+      }
+    },
+    {
+      "reference_id": "ref_betrayal_03",
+      "hook_anatomy": {
+        "frame_0_to_1s": "Full face reaction + bold visual question banner",
+        "frame_1_to_3s": "Fast zoom-in (1.15x) + sound effect whoosh + keyword punch",
+        "hook_rule": "First sentence must finish before 2.8s",
+        "words_spoken_first_3s": 12
+      },
+      "pacing": {
+        "target_words_per_minute": 245,
+        "max_silence_gap_sec": 0.2,
+        "punch_in_zoom_frequency_sec": 3.5
+      },
+      "sound_design": {
+        "whoosh_on_cuts": true,
+        "pop_on_badges": true,
+        "bgm_ducking_db": -16.0,
+        "vocal_mastering_lufs": -16.0
+      },
+      "visual_layering": {
+        "top_zone": "35% facecam tight crop",
+        "bottom_zone": "65% gameplay action",
+        "divider_style": "seamless_vstack_zero_line",
+        "creator_badge": "180x180 paper-cutout at x=40, y=1200"
+      }
+    }
+  ]
+}

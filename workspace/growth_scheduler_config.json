@@ -1,0 +1,59 @@
+{
+  "cadence_mode": "growth_launch",
+  "daily_cap": 2,
+  "min_virality_score": 80,
+  "min_spacing_hours": 4.0,
+  "preferred_platforms": [
+    "instagram",
+    "youtube"
+  ],
+  "auto_publish_enabled": false,
+  "slots": [
+    {
+      "id": "slot_1",
+      "name": "Slot 1: Pre-Lunch Spike",
+      "time_ist": "11:30 AM",
+      "window_start": "11:00",
+      "window_end": "12:15",
+      "active_in_modes": [
+        "growth_launch",
+        "scale_mode"
+      ]
+    },
+    {
+      "id": "slot_2",
+      "name": "Slot 2: Prime Evening Transit",
+      "time_ist": "07:00 PM",
+      "window_start": "18:45",
+      "window_end": "19:45",
+      "active_in_modes": [
+        "growth_launch",
+        "scale_mode"
+      ]
+    },
+    {
+      "id": "slot_3",
+      "name": "Slot 3: Late-Night Gaming / Weekend",
+      "time_ist": "09:30 PM",
+      "window_start": "21:15",
+      "window_end": "22:15",
+      "active_in_modes": [
+        "scale_mode"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-11-19",
+      "timestamp": 1795087824.0166006,
+      "clip_id": "garage_gamerfleet_phase3_",
+      "title": "High-Energy Stream Clutch Moment",
+      "platform": "instagram",
+      "slot_id": "slot_1",
+      "virality_score": 90,
+      "dry_run": true,
+      "success": true,
+      "proof_url": "/api/proofs/proof_garage_gamerfleet_phase3__instagram_1795087793.png"
+    }
+  ]
+}

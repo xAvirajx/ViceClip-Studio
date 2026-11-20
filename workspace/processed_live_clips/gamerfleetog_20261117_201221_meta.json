@@ -1,0 +1,19 @@
+{
+  "input_video": "workspace\\raw_live_clips\\gamerfleetog_20261117_200924_raw90s.mp4",
+  "output_video": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\processed_live_clips\\gamerfleetog_20261117_201221_vertical.mp4",
+  "creator": "gamerfleetog",
+  "timestamp": "20261117_201221",
+  "analysis": {
+    "classification": "gameplay",
+    "confidence": 0.88,
+    "facecam_detected": true,
+    "facecam_box": [
+      0.746,
+      0.149,
+      0.074,
+      0.124
+    ],
+    "face_center_x": 0.782
+  },
+  "target_resolution": "1080x1920 (9:16)"
+}

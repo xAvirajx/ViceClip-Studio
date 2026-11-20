@@ -1,0 +1,23 @@
+{
+  "name": "viral-reels-remotion-studio",
+  "version": "1.0.0",
+  "description": "Studio-grade Remotion motion graphics engine for viral Reels and Shorts with Romanized Hinglish captions",
+  "scripts": {
+    "start": "remotion preview src/index.ts",
+    "build": "remotion render src/index.ts ViralReel out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.260",
+    "@remotion/google-fonts": "^4.0.260",
+    "@remotion/media-utils": "^4.0.260",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.260"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

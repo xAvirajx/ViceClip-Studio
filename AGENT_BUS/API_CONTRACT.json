@@ -1,0 +1,936 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VICECLIP Studio API Contract v2.2",
+  "description": "Shared API Contract between Antigravity Backend and React GTA 6 Frontend — Sprint 9 10 Viral Archetypes, Music Vault, 24/7 AI Employee & Android ADB",
+  "version": "2.2.0",
+  "host": "http://127.0.0.1:8765",
+  "cors": {
+    "origin": "*",
+    "methods": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE",
+      "OPTIONS"
+    ],
+    "headers": [
+      "Content-Type",
+      "Authorization",
+      "X-Requested-With",
+      "Range"
+    ]
+  },
+  "endpoints": {
+    "GET /api/presets": {
+      "method": "GET",
+      "description": "Lists all 16 production-grade editing style presets with full FFmpeg, caption, and audio configs",
+      "request": {
+        "params": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "total": 16,
+          "presets": [
+            {
+              "id": "phonk_clutch",
+              "name": "Phonk Clutch / Sigma Drift",
+              "title": "Phonk Clutch / Sigma Drift",
+              "description": "string",
+              "bgm_mood": "phonk",
+              "accent_color": "#FF2A55",
+              "speed_ramp_enabled": true,
+              "punch_in_zooms": true,
+              "sfx_triggers": [
+                "riser",
+                "impact",
+                "whoosh"
+              ],
+              "color_grade_eq": "string",
+              "vignette_enabled": true,
+              "ken_burns_drift": false,
+              "camera_shake_on_drop": true,
+              "caption_style": "bold_white_red_shadow",
+              "framing_ratio": "9:16"
+            }
+          ],
+          "items": "Array of 16 preset objects (identical to presets for React rows() consumption)"
+        }
+      }
+    },
+    "GET /api/creators": {
+      "method": "GET",
+      "description": "Returns full list of monitored creators persisted in workspace/monitored_creators.json",
+      "request": {
+        "params": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "total": "integer",
+          "creators": [
+            {
+              "id": "string",
+              "name": "string",
+              "display": "string",
+              "platform": "youtube | twitch | kick",
+              "is_live": "boolean",
+              "viewers": "integer",
+              "game": "string",
+              "game_name": "string",
+              "heat_score": "number",
+              "chat_velocity": [
+                "number"
+              ]
+            }
+          ],
+          "items": "Array of creator objects (identical to creators)"
+        }
+      }
+    },
+    "POST /api/creators/add": {
+      "method": "POST",
+      "description": "Normalizes and adds a confirmed creator to workspace/monitored_creators.json, supporting rich search metadata (avatar, handle, subscribers, channel_url).",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "string (creator channel title or confirmed name)",
+          "platform": "string (youtube | twitch | kick, default: youtube)",
+          "display": "string (optional display name)",
+          "handle": "string (optional @handle)",
+          "channel_url": "string (optional canonical URL)",
+          "avatar_url": "string (optional profile picture URL)",
+          "subscribers": "string (optional subscriber count)",
+          "youtube": "string (optional)",
+          "twitch": "string (optional)",
+          "kick": "string (optional)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "string",
+          "creator": {
+            "id": "string",
+            "name": "string",
+            "display": "string",
+            "handle": "string",
+            "platform": "string",
+            "channel_url": "string",
+            "avatar_url": "string",
+            "subscribers": "string",
+            "is_live": "boolean"
+          },
+          "creators": "Array (full updated list)",
+          "items": "Array (full updated list)",
+          "total_creators": "integer"
+        }
+      }
+    },
+    "DELETE /api/creators/:id": {
+      "method": "DELETE",
+      "description": "Removes a creator from workspace/monitored_creators.json and returns updated creators list",
+      "request": {
+        "params": {
+          "id": "string (creator slug, name, or handle)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "string",
+          "creators": "Array (remaining creators)",
+          "items": "Array (remaining creators)",
+          "total_creators": "integer"
+        }
+      }
+    },
+    "POST /api/cutting_room/start": {
+      "method": "POST",
+      "description": "Initiates 6-layer viral editing job. Downloads online YouTube URLs via yt-dlp first without passing raw URLs to os.path.exists(), validates with ffprobe, auto-trims to first 60s if > 3 min",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "url": "string (YouTube URL or local path)",
+          "preset": "string (one of the 16 presets or 'auto')",
+          "aspect_ratio": "string (Auto, 9:16 Face, 9:16 Split, 4:3 Framed, 1:1 Framed)",
+          "bgm": "boolean (optional, default: true)",
+          "sfx": "boolean (optional, default: true)",
+          "start_sec": "number (optional clip trim start in seconds)",
+          "duration_sec": "number (optional clip trim duration in seconds)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "Viral edit job started",
+          "job_id": "string",
+          "clip_id": "string",
+          "progress": 25,
+          "source": "string",
+          "preset": "string",
+          "ratio": "string"
+        }
+      }
+    },
+    "POST /api/cutting_room/render": {
+      "method": "POST",
+      "description": "Re-renders or saves edited subtitle text for an existing clip",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "clip_id": "string (optional)",
+          "subtitle": "string (word-locked subtitle text)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "Re-render queued",
+          "clip_id": "string"
+        }
+      }
+    },
+    "POST /api/clipper/capture": {
+      "method": "POST",
+      "description": "Pipes yt-dlp live stream directly into FFmpeg (no video-only itag/312 raw URLs), validates with ffprobe (>= 5.0s, video AND audio streams), registers immediately in workspace/captured_clips.json",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "stream_url": "string (optional if creator_id provided)",
+          "creator_id": "string (optional creator slug)",
+          "duration": "integer (seconds, default: 45)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "clip": {
+            "id": "string",
+            "creator_name": "string",
+            "display_name": "string",
+            "filename": "string",
+            "clip_path": "string",
+            "video_url": "string",
+            "duration": "number",
+            "has_video": true,
+            "has_audio": true,
+            "captured_at": "ISO-8601 string",
+            "status": "ready"
+          },
+          "message": "string"
+        }
+      }
+    },
+    "GET /api/clipper/captured": {
+      "method": "GET",
+      "description": "Returns list of captured live clips from workspace/captured_clips.json",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "items": [
+            "Array of captured clip objects"
+          ],
+          "clips": [
+            "Array of captured clip objects"
+          ],
+          "total": "integer"
+        }
+      }
+    },
+    "GET /api/clipper/status": {
+      "method": "GET",
+      "description": "Returns 24/7 autonomous clipper live telemetry and wanted level hype score",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "monitoring_active": "boolean",
+          "red_clip_line": "number",
+          "daily_clip_cap": "integer",
+          "clips_captured_today": "integer",
+          "hype_stars": 5,
+          "chat_velocity": [
+            "number"
+          ]
+        }
+      }
+    },
+    "POST /api/n8n/test": {
+      "method": "POST",
+      "description": "Tests connectivity to n8n webhook. Gracefully handles unreachable n8n on port 5678 without Python 500 exceptions",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "n8n_webhook_url": "string (optional, defaults to config)"
+        }
+      },
+      "response": {
+        "reachable_true": {
+          "status": 200,
+          "body": {
+            "ok": true,
+            "success": true,
+            "reachable": true,
+            "status": 200,
+            "message": "n8n Webhook delivered successfully! HTTP 200"
+          }
+        },
+        "reachable_false": {
+          "status": 200,
+          "body": {
+            "ok": false,
+            "success": false,
+            "reachable": false,
+            "status": 0,
+            "error": "n8n is not running on port 5678 — start n8n or update webhook URL",
+            "details": "string"
+          }
+        }
+      }
+    },
+    "GET /api/n8n/config": {
+      "method": "GET",
+      "description": "Returns current automation mode (builtin vs n8n), webhook URL, and auto-dispatch configuration.",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "mode": "builtin | n8n",
+          "n8n_webhook_url": "string",
+          "auto_dispatch": "boolean",
+          "dispatch_count": "integer",
+          "status": "Configured",
+          "workflow": "GTA 6 Multi-Platform Publisher"
+        }
+      }
+    },
+    "POST /api/style_ref/analyze_link": {
+      "method": "POST",
+      "description": "Downloads Instagram Reel / YouTube Shorts / TikTok URL, analyzes scene cuts, dominant colors, and audio peaks, saves to workspace/style_reference/styles.json",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "url": "string (Instagram Reel, YouTube Short, or TikTok link)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "string",
+          "style": {
+            "id": "string",
+            "name": "string",
+            "source_url": "string",
+            "pacing": "string",
+            "avg_cut_sec": "number",
+            "total_cuts": "integer",
+            "color_grading": "string",
+            "accent_color": "string",
+            "recommended_preset": "string",
+            "caption_style": "string"
+          }
+        }
+      }
+    },
+    "GET /api/style_ref/list": {
+      "method": "GET",
+      "description": "Returns all cloned trend styles saved in workspace/style_reference/styles.json",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "items": [
+            "Array of cloned style objects"
+          ],
+          "styles": [
+            "Array of cloned style objects"
+          ],
+          "total": "integer"
+        }
+      }
+    },
+    "GET /api/agents/status": {
+      "method": "GET",
+      "description": "Exposes real live status of all 6 studio agents (Stream Scout, Viral Gatekeeper, Cutting Room Editor, AI Router, Auto-Publisher, n8n Bridge)",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "total": 6,
+          "agents": [
+            {
+              "id": "stream_scout",
+              "name": "Stream Scout",
+              "role": "24/7 Live Stream Surveillance & Spike Trigger",
+              "status": "running",
+              "active": true
+            }
+          ],
+          "items": "Array of 6 agent objects (identical to agents)"
+        }
+      }
+    },
+    "POST /api/agents/toggle": {
+      "method": "POST",
+      "description": "Toggles active state of a studio agent",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "string (agent id)",
+          "active": "boolean"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "agent_id": "string",
+          "active": "boolean",
+          "status": "running | idle",
+          "message": "string"
+        }
+      }
+    },
+    "GET /api/skills/list": {
+      "method": "GET",
+      "description": "Returns all installed studio skills parsed from .agents/skills/ and skills/",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "total": "integer",
+          "skills": [
+            {
+              "id": "string",
+              "name": "string",
+              "description": "string",
+              "path": "string"
+            }
+          ],
+          "items": "Array of skill objects (identical to skills)"
+        }
+      }
+    },
+    "GET /api/garage": {
+      "method": "GET",
+      "description": "Returns video garage clips for review, scheduling, and publishing",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "items": [
+            "Array of clip objects"
+          ],
+          "clips": [
+            "Array of clip objects"
+          ],
+          "total": "integer"
+        }
+      }
+    },
+    "GET /": {
+      "method": "GET",
+      "description": "Serves frontend/dist/index.html (React build) with SPA fallback for all non-API paths",
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "text/html; charset=utf-8"
+        }
+      }
+    },
+    "GET /api/creators/search": {
+      "method": "GET",
+      "description": "Live search across YouTube (Innertube/yt-dlp), Twitch, and Kick by creator name or handle with clean metadata, avatars, handles, subscriber counts, and verified status.",
+      "request": {
+        "params": {
+          "q": "string (search query, e.g. kaashvi, mortal, carryminati)",
+          "platform": "string (optional: all | youtube | twitch | kick, default: all)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "query": "string",
+          "platform": "string",
+          "total": "integer",
+          "results": [
+            {
+              "id": "string",
+              "name": "string",
+              "handle": "string (@handle)",
+              "platform": "youtube | twitch | kick",
+              "channel_url": "string (https://...)",
+              "avatar_url": "string (https://...)",
+              "subscribers": "string (e.g. 1.72M subscribers)",
+              "is_live": "boolean",
+              "verified": "boolean"
+            }
+          ]
+        }
+      }
+    },
+    "POST /api/n8n/config": {
+      "method": "POST",
+      "description": "Updates automation mode (builtin vs n8n), webhook endpoint, and auto-dispatch toggle.",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "mode": "string (builtin | n8n)",
+          "n8n_webhook_url": "string (optional)",
+          "auto_dispatch": "boolean (optional)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "mode": "builtin | n8n",
+          "n8n_webhook_url": "string",
+          "auto_dispatch": "boolean",
+          "message": "string"
+        }
+      }
+    },
+    "GET /api/ai/router_status": {
+      "method": "GET",
+      "description": "High-speed cached AI Router health check. Responds in < 100ms with real provider and model availability.",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "available": "boolean",
+          "active_provider": "gemini | groq | openrouter | cloudflare | local",
+          "active_model": "string",
+          "status_label": "string",
+          "fallback_chain": [
+            "string"
+          ],
+          "cached_age_sec": "number"
+        }
+      }
+    },
+    "GET /api/brain/summary": {
+      "method": "GET",
+      "description": "Returns Editing Brain training vault telemetry, learned Master DNA, cut pace, hook window, tags, active rules, and fed reference items.",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "brain_enabled": "boolean",
+          "enabled": "boolean",
+          "auto_apply": "boolean",
+          "total_reels_fed": "integer",
+          "reels_fed": "integer",
+          "total_reels": "integer",
+          "processing_count": "integer",
+          "avg_cut_pace_sec": "number",
+          "cut_pace_sec": "number",
+          "learned_cut_pace": "number",
+          "preferred_hook_sec": "number",
+          "preferred_hook_window": "string",
+          "hook_window": "string",
+          "top_tags": [
+            "string"
+          ],
+          "active_rules": [
+            {
+              "id": "string",
+              "name": "string",
+              "rule": "string",
+              "weight": "number",
+              "category": "string"
+            }
+          ],
+          "items": [
+            {
+              "id": "string",
+              "title": "string",
+              "name": "string",
+              "url": "string",
+              "source_file": "string",
+              "thumbnail": "string",
+              "duration": "number",
+              "cuts_detected": "integer",
+              "cut_pace_sec": "number",
+              "hook_sec": "number",
+              "tags": [
+                "string"
+              ],
+              "notes": "string",
+              "direction": "string",
+              "audio_rms_peak": "number",
+              "status": "string",
+              "created_at": "string"
+            }
+          ]
+        }
+      }
+    },
+    "POST /api/brain/feed_bulk": {
+      "method": "POST",
+      "description": "Ingests 5-50 trendy Reels/Shorts/TikTok URLs asynchronously into Editing Brain refs/ with FFmpeg scene cuts, audio RMS energy beat analysis, and style DNA extraction.",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "urls": [
+            "string (list of URLs)"
+          ],
+          "tags": [
+            "string (optional style tags)"
+          ],
+          "style_tags": [
+            "string (optional style tags)"
+          ],
+          "notes": "string (optional direction note)",
+          "direction": "string (optional direction note)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "job_id": "string",
+          "status": "queued",
+          "ingested": "integer",
+          "queued_count": "integer",
+          "message": "string"
+        }
+      }
+    },
+    "POST /api/brain/upload": {
+      "method": "POST",
+      "description": "Uploads an .mp4 reference reel directly via multipart/form-data into Editing Brain training vault.",
+      "request": {
+        "headers": {
+          "Content-Type": "multipart/form-data"
+        },
+        "body": {
+          "file": "binary (MP4 video file)",
+          "tags": "string (optional comma-separated or list)",
+          "notes": "string (optional direction note)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "ingested": 1,
+          "item": {
+            "id": "string",
+            "title": "string",
+            "duration": "number",
+            "cut_pace_sec": "number",
+            "hook_sec": "number"
+          },
+          "message": "string",
+          "summary": "object"
+        }
+      }
+    },
+    "POST /api/brain/toggle": {
+      "method": "POST",
+      "description": "Toggles Editing Brain DNA auto-application on or off across all cutting room edits.",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "enabled": "boolean",
+          "auto_apply": "boolean (optional)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "brain_enabled": "boolean",
+          "enabled": "boolean",
+          "auto_apply": "boolean",
+          "message": "string"
+        }
+      }
+    },
+    "DELETE /api/brain/item/:id": {
+      "method": "DELETE",
+      "description": "Deletes a reference reel from Editing Brain and recomputes Master Brain DNA.",
+      "request": {
+        "params": {
+          "id": "string (brain item ID)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "deleted_id": "string",
+          "message": "string",
+          "summary": "object"
+        }
+      }
+    },
+    "GET /api/music/library": {
+      "method": "GET",
+      "description": "Returns full royalty-free BGM library across 8 canonical moods and custom, with tracks, previews, and attribution credit strings for YouTube safe monetization",
+      "request": {
+        "params": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "total_stations": "integer",
+          "stations": [
+            {
+              "mood": "comedy_banter | phonk_clutch | montage_hype | dark_luxury | cinematic_story | emotional_podcast | travel_upbeat | founder_dark_hiphop | custom",
+              "display_name": "string",
+              "track_count": "integer",
+              "tracks": [
+                {
+                  "id": "string",
+                  "filename": "string",
+                  "title": "string",
+                  "artist": "string",
+                  "duration": "number",
+                  "preview_url": "string",
+                  "credit_text": "string",
+                  "tags": ["string"]
+                }
+              ]
+            }
+          ],
+          "total_tracks": "integer"
+        }
+      }
+    },
+    "GET /api/music/preview/:mood/:filename": {
+      "method": "GET",
+      "description": "Streams an audio file from workspace/assets/bgm/ with HTTP 206 Partial Content support for the Vice Radio Wheel preview",
+      "request": {
+        "params": {
+          "mood": "string",
+          "filename": "string"
+        }
+      },
+      "response": {
+        "status": 206,
+        "description": "Audio stream (audio/mpeg)"
+      }
+    },
+    "POST /api/music/refresh": {
+      "method": "POST",
+      "description": "Forces a rescan and population of royalty-free tracks from the Free To Use API",
+      "request": {},
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "string",
+          "total_stations": "integer",
+          "stations": "array"
+        }
+      }
+    },
+    "GET /api/employee/status": {
+      "method": "GET",
+      "description": "Returns current 24/7 autonomous loop state machine status, active creator, queue length, next IST publish slot, and recent action logs",
+      "request": {
+        "params": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "enabled": "boolean",
+          "current_state": "IDLE | WATCHING | CAPTURING | RENDERING | PUBLISHING_SLOT | SLEEPING",
+          "auto_publish": "boolean",
+          "publish_mode": "android_adb | desktop_browser | both",
+          "dry_run": "boolean",
+          "active_creator": "string | null",
+          "last_clip_captured": "string | null",
+          "queue_length": "integer",
+          "captured_clips_queue": "array",
+          "next_ist_publish_slot": "string",
+          "recent_actions": [
+            {
+              "time": "string",
+              "action": "string",
+              "details": "string"
+            }
+          ]
+        }
+      }
+    },
+    "POST /api/employee/toggle": {
+      "method": "POST",
+      "description": "Toggles the 24/7 autonomous loop or updates auto-publish settings",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "enabled": "boolean (optional)",
+          "auto_publish": "boolean (optional)",
+          "publish_mode": "android_adb | desktop_browser | both (optional)",
+          "dry_run": "boolean (optional)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "enabled": "boolean",
+          "auto_publish": "boolean",
+          "publish_mode": "string",
+          "dry_run": "boolean",
+          "message": "string"
+        }
+      }
+    },
+    "POST /api/employee/trigger_live": {
+      "method": "POST",
+      "description": "External webhook called by Termux watcher or PhoneBox deck when a creator goes live, initiating autonomous capture",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "creator": "string"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "message": "string",
+          "creator": "string"
+        }
+      }
+    },
+    "GET /api/android/status": {
+      "method": "GET",
+      "description": "Inspects local Android ADB bridge, connected USB/Wi-Fi devices, model, battery, and screen state",
+      "request": {
+        "params": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "connected": "boolean",
+          "adb_binary": "string",
+          "target": "string",
+          "model": "string",
+          "battery": "integer",
+          "screen_on": "boolean"
+        }
+      }
+    },
+    "POST /api/android/publish": {
+      "method": "POST",
+      "description": "Publishes a rendered clip to Instagram Reel and/or YouTube Shorts via Android ADB GUI automation with beat drop sync",
+      "request": {
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "clip_id": "string",
+          "caption": "string (optional)",
+          "song_query": "string (optional)",
+          "dry_run": "boolean (optional)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "clip_id": "string",
+          "instagram": {
+            "ok": "boolean",
+            "pushed_to_phone": "string",
+            "dry_run": "boolean"
+          },
+          "youtube": {
+            "ok": "boolean",
+            "pushed_to_phone": "string",
+            "dry_run": "boolean"
+          }
+        }
+      }
+    },
+    "POST /api/phonebox/action/:action": {
+      "method": "POST",
+      "description": "Dispatches hardware deck button actions from ersinkoc/phonebox companion screen",
+      "request": {
+        "params": {
+          "action": "toggle_employee | force_capture | publish_next | kill_process | adb_test"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "action": "string",
+          "message": "string"
+        }
+      }
+    }
+  }
+}

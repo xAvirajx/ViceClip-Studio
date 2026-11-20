@@ -1,0 +1,150 @@
+[Script Info]
+Title: Viral Clipping Studio 3.0 Frame-Locked Aligned Subtitles
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Anton,88,&H00FFFFFF&,&H0000E6FF&,&H00000000,&H80000000,-1,0,0,0,100,100,1,0,1,7,4,2,60,60,340,1
+Style: ImpactHit,Anton,130,&H0000E6FF&,&H00FFFFFF&,&H00000000,&H90000000,-1,0,0,0,100,100,2,0,1,7,5,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.10,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ARRE{\rDefault} {\c&H00FFFFFF&}TERI {\c&H00FFFFFF&}HELICOPTER
+Dialogue: 0,0:00:00.10,0:00:00.49,Default,,0,0,0,,{\c&H00FFFFFF&}ARRE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TERI{\rDefault} {\c&H00FFFFFF&}HELICOPTER
+Dialogue: 0,0:00:00.49,0:00:00.88,Default,,0,0,0,,{\c&H00FFFFFF&}ARRE {\c&H00FFFFFF&}TERI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HELICOPTER{\rDefault}
+Dialogue: 0,0:00:00.88,0:00:01.27,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KABHI{\rDefault} {\c&H00FFFFFF&}BAATCHEET {\c&H00FFFFFF&}NAHI
+Dialogue: 0,0:00:01.27,0:00:01.66,Default,,0,0,0,,{\c&H00FFFFFF&}KABHI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BAATCHEET{\rDefault} {\c&H00FFFFFF&}NAHI
+Dialogue: 0,0:00:01.66,0:00:02.22,Default,,0,0,0,,{\c&H00FFFFFF&}KABHI {\c&H00FFFFFF&}BAATCHEET {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}NAHI{\rDefault}
+Dialogue: 0,0:00:02.22,0:00:02.79,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YARA{\rDefault} {\c&H00FFFFFF&}HELICOPTER {\c&H00FFFFFF&}REQUEST
+Dialogue: 0,0:00:02.79,0:00:03.36,Default,,0,0,0,,{\c&H00FFFFFF&}YARA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HELICOPTER{\rDefault} {\c&H00FFFFFF&}REQUEST
+Dialogue: 0,0:00:03.36,0:00:03.92,Default,,0,0,0,,{\c&H00FFFFFF&}YARA {\c&H00FFFFFF&}HELICOPTER {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}REQUEST{\rDefault}
+Dialogue: 0,0:00:03.92,0:00:04.49,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}NAHI{\rDefault} {\c&H00FFFFFF&}AA {\c&H00FFFFFF&}RAHA
+Dialogue: 0,0:00:04.49,0:00:04.75,Default,,0,0,0,,{\c&H00FFFFFF&}NAHI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AA{\rDefault} {\c&H00FFFFFF&}RAHA
+Dialogue: 0,0:00:04.75,0:00:05.01,Default,,0,0,0,,{\c&H00FFFFFF&}NAHI {\c&H00FFFFFF&}AA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHA{\rDefault}
+Dialogue: 0,0:00:05.01,0:00:05.27,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BHAI{\rDefault} {\c&H00FFFFFF&}HELICOPTER {\c&H00FFFFFF&}PAIDAL
+Dialogue: 0,0:00:05.27,0:00:05.53,Default,,0,0,0,,{\c&H00FFFFFF&}BHAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HELICOPTER{\rDefault} {\c&H00FFFFFF&}PAIDAL
+Dialogue: 0,0:00:05.53,0:00:05.79,Default,,0,0,0,,{\c&H00FFFFFF&}BHAI {\c&H00FFFFFF&}HELICOPTER {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}PAIDAL{\rDefault}
+Dialogue: 0,0:00:05.79,0:00:05.97,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}JAANA{\rDefault} {\c&H00FFFFFF&}PADE {\c&H00FFFFFF&}ARRE
+Dialogue: 0,0:00:05.97,0:00:06.14,Default,,0,0,0,,{\c&H00FFFFFF&}JAANA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}PADE{\rDefault} {\c&H00FFFFFF&}ARRE
+Dialogue: 0,0:00:06.14,0:00:06.32,Default,,0,0,0,,{\c&H00FFFFFF&}JAANA {\c&H00FFFFFF&}PADE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ARRE{\rDefault}
+Dialogue: 0,0:00:06.32,0:00:06.49,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BOAT{\rDefault} {\c&H00FFFFFF&}TOH {\c&H00FFFFFF&}WO
+Dialogue: 0,0:00:06.49,0:00:06.67,Default,,0,0,0,,{\c&H00FFFFFF&}BOAT {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TOH{\rDefault} {\c&H00FFFFFF&}WO
+Dialogue: 0,0:00:06.67,0:00:06.87,Default,,0,0,0,,{\c&H00FFFFFF&}BOAT {\c&H00FFFFFF&}TOH {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}WO{\rDefault}
+Dialogue: 0,0:00:06.87,0:00:07.07,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HO{\rDefault} {\c&H00FFFFFF&}JATI {\c&H00FFFFFF&}HAI
+Dialogue: 0,0:00:07.07,0:00:07.27,Default,,0,0,0,,{\c&H00FFFFFF&}HO {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}JATI{\rDefault} {\c&H00FFFFFF&}HAI
+Dialogue: 0,0:00:07.27,0:00:07.47,Default,,0,0,0,,{\c&H00FFFFFF&}HO {\c&H00FFFFFF&}JATI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAI{\rDefault}
+Dialogue: 0,0:00:07.47,0:00:07.67,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}NA{\rDefault} {\c&H00FFFFFF&}KAUNSA {\c&H00FFFFFF&}KA
+Dialogue: 0,0:00:07.67,0:00:07.96,Default,,0,0,0,,{\c&H00FFFFFF&}NA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KAUNSA{\rDefault} {\c&H00FFFFFF&}KA
+Dialogue: 0,0:00:07.96,0:00:08.25,Default,,0,0,0,,{\c&H00FFFFFF&}NA {\c&H00FFFFFF&}KAUNSA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KA{\rDefault}
+Dialogue: 0,0:00:08.25,0:00:08.54,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}SERVICE{\rDefault} {\c&H00FFFFFF&}BHI {\c&H00FFFFFF&}ACHHA
+Dialogue: 0,0:00:08.54,0:00:08.84,Default,,0,0,0,,{\c&H00FFFFFF&}SERVICE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BHI{\rDefault} {\c&H00FFFFFF&}ACHHA
+Dialogue: 0,0:00:08.84,0:00:09.13,Default,,0,0,0,,{\c&H00FFFFFF&}SERVICE {\c&H00FFFFFF&}BHI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ACHHA{\rDefault}
+Dialogue: 0,0:00:09.13,0:00:09.70,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ARRE{\rDefault} {\c&H00FFFFFF&}BHAI {\c&H00FFFFFF&}KYA
+Dialogue: 0,0:00:10.26,0:00:10.83,Default,,0,0,0,,{\c&H00FFFFFF&}ARRE {\c&H00FFFFFF&}BHAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KYA{\rDefault}
+Dialogue: 0,0:00:10.83,0:00:11.39,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MAIN{\rDefault} {\c&H00FFFFFF&}MANGWA {\c&H00FFFFFF&}DOON
+Dialogue: 0,0:00:11.40,0:00:11.96,Default,,0,0,0,,{\c&H00FFFFFF&}MAIN {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MANGWA{\rDefault} {\c&H00FFFFFF&}DOON
+Dialogue: 0,0:00:11.96,0:00:12.16,Default,,0,0,0,,{\c&H00FFFFFF&}MAIN {\c&H00FFFFFF&}MANGWA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DOON{\rDefault}
+Dialogue: 0,0:00:12.16,0:00:12.36,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HELICOPTER{\rDefault} {\c&H00FFFFFF&}BHAI {\c&H00FFFFFF&}TUM
+Dialogue: 0,0:00:12.36,0:00:12.56,Default,,0,0,0,,{\c&H00FFFFFF&}HELICOPTER {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BHAI{\rDefault} {\c&H00FFFFFF&}TUM
+Dialogue: 0,0:00:12.56,0:00:12.76,Default,,0,0,0,,{\c&H00FFFFFF&}HELICOPTER {\c&H00FFFFFF&}BHAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TUM{\rDefault}
+Dialogue: 0,0:00:12.76,0:00:12.96,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}IGI{\rDefault} {\c&H00FFFFFF&}MEIN {\c&H00FFFFFF&}KAISE
+Dialogue: 0,0:00:12.96,0:00:13.08,Default,,0,0,0,,{\c&H00FFFFFF&}IGI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MEIN{\rDefault} {\c&H00FFFFFF&}KAISE
+Dialogue: 0,0:00:13.08,0:00:13.19,Default,,0,0,0,,{\c&H00FFFFFF&}IGI {\c&H00FFFFFF&}MEIN {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KAISE{\rDefault}
+Dialogue: 0,0:00:13.19,0:00:13.30,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TAP{\rDefault} {\c&H00FFFFFF&}KARKE {\c&H00FFFFFF&}AATE
+Dialogue: 0,0:00:13.30,0:00:13.40,Default,,0,0,0,,{\c&H00FFFFFF&}TAP {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KARKE{\rDefault} {\c&H00FFFFFF&}AATE
+Dialogue: 0,0:00:13.40,0:00:13.51,Default,,0,0,0,,{\c&H00FFFFFF&}TAP {\c&H00FFFFFF&}KARKE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AATE{\rDefault}
+Dialogue: 0,0:00:13.51,0:00:14.35,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HO{\rDefault} {\c&H00FFFFFF&}ANDAR {\c&H00FFFFFF&}YES
+Dialogue: 0,0:00:14.35,0:00:15.20,Default,,0,0,0,,{\c&H00FFFFFF&}HO {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ANDAR{\rDefault} {\c&H00FFFFFF&}YES
+Dialogue: 0,0:00:15.20,0:00:16.05,Default,,0,0,0,,{\c&H00FFFFFF&}HO {\c&H00FFFFFF&}ANDAR {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YES{\rDefault}
+Dialogue: 0,0:00:16.05,0:00:16.90,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}SIR{\rDefault} {\c&H00FFFFFF&}BHAI {\c&H00FFFFFF&}WO
+Dialogue: 0,0:00:16.97,0:00:17.75,Default,,0,0,0,,{\c&H00FFFFFF&}SIR {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BHAI{\rDefault} {\c&H00FFFFFF&}WO
+Dialogue: 0,0:00:17.75,0:00:17.98,Default,,0,0,0,,{\c&H00FFFFFF&}SIR {\c&H00FFFFFF&}BHAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}WO{\rDefault}
+Dialogue: 0,0:00:17.98,0:00:18.20,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ROPE{\rDefault} {\c&H00FFFFFF&}HOTI {\c&H00FFFFFF&}HAI
+Dialogue: 0,0:00:18.20,0:00:18.43,Default,,0,0,0,,{\c&H00FFFFFF&}ROPE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HOTI{\rDefault} {\c&H00FFFFFF&}HAI
+Dialogue: 0,0:00:18.43,0:00:18.65,Default,,0,0,0,,{\c&H00FFFFFF&}ROPE {\c&H00FFFFFF&}HOTI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAI{\rDefault}
+Dialogue: 0,0:00:18.65,0:00:18.87,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}EK{\rDefault} {\c&H00FFFFFF&}ROPE {\c&H00FFFFFF&}HOTI
+Dialogue: 0,0:00:18.87,0:00:19.11,Default,,0,0,0,,{\c&H00FFFFFF&}EK {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ROPE{\rDefault} {\c&H00FFFFFF&}HOTI
+Dialogue: 0,0:00:19.11,0:00:19.34,Default,,0,0,0,,{\c&H00FFFFFF&}EK {\c&H00FFFFFF&}ROPE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HOTI{\rDefault}
+Dialogue: 0,0:00:19.34,0:00:19.57,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAI{\rDefault} {\c&H00FFFFFF&}UDHAR {\c&H00FFFFFF&}TOWER
+Dialogue: 0,0:00:19.57,0:00:19.80,Default,,0,0,0,,{\c&H00FFFFFF&}HAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}UDHAR{\rDefault} {\c&H00FFFFFF&}TOWER
+Dialogue: 0,0:00:19.80,0:00:20.03,Default,,0,0,0,,{\c&H00FFFFFF&}HAI {\c&H00FFFFFF&}UDHAR {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TOWER{\rDefault}
+Dialogue: 0,0:00:20.03,0:00:20.30,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}PE{\rDefault} {\c&H00FFFFFF&}CHADH {\c&H00FFFFFF&}KE
+Dialogue: 0,0:00:20.30,0:00:20.56,Default,,0,0,0,,{\c&H00FFFFFF&}PE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}CHADH{\rDefault} {\c&H00FFFFFF&}KE
+Dialogue: 0,0:00:20.56,0:00:20.82,Default,,0,0,0,,{\c&H00FFFFFF&}PE {\c&H00FFFFFF&}CHADH {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KE{\rDefault}
+Dialogue: 0,0:00:20.82,0:00:21.09,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ROPE{\rDefault} {\c&H00FFFFFF&}SE {\c&H00FFFFFF&}AATE
+Dialogue: 0,0:00:21.09,0:00:21.35,Default,,0,0,0,,{\c&H00FFFFFF&}ROPE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}SE{\rDefault} {\c&H00FFFFFF&}AATE
+Dialogue: 0,0:00:21.39,0:00:21.69,Default,,0,0,0,,{\c&H00FFFFFF&}ROPE {\c&H00FFFFFF&}SE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AATE{\rDefault}
+Dialogue: 0,0:00:21.69,0:00:22.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAIN{\rDefault} {\c&H00FFFFFF&}ANDAR {\c&H00FFFFFF&}HANSI
+Dialogue: 0,0:00:22.02,0:00:22.36,Default,,0,0,0,,{\c&H00FFFFFF&}HAIN {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ANDAR{\rDefault} {\c&H00FFFFFF&}HANSI
+Dialogue: 0,0:00:22.36,0:00:22.69,Default,,0,0,0,,{\c&H00FFFFFF&}HAIN {\c&H00FFFFFF&}ANDAR {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HANSI{\rDefault}
+Dialogue: 0,0:00:22.69,0:00:23.02,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ROPE{\rDefault} {\c&H00FFFFFF&}DHOONDHNI {\c&H00FFFFFF&}PADEGI
+Dialogue: 0,0:00:23.02,0:00:23.37,Default,,0,0,0,,{\c&H00FFFFFF&}ROPE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DHOONDHNI{\rDefault} {\c&H00FFFFFF&}PADEGI
+Dialogue: 0,0:00:23.37,0:00:23.71,Default,,0,0,0,,{\c&H00FFFFFF&}ROPE {\c&H00FFFFFF&}DHOONDHNI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}PADEGI{\rDefault}
+Dialogue: 0,0:00:23.71,0:00:24.06,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BHAI{\rDefault} {\c&H00FFFFFF&}JAB {\c&H00FFFFFF&}VAISE
+Dialogue: 0,0:00:24.06,0:00:24.40,Default,,0,0,0,,{\c&H00FFFFFF&}BHAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}JAB{\rDefault} {\c&H00FFFFFF&}VAISE
+Dialogue: 0,0:00:24.41,0:00:24.75,Default,,0,0,0,,{\c&H00FFFFFF&}BHAI {\c&H00FFFFFF&}JAB {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}VAISE{\rDefault}
+Dialogue: 0,0:00:24.75,0:00:24.91,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}JA{\rDefault} {\c&H00FFFFFF&}RAHE {\c&H00FFFFFF&}THE
+Dialogue: 0,0:00:24.91,0:00:25.07,Default,,0,0,0,,{\c&H00FFFFFF&}JA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHE{\rDefault} {\c&H00FFFFFF&}THE
+Dialogue: 0,0:00:25.07,0:00:25.23,Default,,0,0,0,,{\c&H00FFFFFF&}JA {\c&H00FFFFFF&}RAHE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}THE{\rDefault}
+Dialogue: 0,0:00:25.23,0:00:25.39,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MUMBAI{\rDefault} {\c&H00FFFFFF&}TAB {\c&H00FFFFFF&}TOH
+Dialogue: 0,0:00:25.39,0:00:25.55,Default,,0,0,0,,{\c&H00FFFFFF&}MUMBAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TAB{\rDefault} {\c&H00FFFFFF&}TOH
+Dialogue: 0,0:00:25.55,0:00:25.69,Default,,0,0,0,,{\c&H00FFFFFF&}MUMBAI {\c&H00FFFFFF&}TAB {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TOH{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TUM{\rDefault} {\c&H00FFFFFF&}KAH {\c&H00FFFFFF&}RAHE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}TUM {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KAH{\rDefault} {\c&H00FFFFFF&}RAHE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}TUM {\c&H00FFFFFF&}KAH {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHE{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}THE{\rDefault} {\c&H00FFFFFF&}MAIN {\c&H00FFFFFF&}AISE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}THE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MAIN{\rDefault} {\c&H00FFFFFF&}AISE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}THE {\c&H00FFFFFF&}MAIN {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AISE{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AAYA{\rDefault} {\c&H00FFFFFF&}TAP {\c&H00FFFFFF&}HOON
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}AAYA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}TAP{\rDefault} {\c&H00FFFFFF&}HOON
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}AAYA {\c&H00FFFFFF&}TAP {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HOON{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DEEWAR{\rDefault} {\c&H00FFFFFF&}KE {\c&H00FFFFFF&}DEEWAR
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}DEEWAR {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KE{\rDefault} {\c&H00FFFFFF&}DEEWAR
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}DEEWAR {\c&H00FFFFFF&}KE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DEEWAR{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YE{\rDefault} {\c&H00FFFFFF&}RAHA {\c&H00FFFFFF&}DARWAZA
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHA{\rDefault} {\c&H00FFFFFF&}DARWAZA
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H00FFFFFF&}RAHA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DARWAZA{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MIL{\rDefault} {\c&H00FFFFFF&}GAYA {\c&H00FFFFFF&}HAAN
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}MIL {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}GAYA{\rDefault} {\c&H00FFFFFF&}HAAN
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}MIL {\c&H00FFFFFF&}GAYA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAAN{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YE{\rDefault} {\c&H00FFFFFF&}YE {\c&H00FFFFFF&}MEIN
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YE{\rDefault} {\c&H00FFFFFF&}MEIN
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H00FFFFFF&}YE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MEIN{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YE{\rDefault} {\c&H00FFFFFF&}KYA {\c&H00FFFFFF&}HO
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KYA{\rDefault} {\c&H00FFFFFF&}HO
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H00FFFFFF&}KYA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HO{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHA{\rDefault} {\c&H00FFFFFF&}HAI {\c&H00FFFFFF&}MUMBAI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}RAHA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAI{\rDefault} {\c&H00FFFFFF&}MUMBAI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}RAHA {\c&H00FFFFFF&}HAI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MUMBAI{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MEIN{\rDefault} {\c&H00FFFFFF&}DEEWAR {\c&H00FFFFFF&}ACHHA
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}MEIN {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DEEWAR{\rDefault} {\c&H00FFFFFF&}ACHHA
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}MEIN {\c&H00FFFFFF&}DEEWAR {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ACHHA{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YE{\rDefault} {\c&H00FFFFFF&}BOL {\c&H00FFFFFF&}RAHE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BOL{\rDefault} {\c&H00FFFFFF&}RAHE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}YE {\c&H00FFFFFF&}BOL {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHE{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HO{\rDefault} {\c&H00FFFFFF&}AAP {\c&H00FFFFFF&}MERE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}HO {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AAP{\rDefault} {\c&H00FFFFFF&}MERE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}HO {\c&H00FFFFFF&}AAP {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}MERE{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}KO{\rDefault} {\c&H00FFFFFF&}LAGA {\c&H00FFFFFF&}YE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}KO {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}LAGA{\rDefault} {\c&H00FFFFFF&}YE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}KO {\c&H00FFFFFF&}LAGA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YE{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BOL{\rDefault} {\c&H00FFFFFF&}RAHE {\c&H00FFFFFF&}HO
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}BOL {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}RAHE{\rDefault} {\c&H00FFFFFF&}HO
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}BOL {\c&H00FFFFFF&}RAHE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HO{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}AAP{\rDefault} {\c&H00FFFFFF&}YEH {\c&H00FFFFFF&}ARRE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}AAP {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YEH{\rDefault} {\c&H00FFFFFF&}ARRE
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}AAP {\c&H00FFFFFF&}YEH {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}ARRE{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}NAHI{\rDefault} {\c&H00FFFFFF&}SAMAJHE {\c&H00FFFFFF&}NAHI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}NAHI {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}SAMAJHE{\rDefault} {\c&H00FFFFFF&}NAHI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}NAHI {\c&H00FFFFFF&}SAMAJHE {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}NAHI{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}DO{\rDefault} {\c&H00FFFFFF&}YEH {\c&H00FFFFFF&}HAI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}DO {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}YEH{\rDefault} {\c&H00FFFFFF&}HAI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}DO {\c&H00FFFFFF&}YEH {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}HAI{\rDefault}
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}NA{\rDefault} {\c&H00FFFFFF&}BHAI
+Dialogue: 0,0:00:25.69,0:00:25.74,Default,,0,0,0,,{\c&H00FFFFFF&}NA {\c&H0000E6FF&\fscx82\fscy82\t(0,75,\fscx110\fscy110)\t(75,140,\fscx100\fscy100)}BHAI{\rDefault}
+Dialogue: 3,0:00:09.70,0:00:10.26,ImpactHit,,0,0,0,,{\pos(540,1110)\c&H0000E6FF&\fscx135\fscy135\t(0,100,\fscx135\fscy135)\t(100,200,\fscx100\fscy100)}BHAI

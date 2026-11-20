@@ -1,0 +1,32 @@
+{
+  "id": "test_gamerfleet_raw_trim_0_25",
+  "source": "workspace/downloads/test_gamerfleet_raw_trim_0_25.mp4",
+  "duration": 25.0,
+  "width": 1920,
+  "height": 1080,
+  "aspect_ratio": 1.78,
+  "cuts": [
+    0.0,
+    25.0
+  ],
+  "total_cuts": 1,
+  "avg_cut_pace": 25.0,
+  "bpm": 107.7,
+  "music_vibe": "cinematic_travel",
+  "recommended_preset": "cinematic_clutch",
+  "framing_mode": "full_bleed_action",
+  "shots": [
+    {
+      "shot_index": 1,
+      "start": 0.0,
+      "end": 25.0,
+      "duration": 25.0,
+      "framing": "full_bleed_action",
+      "motion": "ken_burns_in",
+      "fx": "fx_rgb_glitch_hit",
+      "caption": "bold_white_accent"
+    }
+  ],
+  "blueprint_md_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\editing_brain\\blueprints\\test_gamerfleet_raw_trim_0_25.md",
+  "created_at": "2026-11-20T16:18:30.497790"
+}

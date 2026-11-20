@@ -1,0 +1,51 @@
+{
+  "job_id": "job_gamerfleet_phase3_test_1795084218",
+  "clip_id": "gamerfleet_phase3_test",
+  "status": "COMPLETED",
+  "percent": 100,
+  "current_stage": "completed",
+  "message": "Viral edit completed successfully",
+  "preview_frame_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_gamerfleet_phase3_test_1795084218_stage5.jpg",
+  "stages": {
+    "hook_teaser": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Hook teaser placed cleanly at 00:00",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_gamerfleet_phase3_test_1795084218_stage1.jpg"
+    },
+    "dead_air_cut": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Tightened: 17.1s -> 17.2s (0 cuts)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_gamerfleet_phase3_test_1795084218_stage2.jpg"
+    },
+    "smart_ratio": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Framed ratio: 4:3_framed (Hook Y: 320, Caption Y: 1520)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_gamerfleet_phase3_test_1795084218_stage3.jpg"
+    },
+    "aligned_captions": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Aligned 62 words across 22 dynamic subtitle cards"
+    },
+    "fx_and_audio_mix": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Style FX applied (hyperframes_cli) + -16dB ducked BGM mixed",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_gamerfleet_phase3_test_1795084218_stage5.jpg"
+    },
+    "thumbnail_and_metadata": {
+      "status": "RUNNING",
+      "percent": 0,
+      "message": "Synthesizing high-CTR thumbnail & viral caption pack..."
+    }
+  },
+  "output_video": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\gamerfleet_phase3_test_viral.mp4",
+  "thumbnail_path": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\gamerfleet_phase3_test_thumb.jpg",
+  "metadata_path": "C:\\Users\\hp\\Desktop\\Clipping\\ready_to_upload\\gamerfleet_phase3_test_meta.json",
+  "error": null,
+  "created_at": 1795084218.1350436,
+  "updated_at": 1795084570.4196625
+}

@@ -1,0 +1,50 @@
+{
+  "job_id": "job_SPRINT2_PROOF_PHONK_1795104185",
+  "clip_id": "SPRINT2_PROOF_PHONK",
+  "status": "RUNNING",
+  "percent": 68,
+  "current_stage": "fx_and_audio_mix",
+  "message": "Applying 'Phonk Clutch / Sigma Drift' FX, snap zooms & broadcast audio ducking...",
+  "preview_frame_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT2_PROOF_PHONK_1795104185_stage3.jpg",
+  "stages": {
+    "hook_teaser": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Cold-open teaser placed cleanly at 00:00",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT2_PROOF_PHONK_1795104185_stage1.jpg"
+    },
+    "dead_air_cut": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Tightened: 26.8s -> 26.8s (0 cuts)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT2_PROOF_PHONK_1795104185_stage2.jpg"
+    },
+    "smart_ratio": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Framed ratio: 1:1_framed (Hook Y: 260, Caption Y: 1580)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_SPRINT2_PROOF_PHONK_1795104185_stage3.jpg"
+    },
+    "aligned_captions": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Aligned 34 words (12 dynamic cards, 3 center impact hits)"
+    },
+    "fx_and_audio_mix": {
+      "status": "RUNNING",
+      "percent": 0,
+      "message": "Applying 'Phonk Clutch / Sigma Drift' FX, snap zooms & broadcast audio ducking..."
+    },
+    "thumbnail_and_metadata": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    }
+  },
+  "output_video": "",
+  "thumbnail_path": "",
+  "metadata_path": "",
+  "error": null,
+  "created_at": 1795104185.5483687,
+  "updated_at": 1795104423.4517162
+}

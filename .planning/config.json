@@ -1,0 +1,19 @@
+{
+  "name": "Instagram Saved Reels Organizer",
+  "version": "1.0.0",
+  "framework": "GSD (Get Shit Done)",
+  "phase_size": 25,
+  "context_protection": {
+    "enabled": true,
+    "strategy": "clean_state_handoff",
+    "state_file": "STATE.md",
+    "roadmap_file": "ROADMAP.md"
+  },
+  "phases": {
+    "workflow": [
+      "Plan (Identify 25-Reel target chunk)",
+      "Execute (Watch, duplicate-check, sort via popover)",
+      "Verify (Check toast confirmation & server persistence)"
+    ]
+  }
+}

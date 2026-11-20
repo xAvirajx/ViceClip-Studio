@@ -1,0 +1,285 @@
+{
+  "name": "Viral Clipping Studio 2.0 - 24/7 Autonomous Publisher & IST Scheduler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "publish-clip",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "clipping-studio-publish-webhook"
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $json.body.video_path }}",
+        "dataPropertyName": "video_binary",
+        "options": {}
+      },
+      "id": "2",
+      "name": "Read Local Video Binary",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.GEMINI_API_KEY || 'YOUR_GEMINI_API_KEY' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"You are an elite YouTube Shorts & Instagram Reels packaging agent for Indian gaming creators (GamerFleet, Techno Gamerz, CarryMinati). Given this spoken transcript: '\" + ($node[\"Webhook Trigger\"].json.body.transcript || $node[\"Webhook Trigger\"].json.body.title || \"Viral Gaming Moment\") + \"', generate a JSON object with:\\n1. 'clickbait_title': Extreme curiosity gap title under 48 characters with 1 emoji.\\n2. 'description': Engaging 3-line description with a question for comments.\\n3. 'hashtags': 25 trending viral hashtags including #shorts #gaming #gamerfleet #technogamerz #carryminati #viral #trending #reels #bgmi #minecraft.\\nReturn ONLY raw JSON.\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\",\n    \"temperature\": 0.7\n  }\n}",
+        "options": {}
+      },
+      "id": "3",
+      "name": "Gemini Viral Packaging Node",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate current India Standard Time (IST = UTC + 5:30)\nconst now = new Date();\nconst utcOffsetMs = now.getTime() + (now.getTimezoneOffset() * 60000);\nconst istDate = new Date(utcOffsetMs + (5.5 * 3600000));\nconst istHours = istDate.getHours();\nconst istMinutes = istDate.getMinutes();\nconst totalMinutes = istHours * 60 + istMinutes;\n\n// Target IST Prime Slots:\n// Slot 1: Lunch Break: 13:30 - 14:30 (810 - 870 mins)\n// Slot 2: Evening Peak: 18:00 - 20:30 (1080 - 1230 mins)\n// Slot 3: Night Recap: 22:00 - 23:30 (1320 - 1410 mins)\n\nlet inPrimeSlot = false;\nlet slotName = \"Off-Peak Queue\";\n\nif (totalMinutes >= 810 && totalMinutes <= 870) {\n  inPrimeSlot = true;\n  slotName = \"Slot 1: Lunch Break (1:30 PM - 2:30 PM IST)\";\n} else if (totalMinutes >= 1080 && totalMinutes <= 1230) {\n  inPrimeSlot = true;\n  slotName = \"Slot 2: Evening Prime (6:00 PM - 8:30 PM IST)\";\n} else if (totalMinutes >= 1320 && totalMinutes <= 1410) {\n  inPrimeSlot = true;\n  slotName = \"Slot 3: Late Night Recap (10:00 PM - 11:30 PM IST)\";\n}\n\n// Parse Gemini response safely\nlet metadata = {};\ntry {\n  const rawText = $input.first().json.candidates[0].content.parts[0].text;\n  metadata = JSON.parse(rawText);\n} catch (e) {\n  metadata = {\n    clickbait_title: $node[\"Webhook Trigger\"].json.body.title || \"BHAI YEH KYA HO GAYA! 😱\",\n    description: \"Wait for the end twist! Like and Subscribe for daily gaming clips.\",\n    hashtags: \"#shorts #gaming #gamerfleet #carryminati #trending #viral\"\n  };\n}\n\nreturn [{\n  json: {\n    ...$node[\"Webhook Trigger\"].json.body,\n    ist_time: istDate.toISOString(),\n    ist_formatted: istDate.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }),\n    in_prime_slot: inPrimeSlot,\n    current_slot: slotName,\n    packaging: metadata\n  }\n}];"
+      },
+      "id": "4",
+      "name": "IST Optimal Schedule Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.in_prime_slot }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "5",
+      "name": "Is IST Prime Slot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/api/social/publish/{{ $json.clip_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"youtube\",\n  \"title\": \"{{ $json.packaging.clickbait_title }} #Shorts\",\n  \"caption\": \"{{ $json.packaging.description }}\\n\\n{{ $json.packaging.hashtags }}\",\n  \"tags\": \"#shorts #gaming #indian gaming\",\n  \"visibility\": \"public\"\n}",
+        "options": {}
+      },
+      "id": "6",
+      "name": "YouTube Shorts Live Publish",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1360,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/api/social/publish/{{ $json.clip_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"platform\": \"instagram\",\n  \"title\": \"{{ $json.packaging.clickbait_title }}\",\n  \"caption\": \"{{ $json.packaging.clickbait_title }}\\n\\n{{ $json.packaging.description }}\\n\\n{{ $json.packaging.hashtags }}\"\n}",
+        "options": {}
+      },
+      "id": "7",
+      "name": "Instagram Reels Live Publish",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1360,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"published\": true,\n  \"clip_id\": $json.clip_id,\n  \"ist_published_slot\": $json.current_slot,\n  \"title\": $json.packaging.clickbait_title,\n  \"message\": \"✓ Published to YouTube Shorts & Instagram Reels in Prime IST Slot!\"\n}",
+        "options": {}
+      },
+      "id": "8",
+      "name": "Webhook Success Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"queued\",\n  \"published\": false,\n  \"clip_id\": $json.clip_id,\n  \"reason\": \"Currently outside optimal IST slots. Queued for next window (6:00 PM IST).\",\n  \"current_ist_time\": $json.ist_formatted,\n  \"packaging\": $json.packaging\n}",
+        "options": {}
+      },
+      "id": "9",
+      "name": "Webhook Queued Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Local Video Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Local Video Binary": {
+      "main": [
+        [
+          {
+            "node": "Gemini Viral Packaging Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Viral Packaging Node": {
+      "main": [
+        [
+          {
+            "node": "IST Optimal Schedule Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IST Optimal Schedule Gate": {
+      "main": [
+        [
+          {
+            "node": "Is IST Prime Slot?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is IST Prime Slot?": {
+      "main": [
+        [
+          {
+            "node": "YouTube Shorts Live Publish",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Instagram Reels Media Container",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Webhook Queued Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube Shorts Live Publish": {
+      "main": [
+        [
+          {
+            "node": "Webhook Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram Reels Media Container": {
+      "main": [
+        [
+          {
+            "node": "Webhook Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "job_id": "job_test_s1_1795106358",
+  "clip_id": "test_s1",
+  "status": "RUNNING",
+  "percent": 52,
+  "current_stage": "aligned_captions",
+  "message": "Transcribing & micro-aligning frame-locked subtitles...",
+  "preview_frame_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_test_s1_1795106358_stage3.jpg",
+  "stages": {
+    "hook_teaser": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Cold-open teaser placed cleanly at 00:00",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_test_s1_1795106358_stage1.jpg"
+    },
+    "dead_air_cut": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Tightened: 4.0s -> 4.0s (0 cuts)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_test_s1_1795106358_stage2.jpg"
+    },
+    "smart_ratio": {
+      "status": "DONE",
+      "percent": 0,
+      "message": "Framed ratio: 9:16_face (Hook Y: 220, Caption Y: 1460)",
+      "preview_frame": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\edit_jobs\\job_test_s1_1795106358_stage3.jpg"
+    },
+    "aligned_captions": {
+      "status": "RUNNING",
+      "percent": 0,
+      "message": "Transcribing & micro-aligning frame-locked subtitles..."
+    },
+    "fx_and_audio_mix": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    },
+    "thumbnail_and_metadata": {
+      "status": "PENDING",
+      "percent": 0,
+      "message": ""
+    }
+  },
+  "output_video": "",
+  "thumbnail_path": "",
+  "metadata_path": "",
+  "error": null,
+  "created_at": 1795106358.7332969,
+  "updated_at": 1795106399.2517395
+}

@@ -1,0 +1,33 @@
+{
+  "trimmed_video": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\aligned_subtitles\\test_podcast_trimmed.mp4",
+  "duration": 13.573313,
+  "word_count": 1,
+  "chunk_count": 1,
+  "words": [
+    {
+      "word": "VIRAL",
+      "clean_word": "VIRAL",
+      "start": 0.0,
+      "end": 1.46,
+      "confidence": 0.9
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "text": "VIRAL",
+      "start": 0.0,
+      "end": 1.46,
+      "words": [
+        {
+          "word": "VIRAL",
+          "clean_word": "VIRAL",
+          "start": 0.0,
+          "end": 1.46,
+          "confidence": 0.9
+        }
+      ]
+    }
+  ],
+  "ass_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\aligned_subtitles\\test_podcast_captions.ass"
+}

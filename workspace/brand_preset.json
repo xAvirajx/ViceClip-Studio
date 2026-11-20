@@ -1,0 +1,28 @@
+{
+  "brand_name": "My Studio Brand",
+  "canvas_mode": "framed_card",
+  "background_color": "#0D1117",
+  "primary_color": "#FF3366",
+  "accent_color": "#00F0FF",
+  "highlight_color": "#FFE600",
+  "text_color": "#FFFFFF",
+  "text_secondary_color": "#A0AEC0",
+  "card_bg_color": "rgba(22, 27, 34, 0.85)",
+  "headline_font": "Montserrat",
+  "body_font": "Inter",
+  "caption_font": "Montserrat",
+  "accent_font": "Poppins",
+  "highlight_mode": "scale_pop",
+  "card_border_radius": 24,
+  "card_border": "2px solid rgba(255, 51, 102, 0.4)",
+  "card_box_shadow": "0 20px 50px rgba(0, 0, 0, 0.6)",
+  "has_tape_corners": false,
+  "overlay_decorations": {
+    "film_grain": false,
+    "aurora": true,
+    "dot_grid": true,
+    "audio_wave_ribbons": true
+  },
+  "watermark_text": "@mystudio",
+  "logo_url": null
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "event": "EMPLOYEE_TOGGLED",
+    "title": "AI Employee Status",
+    "body": "AI Employee toggled to ENABLED",
+    "timestamp": "2026-11-20T17:54:15Z",
+    "data": {}
+  }
+]

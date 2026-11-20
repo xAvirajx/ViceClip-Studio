@@ -1,0 +1,17 @@
+# Semantic SFX Trigger Keywords (One keyword per line or comma-separated)
+dekho
+chalo
+ab
+aage
+turn
+twist
+speed
+fast
+next
+phir
+aao
+start
+shuru
+socho
+jump
+fly

@@ -1,0 +1,25 @@
+{
+  "name": "Ralph Loop for Antigravity",
+  "version": "0.6.0",
+  "task_file": "RALPH_TASK.md",
+  "state_file": "STATE.md",
+  "progress_file": ".ralph/progress.txt",
+  "loop_settings": {
+    "max_iterations": 50,
+    "chunk_size": 25,
+    "terminal_shortcode": "CdbDsK6IZYR",
+    "cooldown_between_phases_sec": 15,
+    "long_cooldown_after_reels": 40,
+    "long_cooldown_sec": 60
+  },
+  "recovery": {
+    "auto_resume_on_reboot": true,
+    "max_rate_limit_retries": 3,
+    "rate_limit_backoff_sec": 900
+  },
+  "model_fallback_chain": [
+    "gemini-3.8-flash",
+    "gemini-2.5-pro",
+    "gemini-3.5-flash-lite"
+  ]
+}

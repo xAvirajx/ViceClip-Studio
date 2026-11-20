@@ -1,0 +1,192 @@
+{
+  "audit_metadata": {
+    "agent": "Antigravity Browser Subagent",
+    "timestamp": "2026-11-17 18:15:00 IST",
+    "visited_origins": ["https://www.instagram.com", "https://www.youtube.com"],
+    "account_verified": "_aviraj_88",
+    "creators_audited": ["gamerfleetog", "techno_gamerz", "carryminati"]
+  },
+  "reels_audited": [
+    {
+      "id": "reel_1_gamerfleet_gtav_split",
+      "creator": "GamerFleet",
+      "platform": "Instagram Reels",
+      "niche": "GTA V Online Funny Moments",
+      "framing": {
+        "layout": "50:50 Vertical Split",
+        "top_zone": "Cropped Facecam Webcam (approx 9:8 ratio)",
+        "bottom_zone": "Cropped GTA V Gameplay (approx 9:8 ratio)",
+        "divider": "Thin 2px solid white dividing line with subtle 4px blur drop shadow",
+        "color_grade": "High saturation (approx +15%), punchy contrast, crisp sharpening"
+      },
+      "subtitles": {
+        "font_family": "The Bold Font / Montserrat ExtraBold",
+        "stroke": "6px heavy black outline",
+        "drop_shadow": "4px hard offset down-right (#000000)",
+        "physics": "Word-by-word kinetic pop-in: 120% initial scale elastic snap to 100% over 3 frames (approx 100-120ms)",
+        "colors": {
+          "base": "#FFFFFF",
+          "active_emphasis": "#FFE600 (Electric Yellow)",
+          "action_danger": "#FF3333 (Crimson)",
+          "reaction_funny": "#39FF14 (Neon Lime)"
+        },
+        "vertical_position": "62% from top (just below divider line, perfectly centered over gameplay)"
+      },
+      "speaker_indicators": {
+        "type": "Discord-style circular avatar with pulsing neon green ring (#43B581) and speaker handle tag",
+        "animation": "Smooth slide-in from left with 1.1x scale pop on voice onset"
+      },
+      "pacing_and_sfx": {
+        "cut_cadence": "Average 2.2s between punch-ins",
+        "camera_shake": "Fast 0.25s camera shake on loud screams / crashes",
+        "sfx": ["whoosh.wav on punch-zoom", "pop.wav on speaker badge", "vine_boom on punchline"]
+      }
+    },
+    {
+      "id": "reel_2_carryislive_cutout_neon",
+      "creator": "CarryisLive (CarryMinati)",
+      "platform": "Instagram Reels / Shorts",
+      "niche": "GTA V Multiplayer Heist & Rage Moments",
+      "framing": {
+        "layout": "Lower-Third Creator Cutout over Full-Bleed 9:16 Gameplay",
+        "top_zone": "Full 1080x1920 vertical gameplay canvas",
+        "bottom_zone": "Chroma-keyed / cut-out creator head & chair anchored in lower third (32% height)",
+        "divider": "Seamless blend / soft vignette around creator cutout",
+        "color_grade": "Warm saturation boost (+18%), deep shadows"
+      },
+      "subtitles": {
+        "font_family": "Komika Axis / Futura Bold",
+        "stroke": "5px black stroke",
+        "drop_shadow": "6px drop shadow",
+        "physics": "Elastic bounce 125% -> 100% with bold Hindi Devanagari words",
+        "colors": {
+          "base": "#FFFFFF",
+          "active_emphasis": "#00FF66 (Neon Green, observed on 'तो' and 'विकलो')",
+          "rage_emphasis": "#FF2A2A (Crimson Red, observed on 'जाएगा')"
+        },
+        "vertical_position": "55% from top (middle third)"
+      },
+      "speaker_indicators": {
+        "type": "Top-right multiplayer leaderboard + glowing speaker badge when teammates (Aang, BlurpleOG) speak",
+        "animation": "Fade & scale pop"
+      },
+      "pacing_and_sfx": {
+        "cut_cadence": "1.8s fast cut cadence during car chases",
+        "camera_shake": "1.15x punch zoom + screen shake on collisions",
+        "sfx": ["sub_drop.wav on fail", "metal_clang.wav", "whoosh_fast.wav"]
+      }
+    },
+    {
+      "id": "reel_3_technogamerz_pip_hook",
+      "creator": "Techno Gamerz",
+      "platform": "Instagram Reels",
+      "niche": "GTA V Story Missions & Supercar Challenges",
+      "framing": {
+        "layout": "PIP Inset Webcam over 9:16 Vertical Gameplay",
+        "top_zone": "Top-right rounded rectangle (320x240px, 14px border radius) with 2px white stroke & shadow",
+        "bottom_zone": "Full-bleed 9:16 vertical gameplay",
+        "divider": "Rounded card border with drop shadow",
+        "color_grade": "Vibrant HDR look, sharp edges"
+      },
+      "subtitles": {
+        "font_family": "Montserrat Black / Montserrat-Bold",
+        "stroke": "4px solid black border",
+        "drop_shadow": "4px down-shadow",
+        "physics": "118% -> 100% pop-in on key words",
+        "colors": {
+          "base": "#FFFFFF",
+          "active_emphasis": "#FFEA00 (Bright Gold / Yellow)",
+          "danger_words": "#FF3B30 (Neon Red)"
+        },
+        "vertical_position": "65% from top"
+      },
+      "speaker_indicators": {
+        "type": "Floating speech bubble / creator nameplate with mic badge",
+        "animation": "Pop-in from corner"
+      },
+      "pacing_and_sfx": {
+        "cut_cadence": "2.5s cadence",
+        "camera_shake": "Camera push-in 1.2x on missions",
+        "sfx": ["whoosh.wav", "pop.wav", "riser.wav before jumps"]
+      }
+    },
+    {
+      "id": "reel_4_gamerfleet_senpaiextra_collab",
+      "creator": "GamerFleet x SenpaiSpider",
+      "platform": "Instagram Reels",
+      "niche": "Multi-Streamer Co-op Gaming",
+      "framing": {
+        "layout": "45:55 Split with Superchat/Collaborator Alert Pill",
+        "top_zone": "Facecam with subtle ambient blue-purple studio lighting",
+        "bottom_zone": "GTA V stunt race gameplay",
+        "divider": "Thin 2px white divider with soft shadow",
+        "color_grade": "High contrast 1.08, saturation 1.18"
+      },
+      "subtitles": {
+        "font_family": "The Bold Font / Impact Heavy",
+        "stroke": "5px black stroke",
+        "drop_shadow": "5px dark shadow",
+        "physics": "Word-by-word kinetic highlight, 122% elastic pop",
+        "colors": {
+          "base": "#FFFFFF",
+          "active_emphasis": "#FFE600 (Yellow)",
+          "collab_emphasis": "#38BDF8 (Cyan)"
+        },
+        "vertical_position": "58% from top"
+      },
+      "speaker_indicators": {
+        "type": "Floating circular avatar with pulsing green ring + handle tag '@SenpaiExtra'",
+        "animation": "Slide in from left with bounce"
+      },
+      "pacing_and_sfx": {
+        "cut_cadence": "2.0s cadence",
+        "camera_shake": "Micro-shake 1.12x on laughter spikes",
+        "sfx": ["whoosh.wav", "pop.wav", "vine_boom on fail"]
+      }
+    },
+    {
+      "id": "reel_5_carryislive_multiplayer_rage",
+      "creator": "CarryisLive",
+      "platform": "Instagram Reels",
+      "niche": "GTA Online Funny Moments & Rage",
+      "framing": {
+        "layout": "Vertical Split with Dynamic Punch-In Zooms",
+        "top_zone": "Facecam with 1.3x punch zoom on loud scream",
+        "bottom_zone": "Gameplay with directional shake",
+        "divider": "Clean white divider line with soft shadow",
+        "color_grade": "Slight warm tint, punchy midtones"
+      },
+      "subtitles": {
+        "font_family": "Komika Axis / Montserrat ExtraBold",
+        "stroke": "6px black outline",
+        "drop_shadow": "6px shadow",
+        "physics": "Elastic snap 125% -> 100% on scream words",
+        "colors": {
+          "base": "#FFFFFF",
+          "active_emphasis": "#FF2A2A (Crimson Red for rage)",
+          "funny_emphasis": "#FFFF00 (Electric Yellow)"
+        },
+        "vertical_position": "60% from top"
+      },
+      "speaker_indicators": {
+        "type": "Glowing Discord speaking ring with teammate names",
+        "animation": "Instant pop-in with pop sound"
+      },
+      "pacing_and_sfx": {
+        "cut_cadence": "1.5s to 2.2s fast pacing",
+        "camera_shake": "0.3s camera shake + zoom on audio spike",
+        "sfx": ["bass_drop.wav", "whoosh.wav", "punch_hit.wav"]
+      }
+    }
+  ],
+  "benchmark_summary": {
+    "subtitle_pop_scale": "{\\fscx122\\fscy122\\t(0,110,\\fscx100\\fscy100)}",
+    "stroke_width": 5.0,
+    "shadow_depth": 4.5,
+    "divider_style": "2px clean white divider line with soft depth shadow",
+    "color_grading_filter": "eq=contrast=1.07:saturation=1.16:brightness=0.01,unsharp=3:3:0.6",
+    "discord_avatars": "Circular avatar with glowing active-speaker ring (#43B581), drop shadow, and creator badge",
+    "audio_peak_shake": "Top audio RMS peaks trigger fast 0.25s shake + 1.16x punch-zoom",
+    "sfx_routing": "whoosh on zoom-in, pop on speaker avatar, vine_boom on punchline, riser before climax at -18dB"
+  }
+}

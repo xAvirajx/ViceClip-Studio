@@ -1,0 +1,17 @@
+# Semantic SFX Trigger Keywords (One keyword per line or comma-separated)
+paisa
+crore
+lakh
+car
+gaadi
+free
+secret
+loot
+like
+subscribe
+weapon
+armor
+item
+bonus
+win
+gift
