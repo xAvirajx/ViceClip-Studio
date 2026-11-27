@@ -1,7 +1,7 @@
 {
-  "enabled": false,
+  "enabled": true,
   "auto_publish": false,
-  "publish_mode": "android_adb",
+  "publish_mode": "both",
   "dry_run": true,
   "current_state": "PAUSED",
   "last_clip_captured": null,
@@ -66,7 +66,37 @@
       "level": "INFO",
       "message": "AI Employee 24/7 paused by user toggle.",
       "state": "PAUSED"
+    },
+    {
+      "timestamp": "2026-11-27T18:36:22Z",
+      "level": "INFO",
+      "message": "AI Employee 24/7 activated. Autonomous scanning engaged.",
+      "state": "IDLE"
+    },
+    {
+      "timestamp": "2026-11-27T18:36:22Z",
+      "level": "INFO",
+      "message": "Background AI Employee worker loop started.",
+      "state": "IDLE"
+    },
+    {
+      "timestamp": "2026-11-27T18:36:33Z",
+      "level": "INFO",
+      "message": "AI Employee 24/7 activated. Autonomous scanning engaged.",
+      "state": "SCANNING_CREATORS"
+    },
+    {
+      "timestamp": "2026-11-27T18:40:45Z",
+      "level": "INFO",
+      "message": "AI Employee 24/7 paused by user toggle.",
+      "state": "PAUSED"
+    },
+    {
+      "timestamp": "2026-11-27T18:40:47Z",
+      "level": "INFO",
+      "message": "AI Employee 24/7 activated. Autonomous scanning engaged.",
+      "state": "PAUSED"
     }
   ],
-  "last_updated": "2026-11-20T22:52:09Z"
+  "last_updated": "2026-11-27T18:40:47Z"
 }

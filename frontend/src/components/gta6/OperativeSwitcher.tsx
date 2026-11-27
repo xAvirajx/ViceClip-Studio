@@ -19,14 +19,19 @@ interface OperativeSwitcherProps {
 
 export function applyOperativeTheme(mode: "lucia" | "jason") {
   const root = document.documentElement;
+  root.setAttribute("data-operative", mode);
   if (mode === "lucia") {
     root.style.setProperty("--vice-accent", "#ff2e93");
     root.style.setProperty("--vice-accent-rgb", "255, 46, 147");
+    root.style.setProperty("--vice-accent-border", "#ff2e93");
     root.style.setProperty("--vice-accent-secondary", "#ffe600");
+    root.style.setProperty("--vice-accent-glow", "rgba(255, 46, 147, 0.28)");
   } else {
-    root.style.setProperty("--vice-accent", "#00f0ff");
-    root.style.setProperty("--vice-accent-rgb", "0, 240, 255");
+    root.style.setProperty("--vice-accent", "#129EB3");
+    root.style.setProperty("--vice-accent-rgb", "14, 143, 163");
+    root.style.setProperty("--vice-accent-border", "#22B8CF");
     root.style.setProperty("--vice-accent-secondary", "#ff6b35");
+    root.style.setProperty("--vice-accent-glow", "rgba(14, 143, 163, 0.22)");
   }
 }
 

@@ -21,7 +21,9 @@
 :root {
   --vice-accent: #ff2e93;
   --vice-accent-rgb: 255, 46, 147;
+  --vice-accent-border: #ff2e93;
   --vice-accent-secondary: #ffe600;
+  --vice-accent-glow: rgba(255, 46, 147, 0.28);
   --vice-surface: rgba(17, 12, 29, 0.78);
   --vice-border: rgba(255, 255, 255, 0.09);
   font-family: var(--font-sans);
@@ -29,6 +31,30 @@
   background-color: #07050c;
   font-synthesis: none;
   color-scheme: dark;
+}
+
+[data-operative="jason"] {
+  --vice-accent: #129EB3;
+  --vice-accent-rgb: 14, 143, 163;
+  --vice-accent-border: #22B8CF;
+  --vice-accent-secondary: #ff6b35;
+  --vice-accent-glow: rgba(14, 143, 163, 0.22);
+}
+
+[data-operative="jason"] .text-cyan {
+  color: #38c6dc;
+}
+
+[data-operative="jason"] .nav-item.active {
+  border-color: rgba(34, 184, 207, 0.45);
+  background: rgba(14, 143, 163, 0.16);
+  box-shadow: inset 3px 0 0 #22b8cf, 0 0 16px rgba(14, 143, 163, 0.16);
+}
+
+[data-operative="jason"] .brand-mark {
+  border-color: #22b8cf;
+  color: #22b8cf;
+  box-shadow: 0 0 14px rgba(14, 143, 163, 0.22);
 }
 
 *,

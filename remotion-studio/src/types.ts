@@ -13,6 +13,12 @@ export interface BRollInsert {
   local_path?: string;
 }
 
+export interface PanKeyframe {
+  time_sec: number;
+  x_norm: number; // 0.0 (left) to 1.0 (right)
+  mode: "track" | "fit_wide";
+}
+
 export interface FaceTrackFrame {
   frame: number;
   time_sec: number;
@@ -103,6 +109,9 @@ export interface RemotionInputProps {
   hook_banner: string;
   captions: WordItem[];
   zoom_keyframes: number[];
+  pan_keyframes?: PanKeyframe[];
+  source_width?: number;
+  source_height?: number;
   broll_inserts: BRollInsert[];
   face_track: FaceTrackFrame[];
   bg_music_src?: string;

@@ -114,7 +114,8 @@ def run_ffmpeg_with_progress(
                 encoding="utf-8",
                 errors="replace",
                 bufsize=1,
-                universal_newlines=True
+                universal_newlines=True,
+                creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0,
             )
             if monitor and proc.pid:
                 monitor.register_pid(proc.pid)

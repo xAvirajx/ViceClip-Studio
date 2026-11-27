@@ -268,7 +268,10 @@ class EditorAgent:
             OUTPUT_DIR / f"{clip_id}_rendered.mp4",
             OUTPUT_DIR / f"{clip_id}_cropped_9x16.mp4",
             OUTPUT_DIR / f"{clip_id}_rendered_captions.ass"
-        ] + list(READY_TO_UPLOAD_DIR.glob(f"{clip_id}_*.mp4"))
+        ] + [
+            p for p in READY_TO_UPLOAD_DIR.rglob(f"{clip_id}_*.mp4")
+            if p.is_file() and "capcut_drafts" not in p.parts
+        ]
 
         for sf in stale_list:
             if sf.exists():
@@ -296,9 +299,10 @@ class EditorAgent:
 
         # Locate newly packaged file
         rendered_path = None
-        for rf in READY_TO_UPLOAD_DIR.glob(f"{clip_id}_*.mp4"):
-            rendered_path = str(rf)
-            break
+        for rf in READY_TO_UPLOAD_DIR.rglob(f"{clip_id}_*.mp4"):
+            if rf.is_file() and not rf.stem.endswith("_ig_clean") and "capcut_drafts" not in rf.parts:
+                rendered_path = str(rf)
+                break
         if not rendered_path:
             alt = OUTPUT_DIR / f"{clip_id}_rendered.mp4"
             if alt.exists():

@@ -120,11 +120,17 @@ def build_slot_one_capcut_project(clip_id: str) -> Optional[Path]:
     """
     _log("CAPCUT-BOT", f"Building multi-track CapCut project for {clip_id} at Slot #1...")
 
-    # Find media
+    # Find media (recursively in per-video subfolders under ready_to_upload/)
     media_file = None
-    for f in READY_TO_UPLOAD_DIR.glob(f"{clip_id}_*.mp4"):
-        media_file = f
-        break
+    for f in sorted(
+        list(READY_TO_UPLOAD_DIR.rglob(f"{clip_id}.mp4"))
+        + list(READY_TO_UPLOAD_DIR.rglob(f"{clip_id}_*.mp4")),
+        key=lambda p: p.stat().st_mtime if p.exists() else 0,
+        reverse=True,
+    ):
+        if f.is_file() and not f.stem.endswith("_ig_clean") and "capcut_drafts" not in f.parts:
+            media_file = f
+            break
     if not media_file:
         out_f = OUTPUT_DIR / f"{clip_id}_rendered.mp4"
         if out_f.exists():
@@ -140,7 +146,12 @@ def build_slot_one_capcut_project(clip_id: str) -> Optional[Path]:
             capcut_drafts_dir = Path(local_app_data) / "CapCut" / "User Data" / "Projects" / "com.lveditor.draft"
             capcut_drafts_dir.mkdir(parents=True, exist_ok=True)
 
-    target_project_dir = (capcut_drafts_dir / f"{clip_id}_Pro_Edit") if capcut_drafts_dir else (READY_TO_UPLOAD_DIR / "capcut_drafts" / f"{clip_id}_Pro_Edit")
+    fallback_draft_root = (
+        media_file.parent / "capcut_drafts"
+        if (media_file is not None and media_file.parent != READY_TO_UPLOAD_DIR and READY_TO_UPLOAD_DIR.resolve() in media_file.resolve().parents)
+        else (READY_TO_UPLOAD_DIR / "capcut_drafts")
+    )
+    target_project_dir = (capcut_drafts_dir / f"{clip_id}_Pro_Edit") if capcut_drafts_dir else (fallback_draft_root / f"{clip_id}_Pro_Edit")
     target_project_dir.mkdir(parents=True, exist_ok=True)
 
     # Export base draft

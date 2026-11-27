@@ -61,6 +61,7 @@ CORRUPTED_ASR_TOKENS = {
     "YYAK", "GHATITI", "KIRAMINATI", "DOUSARII", "LEGEI", "PPHUNCHE",
     "GIDDLE", "MINATO", "WAHALI", "AGGHATA", "MAHESHJI", "ELON",
     "MUNDAR", "NIVAR", "MURDAN", "DUEUEUEUE", "MAAK",
+    "PARANTADI", "VAU", "IKI", "GODDAMMITLUCIA",
 }
 CORRUPTED_PHRASES = [
     "OH IM NOT DEAD CUT",
@@ -72,6 +73,14 @@ CORRUPTED_PHRASES = [
     "IDEA LOOK AT",
     "NOW GIVE US THE",
     "WE WILL KILL THE",
+    "GHATI YA",
+    "GHA TARA",
+    "HAI GAY HAI",
+    "TE ASK KIYA",
+    "IKI DOOSRI",
+    "W VAU",
+    "BY THE W'S",
+    "GODDAMMITLUCIA",
 ]
 
 ALLOWED_ASCII_RE = re.compile(r"^[A-Za-z0-9 ?!.,'\-\r\n]*$")
@@ -117,6 +126,23 @@ class RenderQAGate:
         self.ready_dir = Path(ready_dir or READY_TO_UPLOAD_DIR)
         QA_SHEETS_DIR.mkdir(parents=True, exist_ok=True)
 
+    def _resolve_clip_dir(self, clip_slug: str, clip_dir: Optional[Union[str, Path]] = None) -> Path:
+        """Resolves the directory containing clip_slug artifacts (supports per-video subfolders & flat roots)."""
+        if clip_dir is not None:
+            return Path(clip_dir)
+        if (self.ready_dir / f"{clip_slug}.mp4").is_file() or (self.ready_dir / f"{clip_slug}_meta.json").is_file():
+            return self.ready_dir
+        if self.ready_dir.exists():
+            for pattern in (f"{clip_slug}.mp4", f"{clip_slug}_meta.json"):
+                matches = [
+                    p for p in self.ready_dir.rglob(pattern)
+                    if p.is_file() and "capcut_drafts" not in p.parts
+                ]
+                if matches:
+                    matches.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+                    return matches[0].parent
+        return self.ready_dir
+
     def probe_media(self, file_path: Path) -> Dict[str, Any]:
         """Probes video properties via ffprobe."""
         cmd = [
@@ -140,10 +166,12 @@ class RenderQAGate:
         self,
         clip_slug: str,
         source_vod_path: Path,
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """Gate 1: Source HD & Output 1080x1920 Gate (master + ig_clean)."""
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
-        cln_mp4 = self.ready_dir / f"{clip_slug}_ig_clean.mp4"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
+        cln_mp4 = c_dir / f"{clip_slug}_ig_clean.mp4"
         if not std_mp4.exists() or not cln_mp4.exists():
             return QACheckResult(
                 check_name="Gate 1 — Source HD Gate",
@@ -191,6 +219,7 @@ class RenderQAGate:
         self,
         clip_slug: str,
         meta_dict: Dict[str, Any],
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """
         Gate 2: Verifies shot_analyzer actually executed AND checks top/bottom
@@ -205,7 +234,8 @@ class RenderQAGate:
                 details={"shot_analyzer_applied": False},
             )
 
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
         cap = cv2.VideoCapture(str(std_mp4))
         fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -242,13 +272,15 @@ class RenderQAGate:
     def check_gate3_dead_screens_and_menus(
         self,
         clip_slug: str,
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """
         Gate 3: Tightened Dead-Screen & Center-ROI Static-Slate Gate:
           - FAIL if max_dark_sec >= 0.45s (strictly catches 0.60s black screens).
           - FAIL if center 60% ROI frame-diff < 3.5 lasts > 3.0s (catches dimmed static slates).
         """
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
         cap = cv2.VideoCapture(str(std_mp4))
         fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
         step = max(1, int(round(fps * 0.15)))  # check every 150ms
@@ -320,9 +352,11 @@ class RenderQAGate:
     def check_gate4_true_hinglish_subtitles(
         self,
         clip_slug: str,
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """Gate 4: True Hinglish Subtitle Gate."""
-        ass_file = self.ready_dir / f"{clip_slug}_captions.ass"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        ass_file = c_dir / f"{clip_slug}_captions.ass"
         if not ass_file.exists():
             return QACheckResult(
                 check_name="Gate 4 — True Hinglish Subtitle Gate",
@@ -384,7 +418,7 @@ class RenderQAGate:
                         details={"clean_txt": clean_txt},
                     )
 
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
         clip_dur = self.probe_media(std_mp4)["duration"]
         coverage = total_captioned_dur / max(0.1, clip_dur)
 
@@ -409,6 +443,7 @@ class RenderQAGate:
         self,
         clip_slug: str,
         meta_dict: Dict[str, Any],
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """Gate 5: Honest Hook, Grounding & Zero-Emoji ASCII Gate."""
         raw_title = meta_dict.get("title", "")
@@ -436,7 +471,8 @@ class RenderQAGate:
                     details={"banned": banned},
                 )
 
-        ass_file = self.ready_dir / f"{clip_slug}_captions.ass"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        ass_file = c_dir / f"{clip_slug}_captions.ass"
         transcript_content = ass_file.read_text(encoding="utf-8").upper() if ass_file.exists() else ""
 
         if "POLICE" in title or "HELICOPTER" in title:
@@ -458,6 +494,16 @@ class RenderQAGate:
                     score=20.0,
                     message="FAIL: Title claims Arthur Morgan but transcript does not mention Arthur Morgan.",
                     details={"title": title},
+                )
+
+        if "KHATAM" in title or "KHATAM" in hook:
+            if "KHATAM" not in transcript_content:
+                return QACheckResult(
+                    check_name="Gate 5 — Honest Hook & Grounding Gate",
+                    passed=False,
+                    score=20.0,
+                    message="FAIL: Title/hook claims 'KHATAM' but transcript does not contain 'KHATAM'.",
+                    details={"title": title, "honest_hook": hook},
                 )
 
         return QACheckResult(
@@ -484,6 +530,7 @@ class RenderQAGate:
     def check_gate6_dual_audio_and_contact_sheet(
         self,
         clip_slug: str,
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """
         Gate 6: Real Dual-Audio Check & Contact-Sheet Generation:
@@ -491,8 +538,9 @@ class RenderQAGate:
           - FAIL if std_mean < cln_mean - 0.5 dB (kills amix attenuation bug).
           - FAIL if std_max > -0.5 dB or cln_max > -0.5 dB.
         """
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
-        clean_mp4 = self.ready_dir / f"{clip_slug}_ig_clean.mp4"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
+        clean_mp4 = c_dir / f"{clip_slug}_ig_clean.mp4"
 
         std_mean, std_max = self._volumedetect(std_mp4)
         cln_mean, cln_max = self._volumedetect(clean_mp4)
@@ -560,6 +608,7 @@ class RenderQAGate:
         self,
         clip_slug: str,
         meta_dict: Dict[str, Any],
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """
         Gate 7: Zero Raw In-Game Subtitle Bleed Gate:
@@ -577,7 +626,8 @@ class RenderQAGate:
                 details={"crop_bottom_pct": crop_bottom},
             )
 
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
         cap = cv2.VideoCapture(str(std_mp4))
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
@@ -659,6 +709,7 @@ class RenderQAGate:
         self,
         clip_slug: str,
         meta_dict: Dict[str, Any],
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """
         Gate 8: Monotonic Zero-Overlap, Zero-Gap (< 3.2s) & Strict ASCII Gate:
@@ -666,8 +717,9 @@ class RenderQAGate:
           - FAIL if ANY active-speech blank gap >= 3.2s.
           - FAIL if ANY emoji, Cyrillic, Devanagari, or non-ASCII character appears.
         """
-        std_mp4 = self.ready_dir / f"{clip_slug}.mp4"
-        ass_file = self.ready_dir / f"{clip_slug}_captions.ass"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        std_mp4 = c_dir / f"{clip_slug}.mp4"
+        ass_file = c_dir / f"{clip_slug}_captions.ass"
         if not ass_file.exists():
             return QACheckResult(
                 check_name="Gate 8 — Monotonic & Zero-Gap Captions Gate",
@@ -801,6 +853,7 @@ class RenderQAGate:
         self,
         clip_slug: str,
         meta_dict: Dict[str, Any],
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> QACheckResult:
         """
         Gate 9: Mandatory Proofreader Proof, Hinglish Purity & Real SFX Proof:
@@ -817,7 +870,8 @@ class RenderQAGate:
                 details={"proofreader_applied": meta_dict.get("proofreader_applied")},
             )
 
-        ass_file = self.ready_dir / f"{clip_slug}_captions.ass"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        ass_file = c_dir / f"{clip_slug}_captions.ass"
         if not ass_file.exists():
             return QACheckResult(
                 check_name="Gate 9 — Proofreader, Purity & SFX Proof Gate",
@@ -1026,22 +1080,25 @@ class RenderQAGate:
         self,
         clip_slug: str,
         source_vod_path: Optional[Path] = None,
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> List[QACheckResult]:
         """Runs all 10 hardened QA gates on a clip pair."""
-        src_vod = source_vod_path or (WORKSPACE_DIR / "raw_vods" / "rvY2pK7ZI0w.mp4")
-        meta_json = self.ready_dir / f"{clip_slug}_meta.json"
+        c_dir = self._resolve_clip_dir(clip_slug, clip_dir)
+        meta_json = c_dir / f"{clip_slug}_meta.json"
         meta_dict = json.loads(meta_json.read_text(encoding="utf-8")) if meta_json.exists() else {}
+        meta_src = meta_dict.get("source_vod_path")
+        src_vod = source_vod_path or (Path(meta_src) if isinstance(meta_src, str) and meta_src.strip() else None) or (WORKSPACE_DIR / "raw_vods" / "rvY2pK7ZI0w.mp4")
 
         results = [
-            self.check_gate1_source_hd(clip_slug, src_vod),
-            self.check_gate2_anti_strobe_and_webcam(clip_slug, meta_dict),
-            self.check_gate3_dead_screens_and_menus(clip_slug),
-            self.check_gate4_true_hinglish_subtitles(clip_slug),
-            self.check_gate5_honest_hook_and_grounding(clip_slug, meta_dict),
-            self.check_gate6_dual_audio_and_contact_sheet(clip_slug),
-            self.check_gate7_zero_subtitle_bleed(clip_slug, meta_dict),
-            self.check_gate8_zero_blank_speech_gap(clip_slug, meta_dict),
-            self.check_gate9_hinglish_purity_v4(clip_slug, meta_dict),
+            self.check_gate1_source_hd(clip_slug, src_vod, clip_dir=c_dir),
+            self.check_gate2_anti_strobe_and_webcam(clip_slug, meta_dict, clip_dir=c_dir),
+            self.check_gate3_dead_screens_and_menus(clip_slug, clip_dir=c_dir),
+            self.check_gate4_true_hinglish_subtitles(clip_slug, clip_dir=c_dir),
+            self.check_gate5_honest_hook_and_grounding(clip_slug, meta_dict, clip_dir=c_dir),
+            self.check_gate6_dual_audio_and_contact_sheet(clip_slug, clip_dir=c_dir),
+            self.check_gate7_zero_subtitle_bleed(clip_slug, meta_dict, clip_dir=c_dir),
+            self.check_gate8_zero_blank_speech_gap(clip_slug, meta_dict, clip_dir=c_dir),
+            self.check_gate9_hinglish_purity_v4(clip_slug, meta_dict, clip_dir=c_dir),
             self.check_gate10_motion_edit_proof(clip_slug, meta_dict),
         ]
 
@@ -1057,37 +1114,54 @@ class RenderQAGate:
         clip_slug: str,
         extract_proof_frames: bool = True,
         source_vod_path: Optional[Path] = None,
+        clip_dir: Optional[Union[str, Path]] = None,
     ) -> List[QACheckResult]:
         """Convenience alias for audit_clip."""
-        return self.audit_clip(clip_slug, source_vod_path=source_vod_path)
+        return self.audit_clip(clip_slug, source_vod_path=source_vod_path, clip_dir=clip_dir)
 
 
 def run_full_qa_audit(ready_dir: Optional[Union[str, Path]] = None) -> Dict[str, Any]:
-    """Audits all clips in ready_to_upload/."""
+    """Recursively audits all *_meta.json / .mp4 pairs inside ready_to_upload/ and its video subfolders."""
     r_dir = Path(ready_dir or READY_TO_UPLOAD_DIR)
     gate = RenderQAGate(r_dir)
 
-    clips = [p.stem for p in r_dir.glob("*.mp4") if not p.stem.endswith("_ig_clean") and "tmp" not in p.name.lower()]
-    if not clips:
+    seen_pairs: Dict[Tuple[Path, str], Path] = {}
+    if r_dir.exists():
+        for p in r_dir.rglob("*.mp4"):
+            if (
+                p.is_file()
+                and "capcut_drafts" not in p.parts
+                and not p.stem.endswith("_ig_clean")
+                and "tmp" not in p.name.lower()
+            ):
+                seen_pairs[(p.parent.resolve(), p.stem)] = p
+        for mp in r_dir.rglob("*_meta.json"):
+            if mp.is_file() and "capcut_drafts" not in mp.parts and "tmp" not in mp.name.lower():
+                slug_from_meta = mp.name[: -len("_meta.json")]
+                if slug_from_meta:
+                    seen_pairs.setdefault((mp.parent.resolve(), slug_from_meta), mp)
+
+    if not seen_pairs:
         print("[RenderQAGate] No clips found in ready_to_upload.")
         return {"audited": 0, "passed": True}
 
     all_passed = True
     summary = {}
-    for slug in sorted(clips):
-        print(f"\n[RenderQAGate] Auditing {slug}...")
+    for clip_dir, slug in sorted(seen_pairs.keys(), key=lambda item: (str(item[0]), item[1])):
+        rel_label = f"{clip_dir.name}/{slug}" if clip_dir != r_dir.resolve() else slug
+        print(f"\n[RenderQAGate] Auditing {rel_label}...")
         try:
-            res = gate.audit_clip(slug)
-            summary[slug] = {"passed": True, "results": [r.__dict__ for r in res]}
-            print(f"[RenderQAGate] -> 100% PASS for {slug}")
+            res = gate.audit_clip(slug, clip_dir=clip_dir)
+            summary[rel_label] = {"passed": True, "results": [r.__dict__ for r in res]}
+            print(f"[RenderQAGate] -> 100% PASS for {rel_label}")
             for r in res:
                 print(f"  ✓ [{r.check_name}] {r.message}")
         except RenderQAGateError as err:
             all_passed = False
-            summary[slug] = {"passed": False, "error": str(err)}
+            summary[rel_label] = {"passed": False, "error": str(err)}
             print(f"[RenderQAGate] -> REJECTED: {err}")
 
-    return {"audited": len(clips), "passed": all_passed, "summary": summary}
+    return {"audited": len(seen_pairs), "passed": all_passed, "summary": summary}
 
 
 if __name__ == "__main__":

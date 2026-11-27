@@ -4,9 +4,9 @@
   "enabled": true,
   "total_archetypes": 10,
   "total_blueprints": 10,
-  "avg_cut_pace_sec": 1.45,
-  "preferred_hook_window": "1.5s - 2.2s",
-  "last_updated": "2026-11-20T17:41:26Z",
+  "avg_cut_pace_sec": 3.52,
+  "preferred_hook_window": "1.6s - 2.0s",
+  "last_updated": "2026-11-27T18:26:45.984112",
   "blueprints": [
     {
       "id": "banter_comedy_engine",
@@ -135,39 +135,84 @@
   ],
   "active_rules": [
     {
-      "id": "rule_zero_divider_lines",
-      "name": "Zero Neon Divider Seams",
-      "rule": "Render split-screen gaming reels with 0px flush border; never use thick yellow/pink divider lines.",
+      "id": "rule_cinematic_pace",
+      "name": "Cinematic Story Arc Pacing",
+      "rule": "Learned narrative hold tempo (3.52s/cut); extend punch-zoom duration to 3.0s",
+      "weight": 0.85,
+      "category": "cuts"
+    },
+    {
+      "id": "rule_peak_hook",
+      "name": "Dynamic Peak Energy Climax Hook",
+      "rule": "Slice 1.8s-2.2s RMS peak cold open at 00:00 with 1.12x punch zoom and fadewhite transition",
       "weight": 1.0,
+      "category": "pacing"
+    },
+    {
+      "id": "rule_dead_air_purge",
+      "name": "Dead-Air Silence Purge",
+      "rule": "Trim non-speech gaps >0.35s to lock continuous high-velocity attention retention",
+      "weight": 0.95,
+      "category": "cuts"
+    },
+    {
+      "id": "rule_safe_karaoke",
+      "name": "Yellow Word-Locked Karaoke Highlights",
+      "rule": "Render dynamic ASS captions strictly in safe lower zone (MarginV=340) with bright yellow highlights",
+      "weight": 1.0,
+      "category": "subtitles"
+    },
+    {
+      "id": "rule_sidechain_duck",
+      "name": "Sidechain BGM Ducking",
+      "rule": "Dampen background audio by -15dB during active dialogue and snap to full volume on silence punchlines",
+      "weight": 0.9,
+      "category": "audio"
+    },
+    {
+      "id": "rule_facecam_split",
+      "name": "Tight 35/65 Facecam Gaming Split",
+      "rule": "Position streamer facecam in top 35% and gameplay in bottom 65% with clean dividing frame",
+      "weight": 0.9,
       "category": "framing"
-    },
+    }
+  ],
+  "total_reels_fed": 1,
+  "reels_fed": 1,
+  "total_reels": 1,
+  "processing_count": 0,
+  "cut_pace_sec": 3.52,
+  "learned_cut_pace": 3.52,
+  "preferred_hook_sec": 1.8,
+  "hook_window": "1.8s",
+  "top_tags": [
+    "Fast Cuts",
+    "GTA 6"
+  ],
+  "items": [
     {
-      "id": "rule_tighter_gameplay_crop",
-      "name": "1.10x Center-Biased Gameplay Crop",
-      "rule": "Crop bottom gameplay at 1.10x to eliminate GTA XP rank bars and in-game mission subtitles.",
-      "weight": 1.0,
-      "category": "framing"
-    },
-    {
-      "id": "rule_no_cluttered_hook_boxes",
-      "name": "Zero Amateur Hook Boxes",
-      "rule": "Eliminate box pills over gameplay; let natural speech, sound design, and clean captions drive retention.",
-      "weight": 1.0,
-      "category": "typography"
-    },
-    {
-      "id": "rule_vibrant_sigma_grade",
-      "name": "Vibrant High-Contrast Sigma Phonk Grade",
-      "rule": "Never crush shadows below mean brightness 30.0; use contrast=1.18:brightness=0.03:saturation=1.15.",
-      "weight": 1.0,
-      "category": "color"
-    },
-    {
-      "id": "rule_depth_text_compositing",
-      "name": "True Text-Behind-Person Depth Compositing",
-      "rule": "In founder and keynote reels, composite giant bold serif text behind the speaker's head and shoulders.",
-      "weight": 1.0,
-      "category": "depth"
+      "id": "brain_4fe03c22fc",
+      "title": "Reel #d24944",
+      "name": "Reel #d24944",
+      "url": "https://www.instagram.com/share/EHER_Lwyn",
+      "source_file": "workspace\\editing_brain\\refs\\ref_d249441864.mp4",
+      "thumbnail": "workspace\\editing_brain\\refs\\thumb_4fe03c22fc.jpg",
+      "blueprint": "workspace\\editing_brain\\blueprints\\brain_4fe03c22fc.md",
+      "style_dna": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\editing_brain\\blueprints\\brain_4fe03c22fc\\style_dna.json",
+      "archetype_id": "cloned_91ccb2ce",
+      "duration": 10.56,
+      "cuts_detected": 3,
+      "cut_pace_sec": 3.52,
+      "hook_sec": 1.8,
+      "tags": [
+        "Fast Cuts",
+        "GTA 6"
+      ],
+      "notes": "",
+      "direction": "",
+      "audio_rms_peak": 0.26,
+      "status": "ready",
+      "created_at": "2026-11-27T18:26:45.944022"
     }
   ]
 }

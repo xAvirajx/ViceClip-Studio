@@ -372,7 +372,7 @@ def load_brand_preset() -> StudioPresetConfig:
             json.dump(default_brand, f, indent=2)
 
     try:
-        with open(BRAND_PRESET_PATH, "r", encoding="utf-8") as f:
+        with open(BRAND_PRESET_PATH, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
 
         return StudioPresetConfig(
@@ -437,7 +437,7 @@ def load_cloned_styles() -> Dict[str, StudioPresetConfig]:
             config_file = style_dir / "style_config.json"
             if config_file.exists():
                 try:
-                    with open(config_file, "r", encoding="utf-8") as f:
+                    with open(config_file, "r", encoding="utf-8-sig") as f:
                         data = json.load(f)
                     cfg = StudioPresetConfig.model_validate(data)
                     cloned[cfg.id] = cfg

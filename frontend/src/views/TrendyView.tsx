@@ -1,4 +1,4 @@
-import { Link2, Scissors, Sparkles, Trash2, Upload, Video } from "lucide-react";
+import { AlertTriangle, Camera, Link2, Loader2, Scissors, Sparkles, Trash2, Upload, Video } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CountUp } from "@/components/reactbits/CountUp";
@@ -6,7 +6,11 @@ import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { Badge, Button, Card, Input, ScrollArea, Switch, Textarea } from "@/components/ui";
 import { type AnyRecord, api, archetypes, CommandBanner, Empty, rows, safeAction, ViewFrame } from "@/lib/studio";
 
-export function TrendyView() {
+export function TrendyView({
+  openSocial,
+}: {
+  openSocial?: (platform: "youtube" | "instagram") => void;
+}) {
   const [url, setUrl] = useState("");
   const [styles, setStyles] = useState<AnyRecord[]>([]);
   const [bulkUrls, setBulkUrls] = useState("");
@@ -17,6 +21,9 @@ export function TrendyView() {
   const [fedItems, setFedItems] = useState<AnyRecord[]>([]);
   const [autoBrain, setAutoBrain] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState("");
+  const [requiresIgLogin, setRequiresIgLogin] = useState(false);
 
   const styleTags = ["Phonk", "Meme Chaos", "GTA 6", "Fast Cuts", "Hype Hooks", "Zoom Hits", "Clean Subtitles"];
 
@@ -45,20 +52,41 @@ export function TrendyView() {
     void loadBrain();
   }, [loadStyles, loadBrain]);
 
-  const analyze = () =>
-    void safeAction(async () => {
-      if (!url.trim()) {
-        toast.error("Paste a Reel, Shorts, or TikTok URL.");
-        return;
-      }
-      await api("/api/style_ref/analyze_link", {
+  const analyze = async () => {
+    if (!url.trim()) {
+      toast.error("Paste a Reel, Shorts, or TikTok URL.");
+      return;
+    }
+    if (analyzing) return;
+    setAnalyzing(true);
+    setAnalysisError("");
+    setRequiresIgLogin(false);
+
+    try {
+      const result = (await api("/api/style_ref/analyze_link", {
         method: "POST",
         body: JSON.stringify({ url: url.trim() }),
-      });
-      await loadStyles();
+      })) as AnyRecord;
+
+      if (result?.ok === false || result?.success === false) {
+        const errText = String(result?.error || "Style analysis failed.");
+        setAnalysisError(errText);
+        setRequiresIgLogin(Boolean(result?.requires_login));
+        toast.error(errText);
+        return;
+      }
+
+      await Promise.all([loadStyles(), loadBrain()]);
       setUrl("");
-      toast.success("Style reference analyzed");
-    }, "Style analysis failed");
+      toast.success(`Analyzed reel: ${String(result?.name || "Style DNA extracted")}`);
+    } catch (err) {
+      const errText = err instanceof Error ? err.message : "Style analysis failed";
+      setAnalysisError(errText);
+      toast.error(errText);
+    } finally {
+      setAnalyzing(false);
+    }
+  };
 
   const uploadReference = async (file: File) => {
     await safeAction(async () => {
@@ -122,8 +150,9 @@ export function TrendyView() {
     <ViewFrame
       title="Editing Brain + ReelMimic"
       action={
-        <Button onClick={analyze}>
-          <Sparkles size={14} /> Analyze 1 Reel
+        <Button disabled={analyzing} onClick={() => void analyze()}>
+          {analyzing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+          {analyzing ? "Analyzing Reel..." : "Analyze 1 Reel"}
         </Button>
       }
     >
@@ -345,14 +374,36 @@ export function TrendyView() {
               <Input
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
-                onKeyDown={(event) => event.key === "Enter" && analyze()}
+                onKeyDown={(event) => event.key === "Enter" && void analyze()}
                 aria-label="Instagram Reel, YouTube Shorts, or TikTok URL"
-                placeholder="Instagram Reel / YouTube Shorts / TikTok URL"
+                placeholder="Instagram Reel /share/..., YouTube Shorts, or TikTok URL"
               />
-              <Button onClick={analyze}>
-                <Sparkles size={14} /> Analyze
+              <Button disabled={analyzing} onClick={() => void analyze()}>
+                {analyzing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                {analyzing ? "Analyzing..." : "Analyze"}
               </Button>
             </div>
+
+            {analysisError && (
+              <div
+                data-testid="trendy-error-banner"
+                className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-2.5 text-xs text-amber"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <AlertTriangle size={15} className="shrink-0" />
+                  <span className="min-w-0 break-words">{analysisError}</span>
+                </div>
+                {requiresIgLogin && openSocial && (
+                  <Button
+                    variant="outline"
+                    onClick={() => openSocial("instagram")}
+                    className="shrink-0 px-3 py-1.5 text-[11px]"
+                  >
+                    <Camera size={13} /> Connect Instagram Reels
+                  </Button>
+                )}
+              </div>
+            )}
 
             <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
               {styles.map((style, index) => (

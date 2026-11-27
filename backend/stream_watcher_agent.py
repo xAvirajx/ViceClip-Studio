@@ -529,10 +529,26 @@ def get_hype_stars(heat_score: int) -> int:
 def _load_creators_registry() -> List[Dict[str, Any]]:
     if MONITORED_CREATORS_PATH.exists():
         try:
-            with open(MONITORED_CREATORS_PATH, "r", encoding="utf-8") as f:
+            with open(MONITORED_CREATORS_PATH, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
                 if isinstance(data, list) and len(data) > 0:
-                    return data
+                    deduped: Dict[str, Dict[str, Any]] = {}
+                    for item in data:
+                        if not isinstance(item, dict):
+                            continue
+                        key = re.sub(r"[^a-z0-9]", "", str(item.get("slug") or item.get("id") or item.get("name") or "").lower())
+                        if not key:
+                            continue
+                        yt = str(item.get("youtube") or "").strip()
+                        if "youtube.com/https://" in yt:
+                            item["youtube"] = "https://" + yt.split("youtube.com/https://", 1)[1]
+                        cu = str(item.get("channel_url") or "").strip()
+                        if "youtube.com/https://" in cu:
+                            item["channel_url"] = "https://" + cu.split("youtube.com/https://", 1)[1]
+                        prev = deduped.get(key)
+                        if prev is None or (item.get("avatar_url") and not prev.get("avatar_url")):
+                            deduped[key] = item
+                    return list(deduped.values())
         except Exception:
             pass
 
@@ -553,6 +569,25 @@ def _save_creators_registry(creators: List[Dict[str, Any]]):
 # ==============================================================================
 # MULTI-PLATFORM LIVE STATUS CHECKERS
 # ==============================================================================
+def _normalize_youtube_live_url(handle: str) -> str:
+    """Normalizes a @handle, UC... channel ID, or full YouTube channel URL to its /live endpoint."""
+    raw = (handle or "").strip()
+    if not raw:
+        return ""
+    if raw.startswith(("http://", "https://")):
+        # Strip accidental double prefix if present
+        if "youtube.com/https://" in raw:
+            raw = "https://" + raw.split("youtube.com/https://", 1)[1]
+        base = raw.rstrip("/")
+        if base.endswith("/live"):
+            return base
+        return f"{base}/live"
+    if raw.startswith("UC") and len(raw) >= 20 and "/" not in raw:
+        return f"https://www.youtube.com/channel/{raw}/live"
+    clean_h = raw if raw.startswith("@") else f"@{raw}"
+    return f"https://www.youtube.com/{clean_h}/live"
+
+
 def _check_youtube_live(handle: str) -> Dict[str, Any]:
     result = {
         "is_live": False,
@@ -561,24 +596,96 @@ def _check_youtube_live(handle: str) -> Dict[str, Any]:
         "url": "",
         "thumbnail": "",
         "platform": "youtube",
-        "skipped_18_plus": False
+        "skipped_18_plus": False,
     }
-    if not handle:
+    live_url = _normalize_youtube_live_url(handle)
+    if not live_url:
         return result
 
-    if not handle.startswith("@"):
-        handle = f"@{handle}"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+667",
+    }
+    ambiguous = False
+    try:
+        req = urllib.request.Request(live_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            html = resp.read().decode("utf-8", errors="replace")
 
-    live_url = f"https://www.youtube.com/{handle}/live"
+        m_pr = re.search(r"var\s+ytInitialPlayerResponse\s*=\s*(\{.*?\});\s*(?:var|window|if|<\/script>)", html, re.DOTALL)
+        if not m_pr:
+            m_pr = re.search(r"ytInitialPlayerResponse\s*=\s*(\{.*?\});", html)
+        if m_pr:
+            pr = json.loads(m_pr.group(1))
+            vd = pr.get("videoDetails") or {}
+            mf = (pr.get("microformat") or {}).get("playerMicroformatRenderer") or {}
+            lbd = mf.get("liveBroadcastDetails") or {}
+
+            is_upcoming = bool(vd.get("isUpcoming"))
+            has_end = bool(lbd.get("endTimestamp"))
+            is_live_now = bool(lbd.get("isLiveNow") is True)
+            vd_live = bool(vd.get("isLive") is True) and not is_upcoming and not has_end and bool(lbd.get("startTimestamp"))
+
+            if is_live_now or (vd_live and not is_upcoming):
+                title = str(vd.get("title") or "")
+                category = str(mf.get("category") or "")
+                vid = str(vd.get("videoId") or "").strip()
+                watch_url = f"https://www.youtube.com/watch?v={vid}" if vid else live_url
+
+                # Extract real concurrent live viewers from ytInitialData videoViewCountRenderer
+                viewers = 0
+                m_watch = re.search(r'"runs"\s*:\s*\[\s*\{"text"\s*:\s*"([\d,]+)"\}\s*,\s*\{"text"\s*:\s*"\s*watching now"', html)
+                if m_watch:
+                    try:
+                        viewers = int(m_watch.group(1).replace(",", ""))
+                    except ValueError:
+                        viewers = 0
+                if viewers <= 0:
+                    m_orig = re.search(r'"videoViewCountRenderer"\s*:\s*\{[^}]*"originalViewCount"\s*:\s*"(\d+)"', html)
+                    if m_orig:
+                        try:
+                            viewers = int(m_orig.group(1))
+                        except ValueError:
+                            viewers = 0
+                if viewers <= 0 and vd.get("viewCount"):
+                    try:
+                        viewers = int(str(vd.get("viewCount")).replace(",", ""))
+                    except ValueError:
+                        viewers = 0
+
+                thumbs = ((vd.get("thumbnail") or {}).get("thumbnails")) or []
+                thumb_url = str(thumbs[-1].get("url") or "") if thumbs else (f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg" if vid else "")
+
+                if _is_content_clean(title, category):
+                    result["is_live"] = True
+                    result["title"] = title
+                    result["viewer_count"] = viewers
+                    result["url"] = watch_url
+                    result["thumbnail"] = thumb_url
+                else:
+                    result["is_live"] = False
+                    result["skipped_18_plus"] = True
+                    result["title"] = f"[SKIPPED_18_PLUS] {title[:40]}"
+                return result
+            # Explicitly offline or scheduled upcoming stream -> definitive not live
+            return result
+        else:
+            ambiguous = True
+    except Exception:
+        ambiguous = True
+
+    if not ambiguous:
+        return result
+
     cmd = [
-        "yt-dlp",
+        sys.executable, "-m", "yt_dlp",
         "--dump-single-json",
         "--no-warnings",
         "--no-download",
         "--playlist-items", "1",
-        live_url
+        live_url,
     ]
-
     try:
         proc = subprocess.run(
             cmd,
@@ -586,7 +693,7 @@ def _check_youtube_live(handle: str) -> Dict[str, Any]:
             text=True,
             timeout=YT_DLP_TIMEOUT_SEC,
             encoding="utf-8",
-            errors="replace"
+            errors="replace",
         )
         if proc.returncode == 0 and proc.stdout.strip():
             data = json.loads(proc.stdout)
@@ -913,26 +1020,42 @@ class StreamWatcherAgent:
             name = c.get("name", "unknown")
             try:
                 res = check_creator_live(c)
+                is_live_now = bool(res.get("is_live"))
+                c["is_live"] = is_live_now
                 c["status"] = res.get("status", "offline")
                 c["live_platform"] = res.get("live_platform")
-                c["stream_title"] = res.get("stream_title") or c.get("stream_title", "")
-                c["viewer_count"] = res.get("viewer_count", 0)
-                c["url"] = res.get("url") or c.get("url", "")
-                c["last_check"] = now_str
-                if res.get("thumbnail"):
-                    c["thumbnail"] = res["thumbnail"]
-
-                # Maintain MPEG-TS rolling buffer if live
-                if c["status"] == "live" and c.get("url"):
-                    self._start_rolling_ts_buffer(name, c["url"])
+                if is_live_now:
+                    viewers = int(res.get("viewer_count") or 0)
+                    c["stream_title"] = res.get("stream_title") or c.get("stream_title", "")
+                    c["game"] = c["stream_title"]
+                    c["game_name"] = c["stream_title"]
+                    c["viewer_count"] = viewers
+                    c["viewers"] = viewers
+                    c["url"] = res.get("url") or c.get("url", "")
+                    c["heat_score"] = round(min(100.0, (viewers / 1000.0) * 15.0 + 55.0), 1)
+                    if res.get("thumbnail"):
+                        c["thumbnail"] = res["thumbnail"]
                 else:
+                    c["viewer_count"] = 0
+                    c["viewers"] = 0
+                    c["heat_score"] = 5.0
+                    c["chat_velocity"] = [0, 0, 0, 0, 0, 0, 0, 0]
+                    c["stream_title"] = ""
+                    c["game"] = ""
+                    c["game_name"] = ""
+                c["last_check"] = now_str
+
+                # Maintain MPEG-TS rolling buffer only when 24/7 watcher loop is active
+                if self.running and c["status"] == "live" and c.get("url"):
+                    self._start_rolling_ts_buffer(name, c["url"])
+                elif not is_live_now:
                     self._stop_rolling_ts_buffer(name)
 
             except Exception as e:
                 print(f"[StreamRadar] Error checking {name}: {e}")
 
         import concurrent.futures
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
             list(ex.map(_check_one, self.creators))
 
         _save_creators_registry(self.creators)
@@ -1484,8 +1607,8 @@ class StreamWatcherAgent:
                 "last_check": c.get("last_check") or self.last_scan_time
             })
 
-        # Rank by Heat Score descending
-        radar_list.sort(key=lambda x: x["heat_score"], reverse=True)
+        # Rank strictly LIVE first, then highest viewers, then Heat Score descending
+        radar_list.sort(key=lambda x: (bool(x.get("is_live")), int(x.get("viewer_count") or 0), float(x.get("heat_score") or 0)), reverse=True)
         return radar_list
 
     def get_status(self) -> Dict[str, Any]:

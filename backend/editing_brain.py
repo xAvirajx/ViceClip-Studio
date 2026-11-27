@@ -111,13 +111,77 @@ def _default_knowledge_base() -> Dict[str, Any]:
     }
 
 
+def _log_brain(msg: str) -> None:
+    print(f"[EditingBrain] {msg}")
+    try:
+        from backend.studio_server import log_studio
+        log_studio("BRAIN", msg)
+    except Exception:
+        pass
+
+
+_WIN_BELOW_NORMAL = subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0
+
+
+def resolve_instagram_share_url(url: str) -> str:
+    """
+    Resolves Instagram /share/... links (e.g. https://www.instagram.com/share/EHER_Lwyn)
+    via HTTP redirect resolution to canonical /reel/<shortcode>/ or /p/<shortcode>/ URLs.
+    """
+    clean_url = (url or "").strip()
+    if "instagram.com/share/" not in clean_url.lower():
+        return clean_url
+
+    browser_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    try:
+        import requests
+        cookies_dict: Dict[str, str] = {}
+        ig_cookie_txt = WORKSPACE_DIR / "auth_profiles" / "instagram_cookies.txt"
+        if ig_cookie_txt.is_file():
+            for line in ig_cookie_txt.read_text(encoding="utf-8-sig", errors="ignore").splitlines():
+                if not line or line.startswith("#"):
+                    continue
+                parts = line.split("\t")
+                if len(parts) >= 7:
+                    cookies_dict[parts[5]] = parts[6]
+        resp = requests.get(
+            clean_url,
+            allow_redirects=True,
+            timeout=15,
+            headers=browser_headers,
+            cookies=cookies_dict or None,
+        )
+        final_url = (resp.url or "").strip()
+        if final_url and final_url != clean_url and "instagram.com/" in final_url:
+            if "/accounts/login/" in final_url and "next=" in final_url:
+                import urllib.parse
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(final_url).query)
+                next_path = (qs.get("next") or [""])[0]
+                if next_path.startswith("/"):
+                    final_url = f"https://www.instagram.com{next_path}"
+            _log_brain(f"Resolved Instagram /share/ redirect -> {final_url}")
+            return final_url
+        import re as _re
+        m = _re.search(r"https?://(?:www\.)?instagram\.com/(?:reel|reels|p)/[A-Za-z0-9_-]+/?", resp.text or "")
+        if m:
+            _log_brain(f"Extracted canonical Instagram URL -> {m.group(0)}")
+            return m.group(0)
+    except Exception as ex:
+        _log_brain(f"Instagram /share/ redirect note: {ex}")
+    return clean_url
+
+
 def load_knowledge_base() -> Dict[str, Any]:
     """Loads the knowledge base from disk or returns default."""
     _ensure_brain_dirs()
     with _brain_lock:
         if KNOWLEDGE_BASE_PATH.exists():
             try:
-                with open(KNOWLEDGE_BASE_PATH, "r", encoding="utf-8") as f:
+                with open(KNOWLEDGE_BASE_PATH, "r", encoding="utf-8-sig") as f:
                     data = json.load(f)
                     if isinstance(data, dict):
                         # Ensure all essential keys exist
@@ -368,7 +432,7 @@ def analyze_video_dna(
             "-filter:v", "select='gt(scene,0.28)',metadata=print:file=-",
             "-f", "null", "-"
         ]
-        scene_proc = subprocess.run(scene_cmd, capture_output=True, text=True, timeout=35)
+        scene_proc = subprocess.run(scene_cmd, capture_output=True, text=True, timeout=35, creationflags=_WIN_BELOW_NORMAL)
         lines = scene_proc.stdout.split("\n") + scene_proc.stderr.split("\n")
         import re
         for l in lines:
@@ -399,7 +463,7 @@ def analyze_video_dna(
             FFMPEG_BINARY, "-y", "-i", str(video_path),
             "-vn", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1",
             str(temp_wav)
-        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20, creationflags=_WIN_BELOW_NORMAL)
 
         if temp_wav.exists():
             with wave.open(str(temp_wav), "rb") as wf:
@@ -721,6 +785,28 @@ def ingest_uploaded_mp4(
         return {"ok": False, "success": False, "error": f"Failed to analyze uploaded video: {e}"}
 
 
+def _get_platform_cookies_file(url: str) -> Optional[Path]:
+    """Returns Netscape cookies.txt path for Instagram or YouTube when saved via Desktop Login."""
+    u_low = url.lower()
+    auth_dir = WORKSPACE_DIR / "auth_profiles"
+    if "instagram.com" in u_low:
+        ig_txt = auth_dir / "instagram_cookies.txt"
+        if ig_txt.is_file() and ig_txt.stat().st_size > 0:
+            return ig_txt
+        try:
+            from backend.social_connector import export_netscape_cookies
+            exported = export_netscape_cookies("instagram")
+            if exported and exported.is_file() and exported.stat().st_size > 0:
+                return exported
+        except Exception:
+            pass
+    elif "youtube.com" in u_low or "youtu.be" in u_low:
+        yt_txt = auth_dir / "youtube_cookies.txt"
+        if yt_txt.is_file() and yt_txt.stat().st_size > 0:
+            return yt_txt
+    return None
+
+
 def ingest_reel_url(
     url: str,
     tags: Optional[List[str]] = None,
@@ -728,46 +814,95 @@ def ingest_reel_url(
 ) -> Dict[str, Any]:
     """
     Downloads a reference URL via yt-dlp into refs/ and analyzes its Editing Brain DNA.
+    Resolves Instagram /share/ links and uses saved Desktop Login cookies automatically.
     """
     _ensure_brain_dirs()
-    clean_url = url.strip()
-    if not clean_url:
+    raw_url = (url or "").strip()
+    if not raw_url:
         return {"ok": False, "success": False, "error": "Empty URL provided"}
 
+    clean_url = resolve_instagram_share_url(raw_url)
     url_hash = hashlib.md5(clean_url.encode("utf-8")).hexdigest()[:10]
     out_mp4 = BRAIN_REFS_DIR / f"ref_{url_hash}.mp4"
+    is_instagram = "instagram.com" in clean_url.lower()
 
     # Download if not present
     if not out_mp4.exists() or out_mp4.stat().st_size < 1000:
         try:
+            _log_brain(f"Downloading reference reel via yt-dlp: {clean_url}")
             cmd = [
-                "yt-dlp",
+                sys.executable, "-m", "yt_dlp",
+                "--js-runtimes", "node",
+                "--remote-components", "ejs:github",
+                "--no-part",
                 "-f", "best[height<=1080]/best",
+                "--merge-output-format", "mp4",
                 "--no-playlist",
                 "-o", str(out_mp4),
-                clean_url
             ]
-            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=85, encoding="utf-8", errors="replace")
+            cookie_file = _get_platform_cookies_file(clean_url)
+            if cookie_file is not None:
+                _log_brain(f"Using saved session cookies: {cookie_file.name}")
+                cmd.extend(["--cookies", str(cookie_file)])
+            cmd.append(clean_url)
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=85,
+                encoding="utf-8",
+                errors="replace",
+                creationflags=_WIN_BELOW_NORMAL,
+            )
             if proc.returncode != 0 or not out_mp4.exists():
-                return {"ok": False, "success": False, "error": f"yt-dlp download failed: {proc.stderr[:160]}"}
+                err_msg = (proc.stderr or proc.stdout or "").strip()
+                err_low = err_msg.lower()
+                is_auth_wall = is_instagram and any(
+                    tok in err_low
+                    for tok in ("login", "cookies", "rate-limit", "empty media", "redirect", "401", "403", "not available", "requested content is not available")
+                )
+                if is_auth_wall:
+                    friendly = (
+                        "Instagram requires an authenticated session to download this Reel. "
+                        "Click 'Instagram Reels' in the left sidebar and complete 2-step Desktop Login."
+                    )
+                    _log_brain(f"Instagram login wall detected: {err_msg[:180]}")
+                    return {
+                        "ok": False,
+                        "success": False,
+                        "requires_login": True,
+                        "platform": "instagram",
+                        "resolved_url": clean_url,
+                        "error": friendly,
+                        "details": err_msg[:260],
+                    }
+                _log_brain(f"Reference reel download failed: {err_msg[:200]}")
+                return {
+                    "ok": False,
+                    "success": False,
+                    "resolved_url": clean_url,
+                    "error": f"yt-dlp download failed: {err_msg[:220]}",
+                }
         except Exception as e:
-            return {"ok": False, "success": False, "error": f"Download exception: {e}"}
+            return {"ok": False, "success": False, "resolved_url": clean_url, "error": f"Download exception: {e}"}
 
+    _log_brain(f"Extracting scene-cut & audio RMS DNA from {out_mp4.name}...")
     item = analyze_video_dna(out_mp4, source_url=clean_url, title=f"Reel #{url_hash[:6]}", tags=tags, notes=notes)
     with _brain_lock:
         kb = load_knowledge_base()
-        # Deduplicate existing by URL
         kb["items"] = [it for it in kb.get("items", []) if it.get("url") != clean_url]
         kb["items"].insert(0, item)
         recompute_master_dna(kb)
         save_knowledge_base(kb)
 
+    _log_brain(f"✓ Learned reference reel '{item.get('title')}' (cut pace {item.get('cut_pace_sec')}s)")
     return {
         "ok": True,
         "success": True,
         "ingested": 1,
+        "resolved_url": clean_url,
         "item": item,
-        "summary": get_brain_summary()
+        "summary": get_brain_summary(),
     }
 
 

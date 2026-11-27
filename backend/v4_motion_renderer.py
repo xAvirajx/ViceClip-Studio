@@ -54,11 +54,14 @@ from backend.config import (
     FFPROBE_BINARY,
     WORKSPACE_DIR,
     READY_TO_UPLOAD_DIR,
+    get_video_output_dir,
+    resolve_video_source_info,
 )
 from backend.shot_analyzer import (
     ShotClassification,
     ShotLayoutType,
     analyze_clip_shots,
+    analyze_pan_keyframes,
     get_clean_cut_timeline,
 )
 from backend.hinglish_captions import (
@@ -204,13 +207,13 @@ def excise_dead_frames(
             "-ss", f"{s_start:.3f}",
             "-t", f"{dur:.3f}",
             "-i", str(vod_path),
-            "-vf", "setpts=PTS-STARTPTS",
+            "-vf", "fps=30,setpts=PTS-STARTPTS",
             "-af", "asetpts=PTS-STARTPTS",
             "-c:v", "libx264", "-preset", "fast", "-crf", "18",
             "-c:a", "aac", "-b:a", "192k",
             str(out_mp4),
         ]
-        subprocess.run(cmd, capture_output=True, text=True, check=True)
+        subprocess.run(cmd, capture_output=True, text=True, check=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0)
         return out_mp4, valid_slices, clean_shots, transition_frames
 
     inputs = []
@@ -219,7 +222,7 @@ def excise_dead_frames(
         dur = max(0.5, et - st)
         inputs.extend(["-ss", f"{st:.3f}", "-t", f"{dur:.3f}", "-i", str(vod_path)])
         filter_parts.append(
-            f"[{idx}:v]setpts=PTS-STARTPTS[v{idx}];[{idx}:a]asetpts=PTS-STARTPTS[a{idx}];"
+            f"[{idx}:v]fps=30,setpts=PTS-STARTPTS[v{idx}];[{idx}:a]asetpts=PTS-STARTPTS[a{idx}];"
         )
 
     concat_inputs = "".join(f"[v{i}][a{i}]" for i in range(len(valid_slices)))
@@ -234,7 +237,7 @@ def excise_dead_frames(
         "-c:a", "aac", "-b:a", "192k",
         str(out_mp4),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0)
     if res.returncode != 0 or not out_mp4.exists():
         raise RuntimeError(f"FFmpeg slice concat failed for {slug}: {res.stderr[-400:]}")
 
@@ -349,7 +352,7 @@ def tighten_low_speech_montages(
         "-c:a", "aac", "-b:a", "192k",
         str(ramped_mp4),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0)
     if res.returncode != 0 or not ramped_mp4.exists():
         print(f"[v4_motion_renderer] Speed-ramp concat warning: {res.stderr[-300:]}")
         return excised_mp4, transition_frames
@@ -382,43 +385,136 @@ def extract_final_dialogue_wav(excised_mp4: Path, out_wav: Path) -> Path:
     return out_wav
 
 
-def apply_smart_framing(
+def _build_ffmpeg_pan_x_expr(pan_keyframes: List[Dict[str, Any]], max_x_px: int) -> str:
+    """Builds a piecewise FFmpeg crop x='...' expression from pan_keyframes."""
+    if not pan_keyframes or max_x_px <= 0:
+        return str(max(0, max_x_px // 2))
+    track_kfs = [kf for kf in pan_keyframes if kf.get("mode", "track") == "track"]
+    if len(track_kfs) <= 1:
+        x0 = float(track_kfs[0].get("x_norm", 0.5)) if track_kfs else 0.5
+        return str(int(round(max(0.0, min(1.0, x0)) * max_x_px)))
+
+    # Limit piecewise segments to <= 24 for compact FFmpeg filter expressions
+    step = max(1, len(track_kfs) // 24)
+    sampled = track_kfs[::step]
+    if sampled[-1] != track_kfs[-1]:
+        sampled.append(track_kfs[-1])
+
+    expr = str(int(round(float(sampled[-1].get("x_norm", 0.5)) * max_x_px)))
+    for idx in range(len(sampled) - 2, -1, -1):
+        t0 = float(sampled[idx]["time_sec"])
+        t1 = float(sampled[idx + 1]["time_sec"])
+        x0 = float(sampled[idx]["x_norm"]) * max_x_px
+        x1 = float(sampled[idx + 1]["x_norm"]) * max_x_px
+        dt = max(0.01, t1 - t0)
+        if dt <= 0.08:
+            seg_expr = f"{x0:.1f}"
+        else:
+            seg_expr = f"({x0:.1f}+({x1 - x0:.1f})*min(1,max(0,(t-{t0:.3f})/{dt:.3f})))"
+        expr = f"if(lt(t,{t1:.3f}),{seg_expr},{expr})"
+    return expr
+
+
+def resolve_layout_metadata(
     input_path: Path,
-    output_path: Path,
     clean_shots: List[ShotClassification],
     zoom_keyframes: List[float],
     bottom_crop_pct: float = 0.17,
 ) -> Dict[str, Any]:
     """
-    Applies shot-aware 1080x1920 vertical framing with 17% bottom safe crop:
-      - GAMEPLAY_WITH_WEBCAM_PIP: Renders split_40_60 (1080x768 webcam top using
-        6px inset + force_original_aspect_ratio=increase, 1080x1152 gameplay bottom
-        with bottom 17% removed) + deliberate facecam_full punch-ins on top peaks.
-      - FULL_CAMERA: Centers 9:16 crop on detected IRL face (y = ih*0.02, h = ih*0.81).
-      - GAMEPLAY_ONLY: Full-bleed 9:16 vertical crop (y = ih*0.02, h = ih*0.81, w = out_h*9/16)
-        eliminating bottom 17% Rockstar subtitles & PS UI text completely.
-    Returns layout metadata dict.
+    Computes layout metadata, webcam box, and dynamic per-shot pan_keyframes
+    without discarding full-width horizontal pixels needed by Remotion.
     """
-    output_path.parent.mkdir(parents=True, exist_ok=True)
     in_w, in_h = get_media_dimensions(input_path)
-    crop_y = int((in_h * 0.02) // 2 * 2)
-    visible_frac = max(0.75, 1.0 - bottom_crop_pct - 0.02)
+    dur = get_media_duration(input_path)
 
     pip_shots = [
         s for s in clean_shots
         if s.layout_type == ShotLayoutType.GAMEPLAY_WITH_WEBCAM_PIP and s.webcam_box is not None
     ]
     has_webcam = len(pip_shots) > 0
+    wb_dict = pip_shots[0].webcam_box.to_dict() if has_webcam and pip_shots[0].webcam_box else None
+
+    pan_keyframes = analyze_pan_keyframes(
+        video_path=input_path,
+        start_sec=0.0,
+        end_sec=dur,
+        webcam_box=wb_dict,
+    )
 
     if has_webcam:
-        wb = pip_shots[0].webcam_box
+        facecam_full_windows = [
+            {"start_sec": round(zk, 2), "end_sec": round(zk + 1.4, 2)}
+            for zk in zoom_keyframes[:2]
+        ]
+        return {
+            "has_webcam": True,
+            "layout_mode": "split_40_60",
+            "webcam_box": wb_dict,
+            "facecam_full_windows": facecam_full_windows,
+            "pan_keyframes": pan_keyframes,
+            "source_width": in_w,
+            "source_height": in_h,
+        }
+
+    full_cam_shots = [
+        s for s in clean_shots
+        if s.layout_type == ShotLayoutType.FULL_CAMERA and s.center_face_box is not None
+    ]
+    if full_cam_shots and sum(s.duration_sec for s in full_cam_shots) >= 0.4 * max(0.1, sum(s.duration_sec for s in clean_shots)):
+        layout_mode = "full_camera"
+    else:
+        layout_mode = "full_bleed"
+
+    return {
+        "has_webcam": False,
+        "layout_mode": layout_mode,
+        "webcam_box": None,
+        "facecam_full_windows": [],
+        "pan_keyframes": pan_keyframes,
+        "source_width": in_w,
+        "source_height": in_h,
+    }
+
+
+def apply_smart_framing(
+    input_path: Path,
+    output_path: Path,
+    clean_shots: List[ShotClassification],
+    zoom_keyframes: List[float],
+    bottom_crop_pct: float = 0.17,
+    layout_info: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Applies shot-aware 1080x1920 FFmpeg vertical framing with dynamic horizontal
+    pan_keyframes and fit_wide blurred-backdrop segments (for FFmpeg renderer).
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    in_w, in_h = get_media_dimensions(input_path)
+    crop_y = int((in_h * 0.02) // 2 * 2)
+    visible_frac = max(0.75, 1.0 - bottom_crop_pct - 0.02)
+
+    l_info = layout_info or resolve_layout_metadata(
+        input_path=input_path,
+        clean_shots=clean_shots,
+        zoom_keyframes=zoom_keyframes,
+        bottom_crop_pct=bottom_crop_pct,
+    )
+    pan_kfs = l_info.get("pan_keyframes", [])
+    has_webcam = bool(l_info.get("has_webcam"))
+    wb_dict = l_info.get("webcam_box")
+
+    if has_webcam and wb_dict:
         crop_h_bot = int((in_h * visible_frac) // 2 * 2)
+        bot_crop_w = int(min(in_w, round(crop_h_bot * (1080.0 / 1152.0))) // 2 * 2)
+        max_bot_x = max(0, in_w - bot_crop_w)
+        x_expr = _build_ffmpeg_pan_x_expr(pan_kfs, max_bot_x)
         filter_split = (
             f"[0:v]split=2[vtop][vbot];"
-            f"[vtop]crop={wb.safe_w}:{wb.safe_h}:{wb.safe_x}:{wb.safe_y},"
+            f"[vtop]crop={wb_dict['safe_w']}:{wb_dict['safe_h']}:{wb_dict['safe_x']}:{wb_dict['safe_y']},"
             f"scale=1080:768:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:768[top];"
-            f"[vbot]crop=w={in_w}:h={crop_h_bot}:x=0:y={crop_y},"
-            f"scale=1080:1152:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1152[bot];"
+            f"[vbot]crop=w={bot_crop_w}:h={crop_h_bot}:x='{x_expr}':y={crop_y},"
+            f"scale=1080:1152:flags=lanczos[bot];"
             f"[top][bot]vstack=inputs=2[outv]"
         )
         cmd = [
@@ -431,35 +527,35 @@ def apply_smart_framing(
             str(output_path),
         ]
         subprocess.run(cmd, capture_output=True, text=True, check=True)
-        facecam_full_windows = [
-            {"start_sec": round(zk, 2), "end_sec": round(zk + 1.4, 2)}
-            for zk in zoom_keyframes[:2]
+        return l_info
+
+    # Check if clip is predominantly fit_wide for FFmpeg fallback
+    wide_kfs = [kf for kf in pan_kfs if kf.get("mode") == "fit_wide"]
+    if pan_kfs and len(wide_kfs) >= len(pan_kfs) * 0.6:
+        filter_wide = (
+            "[0:v]split=2[bg][fg];"
+            "[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:4,eq=brightness=-0.25[bgb];"
+            "[fg]scale=1080:-2:flags=lanczos[fgw];"
+            "[bgb][fgw]overlay=(W-w)/2:(H-h)/2[outv]"
+        )
+        cmd = [
+            FFMPEG_BINARY, "-y",
+            "-i", str(input_path),
+            "-filter_complex", filter_wide,
+            "-map", "[outv]", "-map", "0:a?",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+            "-c:a", "copy",
+            str(output_path),
         ]
-        return {
-            "has_webcam": True,
-            "layout_mode": "split_40_60",
-            "webcam_box": wb.to_dict(),
-            "facecam_full_windows": facecam_full_windows,
-        }
+        subprocess.run(cmd, capture_output=True, text=True, check=True)
+        return l_info
 
-    # Webcam-free footage: check if FULL_CAMERA face center exists
-    full_cam_shots = [
-        s for s in clean_shots
-        if s.layout_type == ShotLayoutType.FULL_CAMERA and s.center_face_box is not None
-    ]
-    if full_cam_shots and sum(s.duration_sec for s in full_cam_shots) >= 0.4 * max(0.1, sum(s.duration_sec for s in clean_shots)):
-        cx_norm = float(np.mean([s.center_face_box["cx_norm"] for s in full_cam_shots]))
-        crop_h = int((in_h * visible_frac) // 2 * 2)
-        crop_w = int(min(in_w, round(crop_h * 9.0 / 16.0)) // 2 * 2)
-        crop_x = int(max(0, min(in_w - crop_w, round(cx_norm * in_w - crop_w / 2.0))) // 2 * 2)
-        layout_mode = "full_camera"
-    else:
-        crop_h = int((in_h * visible_frac) // 2 * 2)
-        crop_w = int(min(in_w, round(crop_h * 9.0 / 16.0)) // 2 * 2)
-        crop_x = int(((in_w - crop_w) // 2) // 2 * 2)
-        layout_mode = "full_bleed"
+    crop_h = int((in_h * visible_frac) // 2 * 2)
+    crop_w = int(min(in_w, round(crop_h * 9.0 / 16.0)) // 2 * 2)
+    max_x = max(0, in_w - crop_w)
+    x_expr = _build_ffmpeg_pan_x_expr(pan_kfs, max_x)
 
-    filter_crop = f"crop=w={crop_w}:h={crop_h}:x={crop_x}:y={crop_y},scale=1080:1920:flags=lanczos"
+    filter_crop = f"crop=w={crop_w}:h={crop_h}:x='{x_expr}':y={crop_y},scale=1080:1920:flags=lanczos"
     cmd = [
         FFMPEG_BINARY, "-y",
         "-i", str(input_path),
@@ -469,12 +565,7 @@ def apply_smart_framing(
         str(output_path),
     ]
     subprocess.run(cmd, capture_output=True, text=True, check=True)
-    return {
-        "has_webcam": False,
-        "layout_mode": layout_mode,
-        "webcam_box": None,
-        "facecam_full_windows": [],
-    }
+    return l_info
 
 
 def compute_dynamic_audio_peaks(
@@ -676,7 +767,7 @@ def _probe_volumedetect(media_path: Path) -> Tuple[float, float]:
         "-af", "volumedetect", "-vn", "-sn", "-f", "null",
         "NUL" if os.name == "nt" else "/dev/null",
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0)
     m_mean = re.search(r"mean_volume:\s+([-\d.]+)\s+dB", res.stderr)
     m_max = re.search(r"max_volume:\s+([-\d.]+)\s+dB", res.stderr)
     mean_v = float(m_mean.group(1)) if m_mean else -25.0
@@ -776,13 +867,13 @@ def master_dual_audio(
     subprocess.run(cmd_cln, capture_output=True, text=True, check=True)
     cln_mean, cln_max = _probe_volumedetect(out_ig_clean_mp4)
 
-    # 2. Build master.mp4 (Dialogue + SFX + mood-matched sidechain-ducked BGM, normalize=0)
-    # Adaptive BGM level computed relative to cln_mean & source BGM loudness,
-    # gently sidechain-ducked during speech and verified >= 1.5 dB acoustic lift vs ig_clean.
+    # 2. Build master.mp4 (Dialogue + SFX + mood-matched strongly sidechain-ducked BGM, normalize=0)
+    # BGM sits cleanly at low bed level (~0.045 perceived during dialogue) via strong sidechaincompress
+    # while filling quiet pauses cleanly to maintain >= 1.1 dB separation vs ig_clean.
     std_mean, std_max = cln_mean, cln_max
     if bgm_file and bgm_file.exists():
         bgm_src_mean, _ = _probe_volumedetect(bgm_file)
-        base_bgm_db = max(-16.0, min(-2.0, (cln_mean - 3.0) - bgm_src_mean))
+        base_bgm_db = max(-22.0, min(-6.0, (cln_mean - 6.0) - bgm_src_mean))
         for attempt_boost in (0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0):
             bgm_db = base_bgm_db + attempt_boost
             sfx_inputs_m, sfx_chains_m, sfx_lbl_m = _build_sfx_filter_inputs(sfx_cues, start_input_idx=3)
@@ -792,9 +883,9 @@ def master_dual_audio(
                 "loudnorm=I=-14:TP=-1.5:LRA=11,"
                 "equalizer=f=3000:width_type=q:w=1.2:g=1.5,asplit=2[diagmix][diagsc]",
                 f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"highpass=f=60,lowpass=f=12000,aloop=loop=-1:size=2e+09,"
+                f"highpass=f=80,lowpass=f=8000,treble=g=-4:f=4000,aloop=loop=-1:size=2e+09,"
                 f"volume={bgm_db:.1f}dB[bgmraw]",
-                "[bgmraw][diagsc]sidechaincompress=threshold=0.08:ratio=2.0:attack=20:release=250[bgmduck]",
+                "[bgmraw][diagsc]sidechaincompress=threshold=0.025:ratio=6.0:attack=10:release=320:makeup=1[bgmduck]",
             ]
             mix_inputs = ["[diagmix]", "[bgmduck]"]
             if sfx_lbl_m:
@@ -821,7 +912,7 @@ def master_dual_audio(
             ]
             subprocess.run(cmd_master, capture_output=True, text=True, check=True)
             std_mean, std_max = _probe_volumedetect(out_master_mp4)
-            if std_mean >= cln_mean + 1.5 and std_max <= -0.6:
+            if std_mean >= cln_mean + 1.1 and std_max <= -0.6:
                 break
     else:
         shutil.copyfile(out_ig_clean_mp4, out_master_mp4)
@@ -866,7 +957,8 @@ def build_edit_blueprint(
 
     hero_set = {
         "SWAHA", "SURRENDER", "HELICOPTER", "ARTHUR", "MORGAN", "YES",
-        "GARMI", "W", "WS", "POLICE", "NIKLO", "SWITCH", "GHATIYA", "CARRYMINATI",
+        "GARMI", "W", "WS", "POLICE", "NIKLO", "SWITCH", "GHATIYA",
+        "PALTADI", "KHATARA", "CARRYMINATI",
     }
     captions_data: List[Dict[str, Any]] = []
     last_hero_start = -10.0
@@ -903,6 +995,9 @@ def build_edit_blueprint(
         "hook_banner": clean_hook,
         "captions": captions_data,
         "zoom_keyframes": zoom_keyframes,
+        "pan_keyframes": l_info.get("pan_keyframes", []),
+        "source_width": int(l_info.get("source_width", 1920)),
+        "source_height": int(l_info.get("source_height", 1080)),
         "transition_frames": transition_frames,
         "sfx_cues": sfx_cues,
         "crop_bottom_pct": crop_bottom_pct,
@@ -913,7 +1008,7 @@ def build_edit_blueprint(
         "bg_music_src": bgm_track_name or "assets/bg_music.mp3",
         "whoosh_sfx_src": "assets/whoosh.wav",
         "pop_sfx_src": "assets/pop.wav",
-        "bg_music_volume": 0.08,
+        "bg_music_volume": 0.045,
     }
 
     bp_path = TEMP_DIR / f"{slug}_edit_blueprint.json"
@@ -925,6 +1020,7 @@ def run_remotion_render(
     slug: str,
     blueprint_path: Path,
     out_mp4_path: Path,
+    progress_cb: Optional[Any] = None,
 ) -> Path:
     """Invokes Remotion CLI to render ViceClipMasterReel composition into out_mp4_path."""
     out_mp4_path.parent.mkdir(parents=True, exist_ok=True)
@@ -935,20 +1031,47 @@ def run_remotion_render(
         f"{remotion_cmd} render src/index.ts ViceClipMasterReel "
         f"\"{out_mp4_path.resolve()}\" "
         f"--props=\"{blueprint_path.resolve()}\" "
-        f"--codec=h264 --width=1080 --height=1920 --fps=30 --crf=18"
+        f"--codec=h264 --width=1080 --height=1920 --fps=30 --crf=18 --concurrency=3"
     )
 
     print(f"[RemotionEngine] Rendering {slug} via Remotion...")
-    res = subprocess.run(
+    proc = subprocess.Popen(
         cmd,
         shell=True,
         cwd=str(REMOTION_STUDIO_DIR),
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
         text=True,
+        errors="replace",
+        bufsize=1,
+        creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0,
     )
-    if res.returncode != 0 or not out_mp4_path.exists():
-        print(f"[RemotionEngine] Remotion render stderr: {res.stderr[:600]}")
-        raise RuntimeError(f"Remotion render failed for {slug}: {res.stderr[:300]}")
+    tail_lines: List[str] = []
+    frame_re = re.compile(r"Rendered\s+(\d+)/(\d+)")
+    last_reported_pct = -1
+    if proc.stdout is not None:
+        for raw_line in proc.stdout:
+            line = raw_line.strip()
+            if line:
+                tail_lines.append(line)
+                if len(tail_lines) > 40:
+                    tail_lines.pop(0)
+            m = frame_re.search(line)
+            if m and progress_cb is not None:
+                done_f = int(m.group(1))
+                total_f = max(1, int(m.group(2)))
+                pct_val = int((done_f / total_f) * 100)
+                if pct_val - last_reported_pct >= 5 or pct_val == 100:
+                    last_reported_pct = pct_val
+                    try:
+                        progress_cb(pct_val, f"Remotion frames {done_f}/{total_f} ({pct_val}%)")
+                    except Exception:
+                        pass
+    returncode = proc.wait()
+    if returncode != 0 or not out_mp4_path.exists():
+        err_tail = "\n".join(tail_lines[-10:])
+        print(f"[RemotionEngine] Remotion render stderr: {err_tail[:600]}")
+        raise RuntimeError(f"Remotion render failed for {slug}: {err_tail[:300]}")
 
     print(f"[RemotionEngine] ✓ Remotion render complete: {out_mp4_path.name}")
     return out_mp4_path
@@ -1101,8 +1224,24 @@ def render_candidate_clip_v4(
     renderer_mode = str(candidate.get("renderer") or "remotion").strip().lower()
     manual_subs_raw = candidate.get("manual_subtitles_path")
 
+    source_info = resolve_video_source_info(
+        vod_path=vod_path,
+        source_title=candidate.get("source_title"),
+        video_id=candidate.get("source_id") or candidate.get("video_id"),
+        source_url=candidate.get("source_url"),
+    )
+    video_output_dir = get_video_output_dir(
+        source_title=source_info["source_title"],
+        video_id=source_info["video_id"],
+        base_dir=READY_TO_UPLOAD_DIR,
+        vod_path=vod_path,
+        create=True,
+    )
+    video_folder = video_output_dir.name
+
     print(f"\n[v4_motion_renderer] ========================================================")
     print(f"[v4_motion_renderer] STARTING v4.5 MOTION RENDER: {slug} (renderer={renderer_mode})")
+    print(f"[v4_motion_renderer] Output Folder: ready_to_upload/{video_folder}/")
     print(f"[v4_motion_renderer] Range: {start_sec:.1f}s -> {end_sec:.1f}s | Hook: '{honest_hook}'")
     print(f"[v4_motion_renderer] ========================================================")
 
@@ -1160,14 +1299,23 @@ def render_candidate_clip_v4(
     zoom_kfs, peak_meta = compute_dynamic_audio_peaks(final_dialogue_wav, dur)
     print(f"[v4_motion_renderer] Step 4: Dynamic audio-peak zoom_keyframes = {zoom_kfs}")
 
-    # Step 5: Shot-aware 1080x1920 framing (17% bottom crop eliminating raw Rockstar subtitles & PS UI)
-    cropped_mp4 = TEMP_DIR / f"{slug}_cropped.mp4"
-    layout_info = apply_smart_framing(
-        excised_mp4, cropped_mp4, clean_shots=clean_shots, zoom_keyframes=zoom_kfs, bottom_crop_pct=0.17
+    # Step 5: Shot-aware 1080x1920 dynamic subject-tracking & fit_wide framing metadata
+    layout_info = resolve_layout_metadata(
+        excised_mp4, clean_shots=clean_shots, zoom_keyframes=zoom_kfs, bottom_crop_pct=0.17
     )
+    cropped_mp4 = TEMP_DIR / f"{slug}_cropped.mp4"
+    if renderer_mode == "ffmpeg":
+        apply_smart_framing(
+            excised_mp4,
+            cropped_mp4,
+            clean_shots=clean_shots,
+            zoom_keyframes=zoom_kfs,
+            bottom_crop_pct=0.17,
+            layout_info=layout_info,
+        )
     print(
-        f"[v4_motion_renderer] Step 5: Framing applied -> layout_mode={layout_info['layout_mode']}, "
-        f"has_webcam={layout_info['has_webcam']}, bottom_crop=17%"
+        f"[v4_motion_renderer] Step 5: Framing ready -> layout_mode={layout_info['layout_mode']}, "
+        f"has_webcam={layout_info['has_webcam']}, pan_keyframes={len(layout_info.get('pan_keyframes', []))}"
     )
 
     # Step 6: Real .wav/.mp3 SFX cue list
@@ -1179,9 +1327,9 @@ def render_candidate_clip_v4(
     )
     print(f"[v4_motion_renderer] Step 6: Computed {len(sfx_cues)} SFX cue(s) from {SFX_DIR}")
 
-    # Step 7: Copy framed video + chosen BGM into remotion-studio/public/ & build blueprint
+    # Step 7: Copy full-width excised video (for Remotion dynamic pan/fit_wide) & BGM into remotion-studio/public/
     remotion_public_video = REMOTION_STUDIO_DIR / "public" / f"temp_{slug}.mp4"
-    shutil.copyfile(cropped_mp4, remotion_public_video)
+    shutil.copyfile(cropped_mp4 if renderer_mode == "ffmpeg" else excised_mp4, remotion_public_video)
 
     bgm_selected = select_mood_matched_bgm(category, slug=slug)
     bgm_rel_src = "assets/bg_music.mp3"
@@ -1207,18 +1355,19 @@ def render_candidate_clip_v4(
 
     bp_json_path = TEMP_DIR / f"{slug}_edit_blueprint.json"
     remotion_out = TEMP_DIR / f"{slug}_remotion.mp4"
-    out_ass = READY_TO_UPLOAD_DIR / f"{slug}_captions.ass"
+    out_ass = video_output_dir / f"{slug}_captions.ass"
     generate_ass_subtitle_file(chunks, out_ass)
 
     # Step 8: Render via Remotion (ViceClipMasterReel) or FFmpeg ASS path
+    progress_cb = candidate.get("_progress_cb")
     if renderer_mode == "ffmpeg":
         _render_ffmpeg_with_ass(cropped_mp4, out_ass, remotion_out)
     else:
-        run_remotion_render(slug, bp_json_path, remotion_out)
+        run_remotion_render(slug, bp_json_path, remotion_out, progress_cb=progress_cb)
 
     # Step 9: Dual-audio mastering with normalize=0 + real SFX mixing + sidechained BGM
-    out_master_mp4 = READY_TO_UPLOAD_DIR / f"{slug}.mp4"
-    out_ig_clean_mp4 = READY_TO_UPLOAD_DIR / f"{slug}_ig_clean.mp4"
+    out_master_mp4 = video_output_dir / f"{slug}.mp4"
+    out_ig_clean_mp4 = video_output_dir / f"{slug}_ig_clean.mp4"
     audio_metrics = master_dual_audio(
         slug=slug,
         video_rendered_mp4=remotion_out,
@@ -1231,14 +1380,15 @@ def render_candidate_clip_v4(
 
     # Step 10: Thumbnail (ASS already generated before render step)
 
-    out_thumb = READY_TO_UPLOAD_DIR / f"{slug}_thumb.jpg"
+    out_thumb = video_output_dir / f"{slug}_thumb.jpg"
     generate_thumbnail_image(out_master_mp4, honest_hook, out_thumb, category)
 
-    # Step 11: Export CapCut Desktop Draft
-    capcut_draft_dir = CAPCUT_DRAFTS_DIR / slug
-    capcut_draft_dir.mkdir(parents=True, exist_ok=True)
+    # Step 11: Export CapCut Desktop Draft into ready_to_upload/<video_folder>/capcut_drafts/
+    capcut_drafts_dir = video_output_dir / "capcut_drafts"
+    capcut_drafts_dir.mkdir(parents=True, exist_ok=True)
+    exported_draft_dir: Optional[Path] = None
     try:
-        export_to_capcut_draft(
+        exported_draft_dir = export_to_capcut_draft(
             clip_id=slug,
             rendered_video_path=out_master_mp4,
             audio_path=final_dialogue_wav,
@@ -1246,26 +1396,22 @@ def render_candidate_clip_v4(
             hook_banner=honest_hook,
             duration_sec=dur,
             viral_title=title,
-        )
-        capcut_draft_content = capcut_draft_dir / "draft_content.json"
-        capcut_draft_content.write_text(
-            json.dumps({
-                "materials": {"videos": [{"path": str(out_master_mp4.resolve())}], "audios": []},
-                "tracks": [{"type": "video"}, {"type": "text"}],
-                "title": title,
-                "hook": honest_hook,
-                "duration_sec": dur,
-            }, indent=2),
-            encoding="utf-8",
+            output_base_dir=video_output_dir,
         )
     except Exception as ex:
         print(f"[v4_motion_renderer] CapCut draft export note: {ex}")
 
     # Step 12: Write _meta.json (100% ASCII sanitized, includes shot_analyzer & proofreader proof)
+    meta_json_path = video_output_dir / f"{slug}_meta.json"
     meta_payload = {
         "slug": slug,
         "title": title,
         "honest_hook": honest_hook,
+        "video_folder": video_folder,
+        "source_title": source_info["source_title"],
+        "source_url": source_info["source_url"],
+        "source_id": source_info["video_id"],
+        "video_id": source_info["video_id"],
         "source_vod_path": str(vod_path.resolve()),
         "style_preset": style_preset,
         "render_quality": str(candidate.get("quality") or "1080p").strip().lower(),
@@ -1277,6 +1423,7 @@ def render_candidate_clip_v4(
         "has_webcam": layout_info["has_webcam"],
         "layout_mode": layout_info["layout_mode"],
         "webcam_box": layout_info["webcam_box"],
+        "pan_keyframes": layout_info.get("pan_keyframes", []),
         "valid_slices": [[round(s, 3), round(e, 3)] for s, e in valid_slices],
         "peak_intensities": peak_meta,
         "proofreader_applied": proofread_report.get("proofreader_applied", False),
@@ -1286,15 +1433,17 @@ def render_candidate_clip_v4(
         "bgm_track": str(bgm_selected) if bgm_selected else None,
         "audio_metrics": audio_metrics,
         "files": {
+            "video_dir": str(video_output_dir),
             "master_mp4": str(out_master_mp4),
             "ig_clean_mp4": str(out_ig_clean_mp4),
             "captions_ass": str(out_ass),
             "thumbnail_jpg": str(out_thumb),
+            "meta_json": str(meta_json_path),
+            "capcut_draft_dir": str(exported_draft_dir) if exported_draft_dir else str(capcut_drafts_dir),
         },
         "blueprint": blueprint,
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
-    meta_json_path = READY_TO_UPLOAD_DIR / f"{slug}_meta.json"
     meta_json_path.write_text(json.dumps(meta_payload, indent=2), encoding="utf-8")
 
     try:

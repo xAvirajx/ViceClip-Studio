@@ -298,8 +298,14 @@ def tool_list_ready_uploads() -> str:
     """Lists all clips ready for upload."""
     from backend.config import READY_TO_UPLOAD_DIR
     uploads = []
-    for f in sorted(READY_TO_UPLOAD_DIR.glob("*.mp4")):
-        uploads.append(f"{f.name} ({f.stat().st_size // 1024} KB)")
+    ready_res = READY_TO_UPLOAD_DIR.resolve()
+    for f in sorted(READY_TO_UPLOAD_DIR.rglob("*.mp4")):
+        if f.is_file() and "capcut_drafts" not in f.parts:
+            try:
+                rel = "/".join(f.resolve().relative_to(ready_res).parts)
+            except Exception:
+                rel = f.name
+            uploads.append(f"{rel} ({f.stat().st_size // 1024} KB)")
     return json.dumps(uploads, indent=2)
 
 

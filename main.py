@@ -26,6 +26,8 @@ from backend.config import (
     READY_TO_UPLOAD_DIR,
     WORKSPACE_DIR,
     ensure_directories,
+    get_video_output_dir,
+    resolve_video_source_info,
 )
 from backend.asset_bootstrapper import ensure_bootstrap_assets
 from backend.ingestor import ingest_media, MediaIngestResult
@@ -62,15 +64,28 @@ def is_clip_already_rendered(
     slug: str,
     style_preset: Optional[str] = None,
     render_quality: str = "1080p",
+    output_dir: Optional[Path] = None,
 ) -> bool:
     """
-    Checks if a verified master + IG clean pair and matching QA metadata exist in ready_to_upload/.
+    Checks if a verified master + IG clean pair and matching QA metadata exist in the
+    target per-video subfolder under ready_to_upload/ (or legacy flat ready_to_upload/).
     Requires valid _meta.json with shot_analyzer_applied, proofreader_applied, bottom crop >= 0.17,
     matching style_preset, and matching render_quality so switching options always re-renders cleanly.
     """
-    master = READY_TO_UPLOAD_DIR / f"{slug}.mp4"
-    ig_clean = READY_TO_UPLOAD_DIR / f"{slug}_ig_clean.mp4"
-    meta_json = READY_TO_UPLOAD_DIR / f"{slug}_meta.json"
+    target_dir = Path(output_dir) if output_dir is not None else READY_TO_UPLOAD_DIR
+    master = target_dir / f"{slug}.mp4"
+    ig_clean = target_dir / f"{slug}_ig_clean.mp4"
+    meta_json = target_dir / f"{slug}_meta.json"
+    if output_dir is None and not meta_json.exists():
+        matches = [
+            p for p in READY_TO_UPLOAD_DIR.rglob(f"{slug}_meta.json")
+            if "capcut_drafts" not in p.parts
+        ]
+        if matches:
+            target_dir = matches[0].parent
+            master = target_dir / f"{slug}.mp4"
+            ig_clean = target_dir / f"{slug}_ig_clean.mp4"
+            meta_json = matches[0]
     try:
         if not (
             master.exists()
@@ -174,6 +189,14 @@ def _resolve_rerender_context(clip_identifier: str) -> Dict[str, Any]:
         "category": None,
     }
     meta_json = READY_TO_UPLOAD_DIR / f"{clip_identifier}_meta.json"
+    if not meta_json.exists():
+        nested_meta = [
+            p for p in READY_TO_UPLOAD_DIR.rglob(f"{clip_identifier}_meta.json")
+            if "capcut_drafts" not in p.parts
+        ]
+        if nested_meta:
+            nested_meta.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            meta_json = nested_meta[0]
     meta_source_id: Optional[str] = None
     rec_asset_id: str = ""
     pending_meta: Dict[str, Any] = {}
@@ -230,12 +253,11 @@ def _resolve_rerender_context(clip_identifier: str) -> Dict[str, Any]:
         except Exception:
             pass
 
-    transcript_cache = WORKSPACE_DIR / "cache" / "full_vod_transcript.json"
     selected_file = WORKSPACE_DIR / "candidates" / "selected_clips.json"
     selected_source_id: Optional[str] = None
     if selected_file.exists():
         try:
-            raw_sel = json.loads(selected_file.read_text(encoding="utf-8"))
+            raw_sel = json.loads(selected_file.read_text(encoding="utf-8-sig"))
             if isinstance(raw_sel, list):
                 selected_list = raw_sel
             elif isinstance(raw_sel, dict):
@@ -274,19 +296,21 @@ def _resolve_rerender_context(clip_identifier: str) -> Dict[str, Any]:
             pass
 
     trusted_id = meta_source_id or selected_source_id
-    if trusted_id and transcript_cache.exists():
-        try:
-            t_data = json.loads(transcript_cache.read_text(encoding="utf-8"))
-            vod_str = t_data.get("vod_path")
-            cache_source_id = _extract_source_id(t_data)
-            if vod_str and cache_source_id == trusted_id:
-                cached_p = Path(vod_str)
-                if cached_p.is_file() and _path_matches_source_id(cached_p, trusted_id) and _vod_asset_matches(cached_p):
-                    _apply_pending_meta()
-                    ctx["vod_path"] = cached_p
-                    return ctx
-        except Exception:
-            pass
+    if trusted_id:
+        transcript_cache = WORKSPACE_DIR / "cache" / f"transcript_{trusted_id}.json"
+        if transcript_cache.exists():
+            try:
+                t_data = json.loads(transcript_cache.read_text(encoding="utf-8-sig"))
+                vod_str = t_data.get("vod_path")
+                cache_source_id = _extract_source_id(t_data)
+                if vod_str and cache_source_id == trusted_id and str(t_data.get("video_id") or cache_source_id) == trusted_id:
+                    cached_p = Path(vod_str)
+                    if cached_p.is_file() and _path_matches_source_id(cached_p, trusted_id) and _vod_asset_matches(cached_p):
+                        _apply_pending_meta()
+                        ctx["vod_path"] = cached_p
+                        return ctx
+            except Exception:
+                pass
 
     if trusted_id:
         out_vod = OUTPUT_DIR / f"{trusted_id}_source.mp4"
@@ -387,17 +411,33 @@ def run_pipeline(
 
     # Resolve local video path directly or ingest via yt-dlp
     target_path = Path(target)
+    ingest_result: Optional[MediaIngestResult] = None
     if target_path.exists() and target_path.is_file():
         vod_path = target_path.resolve()
         print(f"[Pipeline] Using local VOD: {vod_path}")
     else:
-        ingest_result: MediaIngestResult = run_stage_with_healing(
+        ingest_result = run_stage_with_healing(
             "ingestor",
             ingest_media,
             target,
             cookie_file=cookie_file,
         )
         vod_path = ingest_result.high_res_video_path
+
+    source_info = resolve_video_source_info(
+        vod_path=vod_path,
+        source_title=ingest_result.title if ingest_result is not None else None,
+        video_id=ingest_result.video_id if ingest_result is not None else None,
+        source_url=ingest_result.source if ingest_result is not None else target,
+    )
+    video_output_dir = get_video_output_dir(
+        source_title=source_info["source_title"],
+        video_id=source_info["video_id"],
+        base_dir=READY_TO_UPLOAD_DIR,
+        vod_path=vod_path,
+        create=True,
+    )
+    print(f"[Pipeline] Per-video output directory: {video_output_dir}")
 
     active_preset: Optional[StudioPresetConfig] = None
     if style:
@@ -455,7 +495,7 @@ def run_pipeline(
                 max_clips=max_clips,
             )
 
-    qa_gate = RenderQAGate()
+    qa_gate = RenderQAGate(ready_dir=video_output_dir)
     generated_reels: List[Dict[str, Any]] = []
     requested_preset_id = active_preset.id if active_preset is not None else None
 
@@ -467,7 +507,12 @@ def run_pipeline(
             and not force_rediscover
             and subtitles_path is None
             and renderer_clean == "remotion"
-            and is_clip_already_rendered(bit.slug, style_preset=requested_preset_id, render_quality=quality)
+            and is_clip_already_rendered(
+                bit.slug,
+                style_preset=requested_preset_id,
+                render_quality=quality,
+                output_dir=video_output_dir,
+            )
         )
         if can_reuse:
             try:
@@ -478,8 +523,11 @@ def run_pipeline(
                     "clip_id": bit.slug,
                     "title": bit.title,
                     "virality_score": bit.score,
-                    "file": str(READY_TO_UPLOAD_DIR / f"{bit.slug}.mp4"),
-                    "ig_clean": str(READY_TO_UPLOAD_DIR / f"{bit.slug}_ig_clean.mp4"),
+                    "video_folder": video_output_dir.name,
+                    "source_title": source_info["source_title"],
+                    "source_url": source_info["source_url"],
+                    "file": str(video_output_dir / f"{bit.slug}.mp4"),
+                    "ig_clean": str(video_output_dir / f"{bit.slug}_ig_clean.mp4"),
                     "caption": bit.honest_hook,
                 })
             except RenderQAGateError as qa_err:
@@ -492,6 +540,10 @@ def run_pipeline(
                 cand_dict["manual_subtitles_path"] = str(subtitles_path)
             cand_dict["renderer"] = renderer_clean
             cand_dict["quality"] = quality
+            cand_dict["source_title"] = source_info["source_title"]
+            cand_dict["source_url"] = source_info["source_url"]
+            if source_info["video_id"]:
+                cand_dict["source_id"] = source_info["video_id"]
             meta = render_candidate_clip_v4(candidate=cand_dict, vod_path=vod_path)
             qa_results = qa_gate.verify_clip_pair(bit.slug, extract_proof_frames=True, source_vod_path=vod_path)
             print(f"  [QA] Passed all {len(qa_results)} gates for {bit.slug}")
@@ -499,6 +551,9 @@ def run_pipeline(
                 "clip_id": bit.slug,
                 "title": bit.title,
                 "virality_score": bit.score,
+                "video_folder": meta.get("video_folder", video_output_dir.name),
+                "source_title": meta.get("source_title", source_info["source_title"]),
+                "source_url": meta.get("source_url", source_info["source_url"]),
                 "file": meta["files"]["master_mp4"],
                 "ig_clean": meta["files"]["ig_clean_mp4"],
                 "caption": bit.honest_hook,
@@ -506,12 +561,15 @@ def run_pipeline(
 
     if generated_reels:
         try:
-            generate_ist_upload_calendar(generated_reels)
+            generate_ist_upload_calendar(
+                generated_reels,
+                output_path=video_output_dir / "upload_schedule_ist.json",
+            )
         except Exception as sched_err:
             print(f"[Pipeline] IST schedule note: {sched_err}")
 
     print("\n" + "=" * 80)
-    print(f"PIPELINE COMPLETE: {len(generated_reels)} verified reel pair(s) in {READY_TO_UPLOAD_DIR}")
+    print(f"PIPELINE COMPLETE: {len(generated_reels)} verified reel pair(s) in {video_output_dir}")
     print("=" * 80)
     return generated_reels
 

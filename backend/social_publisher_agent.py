@@ -188,7 +188,10 @@ def pick_best_thumbnail(clip_id: str) -> Dict[str, Any]:
     """
     variants: List[Dict[str, Any]] = []
 
-    cover_files = list(READY_TO_UPLOAD_DIR.glob(f"{clip_id}_*cover*.jpg")) + list(OUTPUT_DIR.glob(f"{clip_id}_*cover*.jpg"))
+    cover_files = [
+        p for p in READY_TO_UPLOAD_DIR.rglob(f"{clip_id}_*cover*.jpg")
+        if "capcut_drafts" not in p.parts
+    ] + list(OUTPUT_DIR.glob(f"{clip_id}_*cover*.jpg"))
     seen = set()
     unique_covers = []
     for cf in cover_files:
@@ -203,8 +206,11 @@ def pick_best_thumbnail(clip_id: str) -> Dict[str, Any]:
 
     for idx, cov in enumerate(unique_covers, start=1):
         sc = score_thumbnail(cov)
-        folder = "ready_to_upload" if cov.parent.name == "ready_to_upload" else "output"
-        url = f"/media/{folder}/{cov.name}"
+        try:
+            rel = cov.resolve().relative_to(READY_TO_UPLOAD_DIR.resolve())
+            url = "/media/ready_to_upload/" + "/".join(rel.parts)
+        except ValueError:
+            url = f"/media/output/{cov.name}"
         variants.append({
             "index": idx,
             "filename": cov.name,
@@ -232,7 +238,15 @@ def pick_best_thumbnail(clip_id: str) -> Dict[str, Any]:
 
 def get_scheduled_ist_time(clip_id: str, platform: str) -> str:
     """Parses upload_schedule_ist.json to find pre-calculated IST schedule slot for clip."""
-    sched_files = [SCHEDULE_IST_PATH, WORKSPACE_DIR / "upload_schedule_ist.json"]
+    sched_files = [
+        WORKSPACE_DIR / "upload_schedule_ist.json",
+        SCHEDULE_IST_PATH,
+        *sorted(
+            READY_TO_UPLOAD_DIR.rglob("upload_schedule_ist.json"),
+            key=lambda p: p.stat().st_mtime if p.exists() else 0,
+            reverse=True,
+        ),
+    ]
     for sf in sched_files:
         if sf.exists():
             try:
@@ -250,9 +264,15 @@ def get_scheduled_ist_time(clip_id: str, platform: str) -> str:
 
 
 def find_clip_media_file(clip_id: str) -> Optional[Path]:
-    """Finds rendered MP4 for clip in ready_to_upload or output."""
-    for f in READY_TO_UPLOAD_DIR.glob(f"{clip_id}_*.mp4"):
-        return f
+    """Finds rendered MP4 for clip in ready_to_upload (including per-video subfolders) or output."""
+    for f in sorted(
+        list(READY_TO_UPLOAD_DIR.rglob(f"{clip_id}.mp4"))
+        + list(READY_TO_UPLOAD_DIR.rglob(f"{clip_id}_*.mp4")),
+        key=lambda p: p.stat().st_mtime if p.exists() else 0,
+        reverse=True,
+    ):
+        if f.is_file() and not f.stem.endswith("_ig_clean") and "capcut_drafts" not in f.parts:
+            return f
     for f in OUTPUT_DIR.glob(f"{clip_id}_rendered.mp4"):
         return f
     for f in OUTPUT_DIR.glob(f"{clip_id}_cropped_9x16.mp4"):

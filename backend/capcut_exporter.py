@@ -57,19 +57,30 @@ def export_to_capcut_draft(
     duration_sec: Optional[float] = None,
     viral_title: str = "",
     manual_subtitles_path: Optional[Path] = None,
+    output_base_dir: Optional[Path] = None,
     **kwargs
 ) -> Path:
     """
     Exports a native CapCut Desktop draft project folder.
-    Saves to both local CapCut drafts folder (if found) and ready_to_upload/capcut_drafts/.
+    Saves to both local CapCut drafts folder (if found) and
+    ready_to_upload/<video_folder>/capcut_drafts/ (or output_base_dir/capcut_drafts/).
     Returns the Path to the primary exported draft directory.
     """
     # Resolve target video file
     actual_video_path = video_path or rendered_video_path
     if not actual_video_path or not Path(actual_video_path).exists():
-        ready_files = list(READY_TO_UPLOAD_DIR.glob(f"{clip_id}_*.mp4")) + list(READY_TO_UPLOAD_DIR.glob(f"{clip_id}.mp4"))
-        if ready_files:
-            actual_video_path = ready_files[0]
+        ready_matches = [
+            p for p in (
+                list(READY_TO_UPLOAD_DIR.rglob(f"{clip_id}.mp4"))
+                + list(READY_TO_UPLOAD_DIR.rglob(f"{clip_id}_*.mp4"))
+            )
+            if p.is_file()
+            and not p.stem.endswith("_ig_clean")
+            and "capcut_drafts" not in p.parts
+        ]
+        if ready_matches:
+            ready_matches.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            actual_video_path = ready_matches[0]
         else:
             out_files = list(OUTPUT_DIR.glob(f"{clip_id}_rendered.mp4")) + list(OUTPUT_DIR.glob(f"{clip_id}_*.mp4"))
             if out_files:
@@ -156,8 +167,20 @@ def export_to_capcut_draft(
     # Target folders
     output_dirs: List[Path] = []
 
-    # 1. Ready-to-upload draft package
-    ready_draft_dir = READY_TO_UPLOAD_DIR / "capcut_drafts" / draft_name
+    # 1. Ready-to-upload per-video draft package
+    if output_base_dir is not None:
+        draft_root = Path(output_base_dir) / "capcut_drafts"
+    else:
+        ready_root = READY_TO_UPLOAD_DIR.resolve()
+        try:
+            rel_video = actual_video_path.relative_to(ready_root)
+            if len(rel_video.parts) >= 2:
+                draft_root = ready_root / rel_video.parts[0] / "capcut_drafts"
+            else:
+                draft_root = READY_TO_UPLOAD_DIR / "capcut_drafts"
+        except ValueError:
+            draft_root = READY_TO_UPLOAD_DIR / "capcut_drafts"
+    ready_draft_dir = draft_root / draft_name
     ready_draft_dir.mkdir(parents=True, exist_ok=True)
     output_dirs.append(ready_draft_dir)
 

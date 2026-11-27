@@ -50,9 +50,10 @@ PRIMARY_FONT_NAME = "Gendy"
 PRIMARY_FONT_FILE = FONTS_DIR / "Gendy.otf"
 
 INDIAN_GAMING_PROMPT = (
-    "CarryMinati GTA 6 Hindi Hinglish stream: bhai, arre, gaadi, ghatiya, ek idea, "
-    "CarryMinati, dusri lenge, pahunche, police, helicopter, Lucia, Jason, Arthur Morgan, "
-    "Swaha, let's go, garmi lag rahi hai, paisa nahi hai, I surrender, mar ja saale, bhag, dekh, kya hua."
+    "CarryMinati GTA 6 Hindi Hinglish stream: bhai, arre, gaadi, ghatiya, khatara, paltadi, "
+    "bhains ki aankh, aa gaya hai, W bhai W, ye wali, iski gaadi, doosri lenge, I surrender, "
+    "Lucia Caminos, mar gaya bhai, ek idea, CarryMinati, pahunche, police, helicopter, Jason, "
+    "Arthur Morgan, Swaha, let's go, garmi lag rahi hai, paisa nahi hai, mar ja saale, bhag, dekh, kya hua."
 )
 
 COLLOQUIAL_HINDI_DICT = {
@@ -105,13 +106,13 @@ WHISPER_SOUND_TAGS = {
 }
 
 SUSPECT_PHONETIC_GIBBERISH = {
-    'PAHISA', 'LEHENNE', 'PALATADHI', 'PALANTADHI', 'KIBOK', 'MAHKIA', 'MAAKIA',
+    'PAHISA', 'LEHENNE', 'PALATADHI', 'PALANTADHI', 'PARANTADI', 'KIBOK', 'MAHKIA', 'MAAKIA',
     'CHART', 'WH', 'YI', 'MIR', 'MIRE', 'ZE', 'KARANAI', 'KARANYE', 'GHATTARA',
     'GHATARA', 'YARAM', 'DIK', 'HUYE', 'GAH', 'KISKE', 'NIKLE', 'OKEY',
     'BAAS', 'KAADI', 'PAUNCH', 'MNATH', 'BAAI', 'HUAYYE', 'BASKI', 'AGH',
     'DIGADO', 'CARDO', 'EIK', 'TIIN', 'DOH', 'AIK', 'DEE', 'YEAAHEEEEZ',
     'YAAAAH', 'JUMBO', 'MAH', 'MAA', 'RIPER', 'JARA', 'JAYA',
-    'THACH', 'MAKI', 'BAYAS', 'BEBO', 'AAUCH',
+    'THACH', 'MAKI', 'BAYAS', 'BEBO', 'AAUCH', 'VAU', 'IKI', 'GHATI', 'TARA',
 }
 
 DETERMINISTIC_HINGLISH_FALLBACK = {
@@ -125,8 +126,9 @@ DETERMINISTIC_HINGLISH_FALLBACK = {
     'GHATARA': 'KHATARA',
     'YARAM': 'YAAR HUM',
     'LEHENNE': 'LENE',
-    'PALATADHI': 'PALAT DI',
-    'PALANTADHI': 'PALAT DI',
+    'PALATADHI': 'PALTADI',
+    'PALANTADHI': 'PALTADI',
+    'PARANTADI': 'PALTADI',
     'OKEY': 'OKAY',
     'KAADI': 'GAADI',
     'RIPER': 'REPAIR',
@@ -137,6 +139,11 @@ DETERMINISTIC_HINGLISH_FALLBACK = {
     'AIK': 'EK',
     'BAAI': 'BHAI',
     'BAI': 'BHAI',
+    'WAI': 'BHAI',
+    'VAU': 'BHAI',
+    'DHE': 'DHEERE',
+    'IKI': 'ISKI',
+    'GODDAMMITLUCIA': 'GODDAMMIT LUCIA',
     'MAHKIA': '',
     'MAAKIA': '',
     'MAH': '',
@@ -387,7 +394,8 @@ def create_speech_prepass_wav(
         "-c:a", "pcm_s16le",
         str(dst),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    _flags = subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0
+    res = subprocess.run(cmd, capture_output=True, text=True, creationflags=_flags)
     if res.returncode != 0 or not dst.exists():
         cmd_fallback = [
             FFMPEG_BINARY, "-y",
@@ -398,7 +406,7 @@ def create_speech_prepass_wav(
             "-c:a", "pcm_s16le",
             str(dst),
         ]
-        subprocess.run(cmd_fallback, capture_output=True, text=True)
+        subprocess.run(cmd_fallback, capture_output=True, text=True, creationflags=_flags)
 
     return dst
 
@@ -701,7 +709,8 @@ def fill_zero_gap_speech_buckets(
             "-c:a", "pcm_s16le",
             str(bucket_wav),
         ]
-        res = subprocess.run(cmd, capture_output=True, text=True)
+        _flags = subprocess.BELOW_NORMAL_PRIORITY_CLASS if sys.platform == "win32" else 0
+        res = subprocess.run(cmd, capture_output=True, text=True, creationflags=_flags)
         if res.returncode != 0 or not bucket_wav.exists():
             continue
 
@@ -710,7 +719,7 @@ def fill_zero_gap_speech_buckets(
             "-af", "volumedetect",
             "-f", "null", "NUL" if os.name == "nt" else "/dev/null",
         ]
-        res_vol = subprocess.run(cmd_vol, capture_output=True, text=True)
+        res_vol = subprocess.run(cmd_vol, capture_output=True, text=True, creationflags=_flags)
         mean_vol = -50.0
         m = re.search(r"mean_volume:\s+([-\d.]+)\s+dB", res_vol.stderr)
         if m:
@@ -800,6 +809,129 @@ def _expand_token_with_timing(
     return out
 
 
+def repair_split_hinglish_garbles(words: List[WordCaption]) -> List[WordCaption]:
+    """
+    Post-proofread sanity gate & deterministic repair pass:
+    Fixes split phonetic garbles and corrupted multi-token phrases while
+    preserving exact word-level timestamps:
+      - GHATI YA -> GHATIYA
+      - GHA TARA -> KHATARA
+      - PARANTADI / PALATADHI / PALANTADHI -> PALTADI
+      - HAI GAY HAI -> AA GAYA HAI
+      - TE ASK KIYA -> TEZ KIYA
+      - IKI DOOSRI -> ISKI DOOSRI
+      - W VAU -> W BHAI
+      - BY THE W'S -> W BHAI W'S
+      - GODDAMMITLUCIA -> GODDAMMIT LUCIA
+    """
+    if not words:
+        return []
+
+    def _split_merged(tok: str) -> str:
+        t = tok.upper().strip()
+        if "GODDAMMIT" in t and len(t) > 9:
+            t = re.sub(r"GODDAMMIT([A-Z]+)", r"GODDAMMIT \1", t)
+        if "LUCIA" in t and len(t) > 5 and not t.startswith("LUCIA'"):
+            t = re.sub(r"([A-Z]+)LUCIA", r"\1 LUCIA", t)
+            t = re.sub(r"LUCIA(CAMINOS)", r"LUCIA \1", t)
+        return t
+
+    pre: List[WordCaption] = []
+    for w in words:
+        fixed_str = _split_merged(w.word)
+        pre.extend(_expand_token_with_timing(fixed_str, w.start_sec, w.end_sec, w.confidence))
+
+    out: List[WordCaption] = []
+    i = 0
+    n = len(pre)
+    while i < n:
+        w0 = pre[i].word.upper()
+        w1 = pre[i + 1].word.upper() if i + 1 < n else ""
+        w2 = pre[i + 2].word.upper() if i + 2 < n else ""
+
+        # 3-gram split garble repairs (preserve exact start/end span)
+        if (w0, w1, w2) == ("HAI", "GAY", "HAI"):
+            span_s, span_e = pre[i].start_sec, pre[i + 2].end_sec
+            out.extend([
+                WordCaption("AA", pre[i].start_sec, pre[i].end_sec, pre[i].confidence),
+                WordCaption("GAYA", pre[i + 1].start_sec, pre[i + 1].end_sec, pre[i + 1].confidence),
+                WordCaption("HAI", pre[i + 2].start_sec, span_e, pre[i + 2].confidence),
+            ])
+            i += 3
+            continue
+        if (w0, w1, w2) == ("TE", "ASK", "KIYA"):
+            out.extend([
+                WordCaption("TEZ", pre[i].start_sec, pre[i + 1].end_sec, pre[i].confidence),
+                WordCaption("KIYA", pre[i + 2].start_sec, pre[i + 2].end_sec, pre[i + 2].confidence),
+            ])
+            i += 3
+            continue
+        if (w0, w1, w2) in (("BY", "THE", "W'S"), ("BY", "THE", "WS")):
+            out.extend([
+                WordCaption("W", pre[i].start_sec, pre[i].end_sec, pre[i].confidence),
+                WordCaption("BHAI", pre[i + 1].start_sec, pre[i + 1].end_sec, pre[i + 1].confidence),
+                WordCaption("W", pre[i + 2].start_sec, pre[i + 2].end_sec, pre[i + 2].confidence),
+            ])
+            i += 3
+            continue
+
+        # 2-gram split garble repairs
+        if (w0, w1) in (("GHATI", "YA"), ("GHA", "TIYA")):
+            out.append(WordCaption("GHATIYA", pre[i].start_sec, min(pre[i].start_sec + 1.8, pre[i + 1].end_sec), pre[i].confidence))
+            i += 2
+            continue
+        if (w0, w1) in (("GHA", "TARA"), ("KHA", "TARA"), ("GHAT", "TARA"), ("KHA", "TAARA")):
+            out.append(WordCaption("KHATARA", pre[i].start_sec, min(pre[i].start_sec + 1.8, pre[i + 1].end_sec), pre[i].confidence))
+            i += 2
+            continue
+        if (w0, w1) in (("PARAN", "TADI"), ("PALAT", "ADHI"), ("PALAN", "TADI")):
+            out.append(WordCaption("PALTADI", pre[i].start_sec, min(pre[i].start_sec + 1.8, pre[i + 1].end_sec), pre[i].confidence))
+            i += 2
+            continue
+        if (w0, w1) in (("IKI", "DOOSRI"), ("IKI", "DUSRI")):
+            out.extend([
+                WordCaption("ISKI", pre[i].start_sec, pre[i].end_sec, pre[i].confidence),
+                WordCaption("DOOSRI", pre[i + 1].start_sec, pre[i + 1].end_sec, pre[i + 1].confidence),
+            ])
+            i += 2
+            continue
+        if (w0, w1) in (("W", "VAU"), ("W", "VAU'S")):
+            out.extend([
+                WordCaption("W", pre[i].start_sec, pre[i].end_sec, pre[i].confidence),
+                WordCaption("BHAI", pre[i + 1].start_sec, pre[i + 1].end_sec, pre[i + 1].confidence),
+            ])
+            i += 2
+            continue
+        if (w0, w1) == ("AA", "GAY"):
+            out.extend([
+                WordCaption("AA", pre[i].start_sec, pre[i].end_sec, pre[i].confidence),
+                WordCaption("GAYA", pre[i + 1].start_sec, pre[i + 1].end_sec, pre[i + 1].confidence),
+            ])
+            i += 2
+            continue
+
+        # Single-token repairs
+        single_map = {
+            "PARANTADI": "PALTADI",
+            "PALATADHI": "PALTADI",
+            "PALANTADHI": "PALTADI",
+            "GHATTARA": "KHATARA",
+            "GHATARA": "KHATARA",
+            "VAU": "BHAI",
+            "WAI": "BHAI",
+            "IKI": "ISKI",
+        }
+        if w0 == "DHE" and out and out[-1].word.upper().startswith("HEADPHONE"):
+            out.append(WordCaption("DHEERE", pre[i].start_sec, pre[i].end_sec, pre[i].confidence))
+        elif w0 in single_map:
+            out.append(WordCaption(single_map[w0], pre[i].start_sec, pre[i].end_sec, pre[i].confidence))
+        else:
+            out.append(pre[i])
+        i += 1
+
+    return out
+
+
 def _apply_context_pattern_repairs(words: List[WordCaption]) -> List[WordCaption]:
     """
     Deterministic contextual cleanup for high-confidence Hinglish ASR errors
@@ -808,7 +940,8 @@ def _apply_context_pattern_repairs(words: List[WordCaption]) -> List[WordCaption
     if not words:
         return []
 
-    tokens = [w.word for w in words]
+    words = repair_split_hinglish_garbles(words)
+
     # Contextual multi-word sequence repairs
     countdown_set = {"CHHE", "PAANCH", "CHAAR", "TEEN", "DO", "EK"}
     i = 0
@@ -863,13 +996,14 @@ def _apply_context_pattern_repairs(words: List[WordCaption]) -> List[WordCaption
         if not w.word:
             continue
         expanded.extend(_expand_token_with_timing(w.word, w.start_sec, w.end_sec, w.confidence))
-    return expanded
+    return repair_split_hinglish_garbles(expanded)
 
 
 def evaluate_suspect_hinglish_tokens(words: List[WordCaption]) -> List[int]:
     """
     Deterministic Rule-Based Evaluator (Prompting Playbook Rule 7):
     Flags any token index that still looks like phonetic ASR gibberish,
+    split garble fragments (GHATI YA, GHA TARA, HAI GAY HAI, TE ASK KIYA, IKI DOOSRI, W VAU),
     exceeds 16 chars, has >= 3x repeated syllables, or is a Whisper sound tag.
     """
     suspects: List[int] = []
@@ -890,6 +1024,12 @@ def evaluate_suspect_hinglish_tokens(words: List[WordCaption]) -> List[int]:
             suspects.append(i)
         elif tok in SUSPECT_PHONETIC_GIBBERISH:
             suspects.append(i)
+        elif (tok, next_w) in (("GHATI", "YA"), ("GHA", "TARA"), ("HAI", "GAY"), ("TE", "ASK"), ("IKI", "DOOSRI"), ("W", "VAU"), ("BY", "THE")):
+            suspects.append(i)
+            if i + 1 < len(words):
+                suspects.append(i + 1)
+        elif (prev_w, tok) in (("GHATI", "YA"), ("GHA", "TARA"), ("HAI", "GAY"), ("GAY", "HAI"), ("TE", "ASK"), ("ASK", "KIYA"), ("IKI", "DOOSRI"), ("W", "VAU")):
+            suspects.append(i)
         elif tok == "SUNA" and bool(window_prev & countdown_set):
             suspects.append(i)
         elif tok == "AAGE" and prev_w == "HELICOPTER":
@@ -900,7 +1040,7 @@ def evaluate_suspect_hinglish_tokens(words: List[WordCaption]) -> List[int]:
             suspects.append(i)
         elif tok == "JAI" and prev_w in {"DIK", "DIKH"}:
             suspects.append(i)
-    return suspects
+    return sorted(set(suspects))
 
 
 def _repair_suspect_tokens_with_llm(
@@ -1030,40 +1170,66 @@ def proofread_hinglish_tokens_with_llm(
 
     system_instruction = (
         "<role>You are an expert Indian gaming subtitle proofreader for CarryMinati GTA 6 Hindi/Hinglish Reels.</role>\n"
+        "<slang_lexicon>\n"
+        "Preferred CarryMinati / Indian gaming Hinglish forms:\n"
+        "PALTADI, KHATARA, GHATIYA, BHAINS KI AANKH, AA GAYA HAI, W BHAI W, YE WALI, "
+        "ISKI GAADI, DOOSRI LENGE, I SURRENDER, LUCIA CAMINOS, MAR GAYA BHAI, ARTHUR MORGAN.\n"
+        "</slang_lexicon>\n"
         "<policy>\n"
-        "1. AGGRESSIVELY fix phonetic Hindi ASR errors using the full sentence context into crisp, natural WhatsApp Roman Hinglish.\n"
-        "2. BALANCED TRADEOFF: Do NOT be overly conservative and leave garbled phonetic tokens like MIR, PAHISA, KARANAI, PALATADHI, KIBOK, CHART, YARAM, LEHENNE, GHATTARA, WH, YI, ZE, or countdown SUNA unedited. Conversely, do NOT translate genuine English phrases (I SURRENDER, ARTHUR MORGAN, GODDAMMIT, LET'S GO, LUCIA CAMINOS, JASON DUVALL, POLICE) into Hindi—only fix their English spelling accurately.\n"
+        "1. Use FULL sentence-context windows to aggressively fix phonetic Hindi ASR errors into crisp, natural WhatsApp Roman Hinglish while preserving exact word-level indices.\n"
+        "2. BALANCED TRADEOFF: NEVER split one word across two indices (NEVER output 'GHATI' + 'YA' or 'GHA' + 'TARA'; keep 'GHATIYA' or 'KHATARA' intact on the first slot and \"\" on the redundant split slot if split by ASR). NEVER leave garbles like PARANTADI, HAI GAY HAI, TE ASK KIYA, IKI DOOSRI, W VAU, BY THE W'S, MIR, PAHISA, KARANAI, PALATADHI, KIBOK, CHART, YARAM, LEHENNE, GHATTARA, WH, YI, ZE, or countdown SUNA unedited. Conversely, keep genuine English phrases (I SURRENDER, ARTHUR MORGAN, GODDAMMIT, LET'S GO, LUCIA CAMINOS, JASON DUVALL, POLICE) in accurate English.\n"
         "3. STRIP non-dialogue Whisper sound tags (GASP, SIGH, LAUGH, MUSIC, APPLAUSE, COUGH, GRUNT, INAUDIBLE) and pure stutter/filler noise (MAH, MAHKIA) by returning \"\" (empty string) for that index.\n"
         "4. PRESERVE exact 0..N-1 indices for every token in the batch. Multi-word fixes for one token (e.g. 'YARAM' -> 'YAAR HUM') are allowed as space-separated uppercase ASCII.\n"
         "5. OUTPUT ONLY uppercase ASCII letters, digits, spaces, or apostrophe (no emojis, Devanagari, or Cyrillic). Max 16 chars per single word.\n"
         "</policy>"
     )
 
-    for offset in range(0, len(pre_words), batch_size):
-        batch = pre_words[offset : offset + batch_size]
+    # Group tokens into full sentence-context windows (~42-55 words breaking at natural pauses)
+    sentence_windows: List[Tuple[int, int]] = []
+    win_start = 0
+    while win_start < len(pre_words):
+        win_end = min(len(pre_words), win_start + 50)
+        if win_end < len(pre_words):
+            # Prefer splitting on a speech pause >= 0.30s near the end of the window
+            best_split = win_end
+            for probe_i in range(max(win_start + 24, win_end - 14), min(len(pre_words), win_end + 8)):
+                if probe_i > win_start and (pre_words[probe_i].start_sec - pre_words[probe_i - 1].end_sec) >= 0.30:
+                    best_split = probe_i
+                    break
+            win_end = best_split
+        sentence_windows.append((win_start, win_end))
+        win_start = win_end
+
+    for offset, win_end in sentence_windows:
+        batch = pre_words[offset : win_end]
         input_payload = [{"i": k, "w": sanitize_text_for_rendering(w.word)} for k, w in enumerate(batch)]
+        ctx_lo = max(0, offset - 8)
+        ctx_hi = min(len(pre_words), win_end + 8)
+        sentence_window_ctx = " ".join(f"{j}:{pre_words[j].word}" for j in range(ctx_lo, ctx_hi))
 
         prompt = (
             "<examples>\n"
             "  'MIR PAAS RIPER KARANAI KA PAHISA NAHI HAI' -> 'MERE PAAS REPAIR KARANE KA PAISA NAHI HAI'\n"
             "  'KOI SUNDAR KAADI DIK JAI? YI SUNDAR KAADI HAI' -> 'KOI SUNDAR GAADI DIKH JAAYE? YEH SUNDAR GAADI HAI'\n"
-            "  'GHATIYA GHATTARA GAADI' -> 'GHATIYA KHATARA GAADI'\n"
-            "  'YARAM CHALO GUYS HUM LUCIA KO LEHENNE JAAN HAI' -> 'YAAR HUM CHALO GUYS HUM LUCIA KO LENE JAA RAHE HAIN'\n"
-            "  'PALATADHI PALATADHI BHAI MAHKIA MAH OKEY I SURRENDER' -> 'PALAT DI PALAT DI BHAI OKAY I SURRENDER'\n"
+            "  'GHATI YA GHA TARA GAADI' -> 'GHATIYA KHATARA GAADI'\n"
+            "  'YE WALI PARANTADI' -> 'YE WALI PALTADI'\n"
+            "  'IKI DOOSRI LENGE' -> 'ISKI DOOSRI LENGE'\n"
+            "  'YARAM CHALO GUYS HUM LUCIA KO LEHENNE JAAN HAI' -> 'YAAR HUM CHALO GUYS HUM LUCIA CAMINOS KO LENE JAA RAHE HAIN'\n"
+            "  'PALATADHI PALATADHI BHAI MAHKIA MAH OKEY I SURRENDER' -> 'PALTADI PALTADI BHAI OKAY I SURRENDER'\n"
             "  'JUMBO KIBOK' (cop shouting) -> 'DON\\'T MOVE'\n"
             "  'KYA HUYE GAH' -> 'KYA HUA YEH'\n"
-            "  'HELICOPTER AAGE HAI GASP' -> 'HELICOPTER AA GAYA HAI' (GASP -> '')\n"
-            "  'NIKLE KISKE GAADI ZE' -> 'NIKLO IS GAADI SE'\n"
+            "  'HELICOPTER HAI GAY HAI GASP' -> 'HELICOPTER AA GAYA HAI' (GASP -> '')\n"
+            "  'NIKLE KISKE GAADI ZE' -> 'NIKLO ISKI GAADI SE'\n"
             "  'BHAI CHILL PAANCH CHART TEEN DO EK SUNA' -> 'BHAI CHHE PAANCH CHAAR TEEN DO EK SWAHA'\n"
-            "  'WHY HEADPHONE DID IT SUNA' -> 'MAIN HEADPHONE DE DIYA SWAHA'\n"
-            "  'BHAG WH DO' (celebration) -> 'W BHAI W'\n"
+            "  'TE ASK KIYA' -> 'TEZ KIYA'\n"
+            "  'W VAU / BY THE W\\'S / BHAG WH DO' -> 'W BHAI W'\n"
             "  'BY LITERALLY ARTHUR LAG RAHI HAI' -> 'BHAI LITERALLY ARTHUR LAG RAHA HAI'\n"
-            "  'W BHAG W' / 'LET'S GO BHAG' / 'MARA GAYA BHAG' -> 'W BHAI W' / 'LET'S GO BHAI' / 'MARA GAYA BHAI'\n"
-            "  'ARE POLICE DI' -> 'ARE PALAT DI'\n"
+            "  'MARA GAYA BHAG' -> 'MAR GAYA BHAI'\n"
             "  'MAKI HA AG' / 'BAYAS' / 'BEBO' -> '' (stutter noise)\n"
             "  'THACH' -> 'YES'\n"
             "</examples>\n"
             "<context>\n"
+            f"  <sentence_context_window>{sentence_window_ctx}</sentence_context_window>\n"
             f"  <full_clip_transcript>{full_numbered_context}</full_clip_transcript>\n"
             f"  <batch_range>{offset}..{offset + len(batch) - 1}</batch_range>\n"
             f"  <batch_tokens>{json.dumps({'words': input_payload}, ensure_ascii=True)}</batch_tokens>\n"

@@ -29,7 +29,7 @@ _ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(_ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR))
 
-from backend.config import WORKSPACE_DIR, BASE_DIR, READY_TO_UPLOAD_DIR
+from backend.config import WORKSPACE_DIR, BASE_DIR, READY_TO_UPLOAD_DIR, get_video_output_dir, resolve_video_source_info
 from backend.stream_watcher_agent import scan_all_creators_now, MONITORED_CREATORS_PATH
 from backend.shot_analyzer import analyze_clip_shots, ShotLayoutType
 from backend.v4_motion_renderer import render_candidate_clip_v4, get_media_duration
@@ -340,9 +340,20 @@ class AIEmployee247:
         archetype_id = "hype_action" if has_cam else "comedy_banter"
 
         self.current_state = "EXPORTING_DUAL_MASTERS"
-        out_yt = READY_TO_UPLOAD_DIR / f"{cid}.mp4"
-        out_ig = READY_TO_UPLOAD_DIR / f"{cid}_ig_clean.mp4"
-        out_thumb = READY_TO_UPLOAD_DIR / f"{cid}_thumb.jpg"
+        src_info = resolve_video_source_info(
+            vod_path=source_video,
+            source_title=f"{creator_name} Live Stream",
+        )
+        video_out_dir = get_video_output_dir(
+            source_title=src_info["source_title"],
+            video_id=src_info["video_id"],
+            base_dir=READY_TO_UPLOAD_DIR,
+            vod_path=source_video,
+            create=True,
+        )
+        out_yt = video_out_dir / f"{cid}.mp4"
+        out_ig = video_out_dir / f"{cid}_ig_clean.mp4"
+        out_thumb = video_out_dir / f"{cid}_thumb.jpg"
 
         derived_hook = ""
         try:
@@ -389,9 +400,12 @@ class AIEmployee247:
             "start_sec": win_start,
             "end_sec": win_end,
             "story_category": story_cat,
+            "source_title": src_info["source_title"],
+            "source_url": src_info["source_url"],
+            "source_id": src_info["video_id"],
         }
         render_candidate_clip_v4(candidate=clip_spec, vod_path=source_video)
-        RenderQAGate().verify_clip_pair(cid, extract_proof_frames=True, source_vod_path=source_video)
+        RenderQAGate(ready_dir=video_out_dir).verify_clip_pair(cid, extract_proof_frames=True, source_vod_path=source_video)
 
         meta_payload = {
             "cid": cid,

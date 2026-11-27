@@ -41,7 +41,7 @@ import threading
 import subprocess
 from datetime import datetime
 from pathlib import Path, PureWindowsPath
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Union, Dict, Any, List, Optional, Tuple
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
@@ -58,7 +58,42 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.config import OUTPUT_DIR, READY_TO_UPLOAD_DIR, WORKSPACE_DIR, BASE_DIR
+from backend.config import (
+    OUTPUT_DIR,
+    READY_TO_UPLOAD_DIR,
+    WORKSPACE_DIR,
+    BASE_DIR,
+    get_video_output_dir,
+    resolve_video_source_info,
+)
+
+
+def _ready_media_url(path_obj: Union[str, Path], query: str = "") -> str:
+    """Builds a URL-encoded /media/ready_to_upload/<video_folder>/<filename> (or flat) URL."""
+    p = Path(path_obj)
+    try:
+        rel = p.resolve().relative_to(READY_TO_UPLOAD_DIR.resolve())
+        rel_encoded = "/".join(urllib.parse.quote(part, safe="") for part in rel.parts)
+    except Exception:
+        rel_encoded = urllib.parse.quote(p.name, safe="")
+    url = f"/media/ready_to_upload/{rel_encoded}"
+    return f"{url}{query}" if query else url
+
+
+def _find_ready_artifact(filename: str) -> Optional[Path]:
+    """Finds an artifact at READY_TO_UPLOAD_DIR/<filename> or recursively inside a video subfolder."""
+    flat = READY_TO_UPLOAD_DIR / filename
+    if flat.is_file():
+        return flat
+    if READY_TO_UPLOAD_DIR.exists():
+        matches = [
+            p for p in READY_TO_UPLOAD_DIR.rglob(filename)
+            if p.is_file() and "capcut_drafts" not in p.parts
+        ]
+        if matches:
+            matches.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            return matches[0]
+    return None
 from backend.capcut_exporter import export_to_capcut_draft
 from backend.capcut_gui_agent import open_and_edit_in_capcut_gui
 from backend.capcut_brain_agent import run_capcut_brain
@@ -123,10 +158,14 @@ class StudioLogBuffer:
     def add(self, tag: str, message: str):
         with self.lock:
             self.counter += 1
+            ts = time.strftime("%H:%M:%S")
+            lvl = tag.upper()
             entry = {
                 "id": self.counter,
-                "timestamp": time.strftime("%H:%M:%S"),
-                "tag": tag.upper(),
+                "timestamp": ts,
+                "time": ts,
+                "tag": lvl,
+                "level": lvl,
                 "message": message
             }
             self.logs.append(entry)
@@ -156,15 +195,89 @@ log_studio("INFO", "Viral Clipping Studio 4.0 Live Log Console initialized.")
 # In-memory background job tracking
 JOBS: Dict[str, Dict[str, Any]] = {}
 EDIT_JOB_STORES: Dict[str, Dict[str, Any]] = {}
+CANCELLED_JOBS: set[str] = set()
+JOB_SUBPROCESSES: Dict[str, List[subprocess.Popen]] = {}
 JOBS_LOCK = threading.Lock()
 CORPUS_LOCK = threading.Lock()
 BROLL_SWAP_LOCK = threading.Lock()
+
+
+def _serialize_preset_obj(p: Any) -> Dict[str, Any]:
+    """Safely converts a Pydantic v2/v1 StudioPresetConfig or dict into a plain dict."""
+    if hasattr(p, "model_dump"):
+        return p.model_dump()
+    if hasattr(p, "dict"):
+        return p.dict()
+    if isinstance(p, dict):
+        return dict(p)
+    return dict(vars(p))
+
+
+def _normalize_cutting_source_key(source: str) -> str:
+    """Derives a canonical key (11-char YouTube ID or normalized path) for job deduplication."""
+    raw = (source or "").strip()
+    try:
+        from backend.ingestor import extract_youtube_id
+        yt_id = extract_youtube_id(raw)
+        if yt_id:
+            return f"yt:{yt_id}"
+    except Exception:
+        pass
+    try:
+        p = Path(raw)
+        if p.exists():
+            return f"file:{os.path.normcase(str(p.resolve()))}"
+    except Exception:
+        pass
+    return f"src:{raw.lower()}"
+
+
+def is_job_cancelled(job_id: Optional[str]) -> bool:
+    if not job_id:
+        return False
+    with JOBS_LOCK:
+        return job_id in CANCELLED_JOBS or JOBS.get(job_id, {}).get("status") == "cancelled"
+
+
+def cancel_job_and_subprocesses(job_id: str) -> Dict[str, Any]:
+    """Marks job cancelled and terminates any active subprocesses tracked for job_id."""
+    procs_to_kill: List[subprocess.Popen] = []
+    found = False
+    with JOBS_LOCK:
+        if job_id in JOBS:
+            found = True
+            CANCELLED_JOBS.add(job_id)
+            JOBS[job_id]["status"] = "cancelled"
+            JOBS[job_id]["message"] = "Job cancelled by user."
+            JOBS[job_id]["completed_at"] = time.time()
+        procs_to_kill = list(JOB_SUBPROCESSES.pop(job_id, []))
+        store_snap = EDIT_JOB_STORES.get(job_id)
+        if isinstance(store_snap, dict):
+            store_snap.setdefault("stages", {}).setdefault("pipeline", {})
+            store_snap["stages"]["pipeline"]["status"] = "CANCELLED"
+            store_snap["stages"]["pipeline"]["message"] = "Cancelled by user"
+
+    for proc in procs_to_kill:
+        try:
+            if proc.poll() is None:
+                if sys.platform == "win32":
+                    subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+                else:
+                    proc.terminate()
+        except Exception:
+            pass
+
+    if not found:
+        return {"ok": False, "success": False, "error": f"Job '{job_id}' not found"}
+    log_studio("CUTTING", f"Job {job_id} cancelled cleanly.")
+    return {"ok": True, "success": True, "job_id": job_id, "status": "cancelled", "message": f"Cancelled job {job_id}"}
 
 
 def register_job(job_type: str, clip_id: str = "", metadata: Optional[Dict[str, Any]] = None, job_id: Optional[str] = None) -> str:
     """Registers a new background job and returns its ID."""
     assigned_id = re.sub(r"[^A-Za-z0-9_\-]", "_", str(job_id or "")).strip("_") or str(uuid.uuid4())[:8]
     with JOBS_LOCK:
+        CANCELLED_JOBS.discard(assigned_id)
         JOBS[assigned_id] = {
             "id": assigned_id,
             "type": job_type,
@@ -180,16 +293,28 @@ def register_job(job_type: str, clip_id: str = "", metadata: Optional[Dict[str, 
     return assigned_id
 
 
-def update_job(job_id: str, status: str, progress: int = 0, message: str = "", error: Optional[str] = None):
-    """Updates background job status."""
+def update_job(job_id: str, status: str, progress: int = 0, message: str = "", error: Optional[str] = None, **extra: Any):
+    """Updates background job status monotonically and respects cancellation."""
     with JOBS_LOCK:
         if job_id in JOBS:
+            if job_id in CANCELLED_JOBS or JOBS[job_id].get("status") == "cancelled":
+                return
+            cur_prog = int(JOBS[job_id].get("progress") or 0)
+            if status == "running":
+                new_prog = max(cur_prog, min(99, int(progress)))
+            elif status == "completed":
+                new_prog = 100
+            else:
+                new_prog = int(progress)
             JOBS[job_id]["status"] = status
-            JOBS[job_id]["progress"] = progress
+            JOBS[job_id]["progress"] = new_prog
             JOBS[job_id]["message"] = message
             if error:
                 JOBS[job_id]["error"] = error
-            if status in ("completed", "failed"):
+            for k, v in extra.items():
+                if v is not None:
+                    JOBS[job_id][k] = v
+            if status in ("completed", "failed", "cancelled"):
                 JOBS[job_id]["completed_at"] = time.time()
 
 
@@ -400,16 +525,18 @@ def edit_viral_clip_v2(
     duration_sec: Optional[float] = None,
     job_id: Optional[str] = None,
     store: Optional[EditJobStatusStore] = None,
+    renderer: str = "remotion",
+    max_clips: int = 1,
 ):
-    """Executes unified VICECLIP v4 Remotion motion render pipeline for a clip."""
+    """Executes unified VICECLIP v4.6 Remotion/FFmpeg motion render pipeline for a clip or full VOD."""
     from backend.v4_motion_renderer import render_candidate_clip_v4, get_media_duration
     from backend.render_qa_gate import RenderQAGate
 
     active_store = store or (EditJobStatusStore(job_id=job_id or clip_id, clip_id=clip_id) if job_id else None)
     if active_store:
-        active_store.update_stage("smart_framing", "RUNNING", 25, "Running v4 shot_analyzer layout classification...")
+        active_store.update_stage("smart_framing", "RUNNING", 20, "Resolving VOD & running v4.6 shot_analyzer...")
 
-    valid_ratios = {"auto", "9:16", "9_16", "vertical", "portrait", "split_40_60", "full_camera", "gameplay_only"}
+    valid_ratios = {"auto", "9:16", "9_16", "vertical", "portrait", "split_40_60", "full_camera", "gameplay_only", "9:16_face", "9:16_split", "4:3_framed", "1:1_framed"}
     clean_ratio = str(ratio_mode).lower().replace(" ", "_")
     if clean_ratio not in valid_ratios and not any(r in clean_ratio for r in ("auto", "9:16", "9_16", "vertical", "portrait")):
         raise ValueError(
@@ -417,52 +544,144 @@ def edit_viral_clip_v2(
             f"Supported options: {sorted(list(valid_ratios))}"
         )
 
+    renderer_clean = str(renderer or "remotion").strip().lower()
+    if renderer_clean not in ("remotion", "ffmpeg"):
+        renderer_clean = "remotion"
+
     raw_str = str(raw_video_path).strip()
-    if raw_str.startswith(("http://", "https://")):
-        from backend.ingestor import ingest_media
-        ingest_res = ingest_media(raw_str)
+    is_url_input = raw_str.startswith(("http://", "https://"))
+    if is_url_input:
+        if job_id:
+            update_job(job_id, "running", 6, f"Resolving HD VOD for {raw_str[:48]}...")
+        log_studio("CUTTING", f"Ingesting VOD (reusing local cache if present): {raw_str}")
+        from backend.ingestor import ingest_media, DownloadCancelledError
+
+        def _on_ingest_progress(pct: int, msg: str) -> None:
+            if job_id:
+                update_job(job_id, "running", pct, msg)
+            log_studio("INGEST", msg)
+
+        ingest_res = ingest_media(
+            raw_str,
+            skip_proxy=True,
+            progress_cb=_on_ingest_progress,
+            cancel_check=(lambda: is_job_cancelled(job_id)) if job_id else None,
+        )
+        if job_id and is_job_cancelled(job_id):
+            raise DownloadCancelledError("Job cancelled during ingestion.")
         vod_path = ingest_res.high_res_video_path
+        src_info = resolve_video_source_info(
+            vod_path=vod_path,
+            source_title=ingest_res.title,
+            video_id=ingest_res.video_id,
+            source_url=ingest_res.source,
+        )
     else:
         vod_path = Path(raw_str)
-    s_start = float(start_sec) if start_sec is not None else 0.0
-    if not math.isfinite(s_start) or s_start < 0.0:
-        raise ValueError(f"Invalid start_sec ({start_sec}): must be finite and >= 0.")
+        src_info = resolve_video_source_info(vod_path=vod_path)
+
     media_dur = get_media_duration(vod_path) if vod_path.exists() else None
-    if duration_sec is not None:
-        dur_val = float(duration_sec)
-        if not math.isfinite(dur_val) or dur_val <= 0.0:
-            raise ValueError(f"Invalid duration_sec ({duration_sec}): must be finite and > 0.")
-        s_end = s_start + dur_val
-        if media_dur is not None and media_dur > 0:
-            if s_start >= media_dur:
-                raise ValueError(f"start_sec ({s_start}) exceeds source media duration ({media_dur:.2f}s).")
-            s_end = min(media_dur, s_end)
+    use_discovery = (start_sec is None and duration_sec is None and (is_url_input or (media_dur is not None and media_dur > 120.0)))
+
+    rendered_results: List[Dict[str, Any]] = []
+    qa_gate = RenderQAGate()
+
+    if use_discovery:
+        if job_id and is_job_cancelled(job_id):
+            raise RuntimeError("Job cancelled before discovery.")
+        if job_id:
+            update_job(job_id, "running", 28, "Running ViralClipHunter isolated transcription & discovery...")
+        log_studio("CUTTING", f"Discovering top {max(1, max_clips)} viral clip(s) from {vod_path.name}...")
+        from backend.viral_clip_hunter import discover_top_3_full_timeline_clips
+        candidates = discover_top_3_full_timeline_clips(vod_path, whisper_model_name=os.getenv("WHISPER_MODEL", "medium"))
+        selected = candidates[:max(1, int(max_clips or 1))]
+        if not selected:
+            raise RuntimeError("ViralClipHunter returned 0 candidate clips.")
+
+        for idx, bit in enumerate(selected, start=1):
+            if job_id:
+                pct = 40 + int(((idx - 1) / max(1, len(selected))) * 45)
+                update_job(job_id, "running", pct, f"Rendering clip {idx}/{len(selected)}: {bit.slug} ({renderer_clean})...")
+            log_studio("CUTTING", f"Rendering [{idx}/{len(selected)}] {bit.slug} ({bit.start_sec:.1f}s -> {bit.end_sec:.1f}s) via {renderer_clean}...")
+            cand_dict = bit.to_dict()
+            cand_dict["style_preset"] = style_name
+            cand_dict["renderer"] = renderer_clean
+            cand_dict["quality"] = "1080p"
+            cand_dict["ratio_mode"] = clean_ratio
+            cand_dict["creator_name"] = creator_name
+            cand_dict["impact_typography"] = bool(impact_typography)
+            cand_dict["enable_bgm"] = bool(enable_bgm)
+            cand_dict["enable_sfx"] = bool(enable_sfx)
+            cand_dict["source_title"] = src_info["source_title"]
+            cand_dict["source_url"] = src_info["source_url"]
+            if src_info["video_id"]:
+                cand_dict["source_id"] = src_info["video_id"]
+            if job_id:
+                base_pct = 40 + int(((idx - 1) / max(1, len(selected))) * 45)
+                span_pct = max(10, int(45 / max(1, len(selected))))
+
+                def _on_render_progress(sub_pct: int, msg: str) -> None:
+                    cur_pct = min(88, base_pct + int((sub_pct / 100.0) * span_pct))
+                    update_job(job_id, "running", cur_pct, f"Clip {idx}/{len(selected)}: {msg}")
+
+                cand_dict["_progress_cb"] = _on_render_progress
+            res = render_candidate_clip_v4(candidate=cand_dict, vod_path=vod_path)
+            clip_dir = Path(res.get("files", {}).get("video_dir") or Path(res["files"]["master_mp4"]).parent)
+            if active_store:
+                active_store.update_stage("audio_mix", "RUNNING", 85, f"Verifying RenderQAGate for {bit.slug}...")
+            qa_results = qa_gate.verify_clip_pair(bit.slug, extract_proof_frames=True, source_vod_path=vod_path, clip_dir=clip_dir)
+            rendered_results.append((bit.slug, res, qa_results))
+
+        primary_slug, res, qa_results = rendered_results[0]
     else:
-        if media_dur is not None and media_dur > 0:
-            if s_start >= media_dur:
-                raise ValueError(f"start_sec ({s_start}) exceeds source media duration ({media_dur:.2f}s).")
-            s_end = min(media_dur, s_start + 45.0)
+        s_start = float(start_sec) if start_sec is not None else 0.0
+        if not math.isfinite(s_start) or s_start < 0.0:
+            raise ValueError(f"Invalid start_sec ({start_sec}): must be finite and >= 0.")
+        if duration_sec is not None:
+            dur_val = float(duration_sec)
+            if not math.isfinite(dur_val) or dur_val <= 0.0:
+                raise ValueError(f"Invalid duration_sec ({duration_sec}): must be finite and > 0.")
+            s_end = s_start + dur_val
+            if media_dur is not None and media_dur > 0:
+                if s_start >= media_dur:
+                    raise ValueError(f"start_sec ({s_start}) exceeds source media duration ({media_dur:.2f}s).")
+                s_end = min(media_dur, s_end)
         else:
-            s_end = s_start + 45.0
-    if not math.isfinite(s_end) or s_end <= s_start:
-        raise ValueError(f"Invalid edit interval [{s_start}, {s_end}]: end must be finite and > start.")
+            if media_dur is not None and media_dur > 0:
+                if s_start >= media_dur:
+                    raise ValueError(f"start_sec ({s_start}) exceeds source media duration ({media_dur:.2f}s).")
+                s_end = min(media_dur, s_start + 45.0)
+            else:
+                s_end = s_start + 45.0
+        if not math.isfinite(s_end) or s_end <= s_start:
+            raise ValueError(f"Invalid edit interval [{s_start}, {s_end}]: end must be finite and > start.")
 
-    clip_spec = {
-        "slug": clip_id,
-        "title": hook_title or clip_id,
-        "honest_hook": hook_title or "GTA 6 HIGHLIGHT",
-        "start_sec": s_start,
-        "end_sec": s_end,
-        "story_category": "hype_trailer" if "trailer" in str(style_name).lower() or "hype" in str(style_name).lower() else "gameplay_chaos",
-        "ratio_mode": clean_ratio,
-        "creator_name": creator_name,
-        "style_name": style_name,
-        "impact_typography": bool(impact_typography),
-        "enable_bgm": bool(enable_bgm),
-        "enable_sfx": bool(enable_sfx)
-    }
-
-    res = render_candidate_clip_v4(candidate=clip_spec, vod_path=vod_path)
+        clip_spec = {
+            "slug": clip_id,
+            "title": hook_title or clip_id,
+            "honest_hook": hook_title or "GTA 6 HIGHLIGHT",
+            "start_sec": s_start,
+            "end_sec": s_end,
+            "story_category": "hype_trailer" if "trailer" in str(style_name).lower() or "hype" in str(style_name).lower() else "gameplay_chaos",
+            "style_preset": style_name,
+            "renderer": renderer_clean,
+            "quality": "1080p",
+            "ratio_mode": clean_ratio,
+            "creator_name": creator_name,
+            "style_name": style_name,
+            "impact_typography": bool(impact_typography),
+            "enable_bgm": bool(enable_bgm),
+            "enable_sfx": bool(enable_sfx),
+            "source_title": src_info["source_title"],
+            "source_url": src_info["source_url"],
+            "source_id": src_info["video_id"],
+        }
+        res = render_candidate_clip_v4(candidate=clip_spec, vod_path=vod_path)
+        clip_dir = Path(res.get("files", {}).get("video_dir") or Path(res["files"]["master_mp4"]).parent)
+        if active_store:
+            active_store.update_stage("audio_mix", "RUNNING", 85, "Running strict RenderQAGate verification...")
+        qa_results = qa_gate.verify_clip_pair(clip_id, extract_proof_frames=True, source_vod_path=vod_path, clip_dir=clip_dir)
+        primary_slug = clip_id
 
     if active_store:
         active_store.stages["smart_framing"]["status"] = "COMPLETED"
@@ -471,21 +690,30 @@ def edit_viral_clip_v2(
         active_store.stages["captions"]["status"] = "COMPLETED"
         active_store.stages["captions"]["progress"] = 100
         active_store.stages["captions"]["message"] = "✓ Hinglish captions synced"
-        active_store.update_stage("audio_mix", "RUNNING", 85, "Running strict RenderQAGate verification...")
 
-    qa_results = RenderQAGate().verify_clip_pair(clip_id, extract_proof_frames=True, source_vod_path=vod_path)
     files_info = res.get("files", {})
+    master_mp4_path = files_info.get("master_mp4", "")
+    ig_clean_path = files_info.get("ig_clean_mp4", "")
+    media_url = _ready_media_url(master_mp4_path) if master_mp4_path else _ready_media_url(READY_TO_UPLOAD_DIR / f"{primary_slug}.mp4")
+    ig_clean_url = _ready_media_url(ig_clean_path) if ig_clean_path else _ready_media_url(READY_TO_UPLOAD_DIR / f"{primary_slug}_ig_clean.mp4")
+    bp_captions = res.get("blueprint", {}).get("captions", [])
+    transcript_str = " ".join(str(c.get("word", "")) for c in bp_captions if c.get("word")).strip()
+
     if active_store:
         active_store.mark_completed(
-            clip_path=files_info.get("master_mp4", ""),
-            ig_clean_path=files_info.get("ig_clean_mp4", "")
+            clip_path=master_mp4_path,
+            ig_clean_path=ig_clean_path
         )
 
     return {
         "success": True,
-        "standard_mp4": files_info.get("master_mp4", ""),
-        "ig_clean_mp4": files_info.get("ig_clean_mp4", ""),
-        "output_video": files_info.get("master_mp4", ""),
+        "clip_id": primary_slug,
+        "standard_mp4": master_mp4_path,
+        "ig_clean_mp4": ig_clean_path,
+        "output_video": master_mp4_path,
+        "output_video_url": media_url,
+        "ig_clean_url": ig_clean_url,
+        "subtitle": transcript_str,
         "qa_passed": len(qa_results),
         "meta": res,
     }
@@ -498,7 +726,7 @@ def _dispatch_n8n_webhook_event(clip_id: str, clip_path: str, creator: str = "Ga
     if not n8n_path.exists():
         return
     try:
-        with open(n8n_path, "r", encoding="utf-8") as f:
+        with open(n8n_path, "r", encoding="utf-8-sig") as f:
             cfg = json.load(f)
         webhook_url = cfg.get("n8n_webhook_url", "")
         if not webhook_url or not cfg.get("auto_dispatch", False):
@@ -1056,12 +1284,12 @@ def _resolve_verified_source_vod_path(
             target_source = None
 
     if not target_source and expected_source_id:
-        t_cache = WORKSPACE_DIR / "cache" / "full_vod_transcript.json"
+        t_cache = WORKSPACE_DIR / "cache" / f"transcript_{expected_source_id}.json"
         if t_cache.is_file():
             try:
-                tc_data = json.loads(t_cache.read_text(encoding="utf-8"))
+                tc_data = json.loads(t_cache.read_text(encoding="utf-8-sig"))
                 cached_vod = tc_data.get("vod_path")
-                cached_id = tc_data.get("source_id") or (_canonical_source_id(cached_vod) if cached_vod else "")
+                cached_id = tc_data.get("video_id") or tc_data.get("source_id") or (_canonical_source_id(cached_vod) if cached_vod else "")
                 if cached_vod and cached_id == expected_source_id:
                     cached_p = Path(str(cached_vod))
                     if _verify_vod_path_identity(cached_p, expected_source_id):
@@ -1436,7 +1664,7 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
                 edl_path = item / "discovered_edls.json"
                 if edl_path.exists():
                     try:
-                        with open(edl_path, "r", encoding="utf-8") as f:
+                        with open(edl_path, "r", encoding="utf-8-sig") as f:
                             p_data = json.load(f)
                         vid_id = item.name
                         clips = p_data.get("clips", [])
@@ -1447,7 +1675,7 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
                         duration_sec = 0.0
                         if info_file.exists():
                             try:
-                                with open(info_file, "r", encoding="utf-8") as f_info:
+                                with open(info_file, "r", encoding="utf-8-sig") as f_info:
                                     info_data = json.load(f_info)
                                     duration_sec = float(info_data.get("duration", 0.0))
                             except Exception:
@@ -1493,7 +1721,7 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
         root_edl = OUTPUT_DIR / "discovered_edls.json"
         if root_edl.exists():
             try:
-                with open(root_edl, "r", encoding="utf-8") as f:
+                with open(root_edl, "r", encoding="utf-8-sig") as f:
                     p_data = json.load(f)
                 _, root_source_id = _extract_root_edl_source(p_data)
                 projects.append({
@@ -1532,7 +1760,7 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
         active_facecam_box = target_project["facecam_box"]
 
         try:
-            with open(target_project["edl_path"], "r", encoding="utf-8") as f:
+            with open(target_project["edl_path"], "r", encoding="utf-8-sig") as f:
                 edl_json = json.load(f)
             top_edl_vod, top_edl_sid = _extract_root_edl_source(edl_json)
             raw_clips = edl_json.get("clips", [])
@@ -1571,15 +1799,33 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
                     end_t,
                     source_asset_id=row_asset_id,
                 )
-                rev_ready = READY_TO_UPLOAD_DIR / f"{rev_cid}.mp4"
+                video_out_dir = get_video_output_dir(
+                    source_title=active_project_title if active_project_title != "No Video Ingested" else None,
+                    video_id=row_resolved_source_id or clean_vid,
+                    base_dir=READY_TO_UPLOAD_DIR,
+                    vod_path=preview_vod_path,
+                    create=False,
+                )
+
+                def _locate_ready_pair(slug_str: str) -> Tuple[Optional[Path], Optional[Path]]:
+                    for cand_dir in (video_out_dir, READY_TO_UPLOAD_DIR):
+                        mp = cand_dir / f"{slug_str}.mp4"
+                        mt = cand_dir / f"{slug_str}_meta.json"
+                        if mp.is_file() or mt.is_file():
+                            return mp, mt
+                    found_mp = _find_ready_artifact(f"{slug_str}.mp4")
+                    found_mt = _find_ready_artifact(f"{slug_str}_meta.json")
+                    if found_mp is not None or found_mt is not None:
+                        base_d = found_mp.parent if found_mp is not None else found_mt.parent
+                        return base_d / f"{slug_str}.mp4", base_d / f"{slug_str}_meta.json"
+                    return video_out_dir / f"{slug_str}.mp4", video_out_dir / f"{slug_str}_meta.json"
+
+                rev_ready, rev_meta = _locate_ready_pair(rev_cid)
                 rev_out = OUTPUT_DIR / f"{rev_cid}_rendered.mp4"
-                rev_meta = READY_TO_UPLOAD_DIR / f"{rev_cid}_meta.json"
-                scoped_ready = READY_TO_UPLOAD_DIR / f"{scoped_cid}.mp4"
+                scoped_ready, scoped_meta = _locate_ready_pair(scoped_cid)
                 scoped_out = OUTPUT_DIR / f"{scoped_cid}_rendered.mp4"
-                scoped_meta = READY_TO_UPLOAD_DIR / f"{scoped_cid}_meta.json"
-                unscoped_ready = READY_TO_UPLOAD_DIR / f"{safe_unscoped_cid}.mp4"
+                unscoped_ready, unscoped_meta = _locate_ready_pair(safe_unscoped_cid)
                 unscoped_out = OUTPUT_DIR / f"{safe_unscoped_cid}_rendered.mp4"
-                unscoped_meta = READY_TO_UPLOAD_DIR / f"{safe_unscoped_cid}_meta.json"
 
                 def _meta_matches_clip_and_revision(meta_file: Path, is_scoped: bool) -> bool:
                     return _meta_matches_provenance(
@@ -1597,19 +1843,19 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
                 if rev_ready.is_file() or rev_out.is_file():
                     if _meta_matches_clip_and_revision(rev_meta, is_scoped=True):
                         if rev_ready.is_file():
-                            rendered_url = f"/media/ready_to_upload/{urllib.parse.quote(rev_ready.name)}"
+                            rendered_url = _ready_media_url(rev_ready)
                         elif rev_out.is_file():
                             rendered_url = f"/media/output/{urllib.parse.quote(rev_out.name)}"
                 if rendered_url is None and scoped_cid != safe_unscoped_cid and (scoped_ready.is_file() or scoped_out.is_file()):
                     if _meta_matches_clip_and_revision(scoped_meta, is_scoped=True):
                         if scoped_ready.is_file():
-                            rendered_url = f"/media/ready_to_upload/{urllib.parse.quote(scoped_ready.name)}"
+                            rendered_url = _ready_media_url(scoped_ready)
                         elif scoped_out.is_file():
                             rendered_url = f"/media/output/{urllib.parse.quote(scoped_out.name)}"
                 if rendered_url is None and (unscoped_ready.is_file() or unscoped_out.is_file()):
                     if _meta_matches_clip_and_revision(unscoped_meta, is_scoped=False):
                         if unscoped_ready.is_file():
-                            rendered_url = f"/media/ready_to_upload/{urllib.parse.quote(unscoped_ready.name)}"
+                            rendered_url = _ready_media_url(unscoped_ready)
                         elif unscoped_out.is_file():
                             rendered_url = f"/media/output/{urllib.parse.quote(unscoped_out.name)}"
 
@@ -1619,8 +1865,12 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
 
                 # Check cover thumbnails
                 cover_urls = []
-                for cov in sorted(READY_TO_UPLOAD_DIR.glob(f"{c_id}_*cover*.jpg")):
-                    cover_urls.append(f"/media/ready_to_upload/{cov.name}")
+                for cov in sorted(list(video_out_dir.glob(f"{c_id}_*cover*.jpg")) if video_out_dir.is_dir() else []):
+                    cover_urls.append(_ready_media_url(cov))
+                if not cover_urls:
+                    for cov in sorted(READY_TO_UPLOAD_DIR.rglob(f"{c_id}_*cover*.jpg")):
+                        if "capcut_drafts" not in cov.parts:
+                            cover_urls.append(_ready_media_url(cov))
                 if not cover_urls:
                     for cov in sorted(OUTPUT_DIR.glob(f"{c_id}_*cover*.jpg")):
                         cover_urls.append(f"/media/output/{cov.name}")
@@ -1645,9 +1895,15 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
                     hook_score_val = int(c.get("virality_score", 85.0))
 
                 # Check CapCut export
+                draft_dirs_to_check = [
+                    video_out_dir / "capcut_drafts",
+                    READY_TO_UPLOAD_DIR / "capcut_drafts",
+                ]
                 capcut_exported = any(
-                    (READY_TO_UPLOAD_DIR / "capcut_drafts").glob(f"*{c_id}*")
-                ) if (READY_TO_UPLOAD_DIR / "capcut_drafts").exists() else False
+                    any(d.glob(f"*{c_id}*"))
+                    for d in draft_dirs_to_check
+                    if d.is_dir()
+                )
 
                 active_project_clips.append({
                     "clip_id": c_id,
@@ -1750,7 +2006,7 @@ def scan_studio_state(selected_video_id: Optional[str] = None) -> Dict[str, Any]
     brand_data = {}
     if BRAND_PRESET_PATH.exists():
         try:
-            with open(BRAND_PRESET_PATH, "r", encoding="utf-8") as f:
+            with open(BRAND_PRESET_PATH, "r", encoding="utf-8-sig") as f:
                 brand_data = json.load(f)
         except Exception:
             pass
@@ -2359,7 +2615,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             theme_data = {"theme": "universal_pro"}
             if theme_file.exists():
                 try:
-                    with open(theme_file, "r", encoding="utf-8") as tf:
+                    with open(theme_file, "r", encoding="utf-8-sig") as tf:
                         theme_data = json.load(tf)
                 except Exception:
                     pass
@@ -2372,9 +2628,15 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             status_f = qs.get("status", [None])[0]
             mood_f = qs.get("mood", [None])[0]
             search_q = qs.get("q", [None])[0]
+            folder_f = qs.get("folder", [None])[0] or qs.get("video_folder", [None])[0]
             try:
                 from backend.clip_garage import get_garage_clips
-                clips = get_garage_clips(status_filter=status_f, mood_filter=mood_f, search_query=search_q)
+                clips = get_garage_clips(
+                    status_filter=status_f,
+                    mood_filter=mood_f,
+                    search_query=search_q,
+                    folder_filter=folder_f,
+                )
                 self._send_json({"success": True, "clips": clips, "total": len(clips)})
             except Exception as e:
                 self._send_json({"error": str(e), "clips": []}, status=500)
@@ -2435,10 +2697,20 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             styles = list_available_styles()
             formatted = []
             for s in styles:
-                item = dict(s)
-                item["id"] = s["name"]
-                item["name"] = s["display_title"]
-                item["title"] = s["display_title"]
+                if hasattr(s, "model_dump"):
+                    item = s.model_dump()
+                elif hasattr(s, "dict"):
+                    item = s.dict()
+                else:
+                    item = dict(s)
+                preset_id = str(item.get("id") or item.get("name") or "")
+                preset_name = str(item.get("name") or preset_id)
+                item["id"] = preset_id
+                item["name"] = preset_name
+                item["title"] = preset_name
+                item["description"] = item.get("tagline", "")
+                item["bgm_mood"] = item.get("transition_style", "phonk")
+                item["framing_ratio"] = "9:16"
                 formatted.append(item)
             self._send_json({
                 "ok": True,
@@ -2454,7 +2726,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             data = {}
             if BRAND_PRESET_PATH.exists():
                 try:
-                    with open(BRAND_PRESET_PATH, "r", encoding="utf-8") as f:
+                    with open(BRAND_PRESET_PATH, "r", encoding="utf-8-sig") as f:
                         data = json.load(f)
                 except Exception:
                     pass
@@ -2588,7 +2860,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             from backend.qa_inspector_agent import LATEST_REPORT_PATH
             if LATEST_REPORT_PATH.exists():
                 try:
-                    with open(LATEST_REPORT_PATH, "r", encoding="utf-8") as f:
+                    with open(LATEST_REPORT_PATH, "r", encoding="utf-8-sig") as f:
                         self._send_json(json.load(f))
                         return
                 except Exception:
@@ -2643,7 +2915,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             }
             if n8n_path.exists():
                 try:
-                    with open(n8n_path, "r", encoding="utf-8") as f:
+                    with open(n8n_path, "r", encoding="utf-8-sig") as f:
                         saved = json.load(f)
                         if isinstance(saved, dict):
                             cfg.update(saved)
@@ -2663,10 +2935,13 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             refs = list_all_presets()
             formatted_refs = []
             for r in refs:
-                item = dict(r)
-                item["cut_pacing"] = "fast"
-                item["color_vibe"] = "high_contrast"
-                item["title"] = r.get("title", "Cloned Style")
+                item = _serialize_preset_obj(r)
+                item["cut_pacing"] = item.get("cut_pacing") or item.get("transition_style") or "fast"
+                item["color_vibe"] = item.get("color_vibe") or (item.get("color_palette", {}) or {}).get("primary") or "high_contrast"
+                item["title"] = item.get("title") or item.get("name") or "Cloned Style"
+                item["name"] = item.get("name") or item["title"]
+                item["recommended_preset"] = item.get("recommended_preset") or item.get("id") or "bold_hook"
+                item["caption_style"] = item.get("caption_style") or (item.get("active_word_style", {}) or {}).get("highlight_mode") or "bold karaoke"
                 formatted_refs.append(item)
             self._send_json({
                 "ok": True,
@@ -2850,7 +3125,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
         if path in ("/api/viral_editor/styles", "/api/styles"):
             try:
                 from backend.presets import list_all_presets
-                self._send_json({"styles": list_all_presets()})
+                self._send_json({"styles": [_serialize_preset_obj(p) for p in list_all_presets()]})
             except Exception as e:
                 self._send_json({"error": str(e)}, status=500)
             return
@@ -2864,7 +3139,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 jobs_by_id: Dict[str, Dict[str, Any]] = {}
                 for jf in sorted(jobs_dir.glob("*.json"), key=os.path.getmtime, reverse=True):
                     try:
-                        with open(jf, "r", encoding="utf-8") as f:
+                        with open(jf, "r", encoding="utf-8-sig") as f:
                             job = json.load(f)
                         preview_path = str(job.get("preview_frame_path") or "")
                         if preview_path:
@@ -2931,9 +3206,12 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             self.send_error(404, "Job not found")
             return
 
-        # 9. Media streaming with HTTP 206 Partial Content
+        # 9. Media streaming with HTTP 206 Partial Content (supports /media/<folder>/<nested> and /ready_to_upload/<nested>)
         if path.startswith("/media/"):
             self._handle_media_stream(path)
+            return
+        if path.startswith("/ready_to_upload/"):
+            self._handle_media_stream("/media" + path)
             return
 
         dist_dir = BASE_DIR / "frontend" / "dist"
@@ -2959,7 +3237,10 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             return
 
         folder, filename = parts
-        filename = urllib.parse.unquote(filename)
+        filename = urllib.parse.unquote(filename).lstrip("/")
+        if not filename or "\x00" in filename or "\\" in filename or re.match(r"^[A-Za-z]:", filename):
+            self.send_error(403, "Access denied")
+            return
 
         if folder == "ready_to_upload":
             base_dir = READY_TO_UPLOAD_DIR
@@ -2979,11 +3260,15 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             self.send_error(403, "Forbidden folder access")
             return
 
-        file_path = (base_dir / filename).resolve()
-        # Path traversal protection
+        base_resolved = base_dir.resolve()
+        file_path = (base_resolved / filename).resolve()
+        # Strict path traversal protection
         try:
-            file_path.relative_to(base_dir.resolve())
+            file_path.relative_to(base_resolved)
         except ValueError:
+            self.send_error(403, "Access denied")
+            return
+        if file_path == base_resolved:
             self.send_error(403, "Access denied")
             return
 
@@ -3329,7 +3614,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
 
                 rendered_url = None
                 if resolved_sub_clip is not None:
-                    rev_mp4 = READY_TO_UPLOAD_DIR / f"{rev_slug}.mp4"
+                    rev_mp4 = _find_ready_artifact(f"{rev_slug}.mp4") or (READY_TO_UPLOAD_DIR / f"{rev_slug}.mp4")
                     if not rev_mp4.is_file():
                         msg = (
                             f"Subtitles saved to {sub_file.name}, but verified revision render '{rev_mp4.name}' "
@@ -3344,8 +3629,16 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                             "error": msg,
                         }, status=409)
                         return
-                    rev_meta_file = READY_TO_UPLOAD_DIR / f"{rev_slug}_meta.json"
-                    rev_meta_payload = {
+                    rev_meta_file = rev_mp4.parent / f"{rev_slug}_meta.json"
+                    rev_meta_payload: Dict[str, Any] = {}
+                    if rev_meta_file.is_file():
+                        try:
+                            loaded_rev = json.loads(rev_meta_file.read_text(encoding="utf-8"))
+                            if isinstance(loaded_rev, dict):
+                                rev_meta_payload = loaded_rev
+                        except Exception:
+                            pass
+                    rev_meta_payload.update({
                         "clip_id": canonical_cid,
                         "slug": rev_slug,
                         "project_id": resolved_sub_clip.get("project_key"),
@@ -3355,16 +3648,23 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         "edl_start_sec": s_start,
                         "edl_end_sec": s_end,
                         "manual_subtitles": True,
-                    }
+                    })
                     tmp_rev_meta = rev_meta_file.with_name(f".{rev_meta_file.name}.{threading.get_ident()}.tmp")
                     tmp_rev_meta.write_text(json.dumps(rev_meta_payload, indent=2), encoding="utf-8")
                     os.replace(tmp_rev_meta, rev_meta_file)
-                    rendered_url = f"/media/ready_to_upload/{urllib.parse.quote(rev_mp4.name)}?t={int(time.time())}"
+                    rendered_url = _ready_media_url(rev_mp4, query=f"?t={int(time.time())}")
 
                 if not rendered_url:
-                    ready_files = sorted(list(READY_TO_UPLOAD_DIR.glob(f"{canonical_cid}_*.mp4")), key=lambda p: p.stat().st_mtime, reverse=True)
+                    ready_files = sorted(
+                        [
+                            p for p in READY_TO_UPLOAD_DIR.rglob(f"{canonical_cid}_*.mp4")
+                            if p.is_file() and not p.stem.endswith("_ig_clean") and "capcut_drafts" not in p.parts
+                        ],
+                        key=lambda p: p.stat().st_mtime,
+                        reverse=True,
+                    )
                     if ready_files:
-                        rendered_url = f"/media/ready_to_upload/{urllib.parse.quote(ready_files[0].name)}?t={int(time.time())}"
+                        rendered_url = _ready_media_url(ready_files[0], query=f"?t={int(time.time())}")
                     else:
                         out_files = list(OUTPUT_DIR.glob(f"{canonical_cid}_rendered.mp4"))
                         if out_files:
@@ -3404,9 +3704,10 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 return
             canonical_cid = str(resolved.get("public_clip_id") or cid)
             safe_cid = _safe_artifact_stem(canonical_cid)
-            legacy_ready = READY_TO_UPLOAD_DIR / f"{safe_cid}.mp4"
+            legacy_ready = _find_ready_artifact(f"{safe_cid}.mp4") or (READY_TO_UPLOAD_DIR / f"{safe_cid}.mp4")
             legacy_out = OUTPUT_DIR / f"{safe_cid}_rendered.mp4"
-            legacy_meta = READY_TO_UPLOAD_DIR / f"{safe_cid}_meta.json"
+            legacy_meta_dir = legacy_ready.parent if legacy_ready.is_file() else READY_TO_UPLOAD_DIR
+            legacy_meta = legacy_meta_dir / f"{safe_cid}_meta.json"
             if not legacy_ready.is_file() and not legacy_out.is_file():
                 self._send_json({"success": False, "error": f"No legacy rendered file found for '{canonical_cid}'"}, status=404)
                 return
@@ -3546,6 +3847,10 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         source_asset_id=render_asset_id,
                     )
 
+                    src_info = resolve_video_source_info(
+                        vod_path=vod_p,
+                        video_id=expected_source_id,
+                    )
                     clip_spec = {
                         "slug": render_slug,
                         "clip_id": canonical_clip_id,
@@ -3554,7 +3859,10 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         "start_sec": s_start,
                         "end_sec": s_end,
                         "story_category": cand_category,
-                        "words": cand_words
+                        "words": cand_words,
+                        "source_title": src_info["source_title"],
+                        "source_url": src_info["source_url"],
+                        "source_id": src_info["video_id"],
                     }
 
                     # Unified v4 Motion Renderer (zero legacy v2/v3 fallback, zero swallowed QA failures)
@@ -3563,9 +3871,18 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         candidate=clip_spec,
                         vod_path=vod_p
                     )
-                    RenderQAGate().verify_clip_pair(render_slug, extract_proof_frames=True, source_vod_path=vod_p)
+                    clip_dir = Path(
+                        (render_res or {}).get("files", {}).get("video_dir")
+                        or Path((render_res or {}).get("files", {}).get("master_mp4") or (READY_TO_UPLOAD_DIR / f"{render_slug}.mp4")).parent
+                    )
+                    RenderQAGate(ready_dir=clip_dir).verify_clip_pair(
+                        render_slug,
+                        extract_proof_frames=True,
+                        source_vod_path=vod_p,
+                        clip_dir=clip_dir,
+                    )
                     # Record exact EDL source & interval provenance atomically BEFORE completing/dispatching
-                    meta_file = READY_TO_UPLOAD_DIR / f"{render_slug}_meta.json"
+                    meta_file = clip_dir / f"{render_slug}_meta.json"
                     try:
                         meta_payload: Dict[str, Any] = {}
                         if meta_file.is_file():
@@ -3582,7 +3899,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                             "edl_start_sec": float(s_start),
                             "edl_end_sec": float(s_end),
                         })
-                        READY_TO_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+                        clip_dir.mkdir(parents=True, exist_ok=True)
                         tmp_meta = meta_file.with_name(f".{meta_file.name}.{threading.get_ident()}.tmp")
                         tmp_meta.write_text(json.dumps(meta_payload, indent=2), encoding="utf-8")
                         os.replace(tmp_meta, meta_file)
@@ -3594,7 +3911,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                     # Auto-dispatch exact verified master clip from render result to n8n webhook if configured
                     try:
                         verified_master = (render_res or {}).get("files", {}).get("master_mp4") if isinstance(render_res, dict) else None
-                        target_clip_path = str(verified_master) if verified_master else str(READY_TO_UPLOAD_DIR / f"{render_slug}.mp4")
+                        target_clip_path = str(verified_master) if verified_master else str(clip_dir / f"{render_slug}.mp4")
                         _dispatch_n8n_webhook_event(clip_id=clip_id, clip_path=target_clip_path)
                     except Exception as n8n_ex:
                         log_studio("N8N", f"Notice: n8n webhook auto-dispatch: {n8n_ex}")
@@ -3900,17 +4217,19 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 scoped_stem = _scoped_artifact_slug(canonical_pub_cid, pub_proj)
                 safe_pub_stem = _safe_artifact_stem(canonical_pub_cid)
                 chosen_stem: Optional[str] = None
+                chosen_dir: Path = READY_TO_UPLOAD_DIR
                 cand_checks: List[Tuple[str, bool, bool]] = [(rev_stem, True, True)]
                 if scoped_stem != safe_pub_stem:
                     cand_checks.append((scoped_stem, True, True))
                 cand_checks.append((safe_pub_stem, False, True))
                 for cand_stem, is_sc, req_asset in cand_checks:
-                    cand_mp4 = READY_TO_UPLOAD_DIR / f"{cand_stem}.mp4"
-                    cand_ig = READY_TO_UPLOAD_DIR / f"{cand_stem}_ig_clean.mp4"
+                    cand_mp4 = _find_ready_artifact(f"{cand_stem}.mp4") or (READY_TO_UPLOAD_DIR / f"{cand_stem}.mp4")
+                    cand_ig = _find_ready_artifact(f"{cand_stem}_ig_clean.mp4") or (cand_mp4.parent / f"{cand_stem}_ig_clean.mp4")
                     if not (cand_mp4.is_file() or cand_ig.is_file()):
                         continue
+                    cand_dir = cand_mp4.parent if cand_mp4.is_file() else cand_ig.parent
                     if _meta_matches_provenance(
-                        READY_TO_UPLOAD_DIR / f"{cand_stem}_meta.json",
+                        cand_dir / f"{cand_stem}_meta.json",
                         clip_id=canonical_pub_cid,
                         project_id=pub_proj,
                         expected_source_id=pub_sid,
@@ -3921,6 +4240,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         require_asset_match=req_asset,
                     ):
                         chosen_stem = cand_stem
+                        chosen_dir = cand_dir
                         break
                 if chosen_stem is None:
                     self._send_json(
@@ -3929,14 +4249,17 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                     )
                     return
                 artifact_stem = chosen_stem
+            else:
+                found_any = _find_ready_artifact(f"{artifact_stem}.mp4") or _find_ready_artifact(f"{artifact_stem}_ig_clean.mp4")
+                chosen_dir = found_any.parent if found_any is not None else READY_TO_UPLOAD_DIR
 
             try:
                 from scripts.android_adb_publisher import publish_instagram_reel_android, publish_youtube_short_android
-                ig_clean_p = READY_TO_UPLOAD_DIR / f"{artifact_stem}_ig_clean.mp4"
-                yt_p = READY_TO_UPLOAD_DIR / f"{artifact_stem}.mp4"
+                ig_clean_p = chosen_dir / f"{artifact_stem}_ig_clean.mp4"
+                yt_p = chosen_dir / f"{artifact_stem}.mp4"
                 if not ig_clean_p.exists() and yt_p.exists():
                     ig_clean_p = yt_p
-                thumb_p = READY_TO_UPLOAD_DIR / f"{artifact_stem}_thumb.jpg"
+                thumb_p = chosen_dir / f"{artifact_stem}_thumb.jpg"
                 res_ig = publish_instagram_reel_android(
                     video_ig_clean_path=ig_clean_p,
                     caption=post_data.get("caption", f"Viral Moment! 🔥 #{cid} #shorts"),
@@ -4156,7 +4479,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             current_mode = post_data.get("mode")
             if not current_mode and n8n_path.exists():
                 try:
-                    with open(n8n_path, "r", encoding="utf-8") as f:
+                    with open(n8n_path, "r", encoding="utf-8-sig") as f:
                         current_mode = json.load(f).get("mode", "builtin")
                 except Exception:
                     current_mode = "builtin"
@@ -4178,7 +4501,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 n8n_path = WORKSPACE_DIR / "n8n_config.json"
                 if n8n_path.exists():
                     try:
-                        with open(n8n_path, "r", encoding="utf-8") as f:
+                        with open(n8n_path, "r", encoding="utf-8-sig") as f:
                             webhook_url = json.load(f).get("n8n_webhook_url")
                     except Exception:
                         pass
@@ -4259,12 +4582,20 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         if cand.exists():
                             src_path = cand
                         else:
-                            cand2 = READY_TO_UPLOAD_DIR / src_raw
-                            if cand2.exists():
+                            cand2 = (READY_TO_UPLOAD_DIR / src_raw).resolve()
+                            try:
+                                cand2.relative_to(READY_TO_UPLOAD_DIR.resolve())
+                            except ValueError:
+                                cand2 = None
+                            if cand2 is not None and cand2.exists():
                                 src_path = cand2
                             else:
-                                self._send_json({"ok": False, "success": False, "error": f"Source file not found: {source}"}, status=404)
-                                return
+                                nested_src = _find_ready_artifact(Path(src_raw).name)
+                                if nested_src is not None and nested_src.exists():
+                                    src_path = nested_src
+                                else:
+                                    self._send_json({"ok": False, "success": False, "error": f"Source file not found: {source}"}, status=404)
+                                    return
 
                 raw_pack = pack_name or src_path.stem
                 resolved_pack = re.sub(r"[^A-Za-z0-9_\-]", "_", raw_pack).strip("._-")
@@ -4512,7 +4843,7 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             theme_data = {"theme": post_data.get("theme", "universal_pro")}
             if theme_file.exists():
                 try:
-                    with open(theme_file, "r", encoding="utf-8") as tf:
+                    with open(theme_file, "r", encoding="utf-8-sig") as tf:
                         existing = json.load(tf)
                         if isinstance(existing, dict):
                             existing.update(theme_data)
@@ -4631,15 +4962,26 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
         # Phase 4 Clip Garage Delete
         if path == "/api/garage/delete":
             clip_id = post_data.get("clip_id", "")
+            delete_files = bool(post_data.get("delete_files", True))
             from backend.clip_garage import delete_garage_clip
             try:
-                res = delete_garage_clip(clip_id)
+                res = delete_garage_clip(clip_id, delete_files=delete_files)
                 status_code = 200 if res.get("success") else int(
                     res.get("status_code") or (500 if res.get("error_code") == "storage_error" else 404)
                 )
                 self._send_json({"ok": bool(res.get("success")), **res}, status=status_code)
             except Exception as err:
                 self._send_json({"ok": False, "success": False, "error": f"Failed to delete Clip Garage item: {err}"}, status=500)
+            return
+
+        # Phase 4 Clip Garage Empty Folder Cleanup
+        if path == "/api/garage/cleanup":
+            from backend.clip_garage import cleanup_empty_ready_folders
+            try:
+                res = cleanup_empty_ready_folders()
+                self._send_json({"ok": True, **res})
+            except Exception as err:
+                self._send_json({"ok": False, "success": False, "error": f"Failed to clean empty folders: {err}"}, status=500)
             return
 
         # Phase 4 Clip Garage IST Publish / Approve
@@ -4684,6 +5026,35 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "success": False, "error": "Missing video URL or local file path"}, status=400)
                 return
 
+            source_key = _normalize_cutting_source_key(source)
+            with JOBS_LOCK:
+                existing_active = next(
+                    (
+                        dict(j)
+                        for j in JOBS.values()
+                        if j.get("type") == "cutting_room"
+                        and j.get("status") in ("running", "queued")
+                        and j.get("id") not in CANCELLED_JOBS
+                        and (j.get("metadata") or {}).get("source_key") == source_key
+                    ),
+                    None,
+                )
+            if existing_active is not None:
+                log_studio("CUTTING", f"Deduplicated duplicate start request -> reattaching to active job {existing_active['id']} ({existing_active.get('progress', 0)}%)")
+                self._send_json({
+                    "ok": True,
+                    "success": True,
+                    "deduplicated": True,
+                    "message": f"Reattached to active Cutting Room job ({existing_active.get('progress', 0)}%)",
+                    "job_id": existing_active["id"],
+                    "clip_id": existing_active.get("clip_id", ""),
+                    "status": existing_active.get("status", "running"),
+                    "progress": int(existing_active.get("progress") or 5),
+                    "source": source,
+                    "source_key": source_key,
+                })
+                return
+
             cid = clip_id or (hashlib.md5(source.encode("utf-8")).hexdigest()[:8] if source.startswith("http") else Path(source).stem)
             cid_safe = re.sub(r"[^A-Za-z0-9_\-]", "_", str(cid)).strip("_") or "clip"
             job_id = f"job_{cid_safe}_{int(time.time())}_{uuid.uuid4().hex[:6]}"
@@ -4691,6 +5062,11 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             ratio = post_data.get("aspect_ratio") or post_data.get("ratio_mode", "auto")
             ratio_clean = ratio.lower().replace(" ", "_")
             style = post_data.get("preset") or post_data.get("style_name", "phonk_clutch")
+            renderer_eng = str(post_data.get("renderer", "remotion") or "remotion").strip().lower()
+            try:
+                max_clips_val = max(1, min(3, int(post_data.get("max_clips", 1) or 1)))
+            except (TypeError, ValueError):
+                max_clips_val = 1
             bgm = bool(post_data.get("bgm", post_data.get("enable_bgm", True)))
             sfx = bool(post_data.get("sfx", post_data.get("enable_sfx", True)))
             start_sec = post_data.get("start_sec")
@@ -4701,18 +5077,34 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 store = EditJobStatusStore(
                     job_id=job_id,
                     clip_id=cid,
-                    initial_stage=("hook_teaser", "PENDING", 2, "Cutting Room job queued in background..."),
+                    initial_stage=("hook_teaser", "PENDING", 5, "Cutting Room job queued in background..."),
                 )
                 job_id = store.job_id
-                register_job("cutting_room", clip_id=cid, metadata={"job_id": job_id, "source": source, "style": style}, job_id=job_id)
+                register_job(
+                    "cutting_room",
+                    clip_id=cid,
+                    metadata={
+                        "job_id": job_id,
+                        "source": source,
+                        "source_key": source_key,
+                        "style": style,
+                        "renderer": renderer_eng,
+                        "max_clips": max_clips_val,
+                    },
+                    job_id=job_id,
+                )
+                update_job(job_id, "running", 5, f"Queued Cutting Room job for {cid}...")
             except Exception as init_err:
                 self._send_json({"ok": False, "success": False, "error": f"Failed to initialize Cutting Room job store: {init_err}"}, status=500)
                 return
 
             def _bg_cut_edit():
                 try:
-                    update_job(job_id, "running", 15, f"Editing {cid} via Cutting Room v4 Motion Renderer...")
-                    edit_viral_clip_v2(
+                    if is_job_cancelled(job_id):
+                        return
+                    update_job(job_id, "running", 5, f"Initializing Cutting Room v4.6 ({renderer_eng}) for {cid}...")
+                    log_studio("CUTTING", f"Job {job_id} started ({renderer_eng}, max_clips={max_clips_val})")
+                    edit_res = edit_viral_clip_v2(
                         raw_video_path=source,
                         clip_id=cid,
                         creator_name=creator_name,
@@ -4724,9 +5116,29 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         duration_sec=float(duration_sec) if duration_sec is not None else None,
                         job_id=job_id,
                         store=store,
+                        renderer=renderer_eng,
+                        max_clips=max_clips_val,
                     )
-                    update_job(job_id, "completed", 100, f"✓ {cid} Cutting Room edit completed.")
+                    if is_job_cancelled(job_id):
+                        return
+                    out_url = edit_res.get("output_video_url", "")
+                    sub_txt = edit_res.get("subtitle", "")
+                    res_cid = edit_res.get("clip_id", cid)
+                    log_studio("CUTTING", f"✓ Job {job_id} complete: {res_cid} -> {out_url}")
+                    update_job(
+                        job_id,
+                        "completed",
+                        100,
+                        f"✓ {res_cid} Cutting Room edit completed.",
+                        clip_id=res_cid,
+                        output_video_url=out_url,
+                        rendered_video_url=out_url,
+                        video_url=out_url,
+                        subtitle=sub_txt,
+                    )
                 except _StatusPersistenceError as persist_ex:
+                    if is_job_cancelled(job_id):
+                        return
                     if store.completed_saved_in_memory:
                         log_studio("ERROR", f"Cutting Room render & QA completed for {cid}, but status write failed: {persist_ex}")
                         update_job(job_id, "completed", 100, f"✓ {cid} Cutting Room edit completed (status write warning: {persist_ex}).")
@@ -4738,6 +5150,8 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                         update_job(job_id, "failed", 0, str(persist_ex), error=str(persist_ex))
                         log_studio("ERROR", f"Cutting Room intermediate status write failed for {cid}: {persist_ex}")
                 except Exception as ex:
+                    if is_job_cancelled(job_id):
+                        return
                     update_job(job_id, "failed", 0, str(ex), error=str(ex))
                     log_studio("ERROR", f"Cutting room background error: {ex}")
                     try:
@@ -4749,14 +5163,31 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             self._send_json({
                 "ok": True,
                 "success": True,
+                "deduplicated": False,
                 "message": "Viral edit job started",
                 "job_id": job_id,
                 "clip_id": cid,
-                "progress": 25,
+                "status": "running",
+                "progress": 5,
                 "source": source,
+                "source_key": source_key,
                 "preset": style,
                 "ratio": ratio_clean
             })
+            return
+
+        # Cutting Room Cancel Job
+        if path == "/api/cutting_room/cancel" or path.startswith("/api/cutting_room/cancel/"):
+            target_job_id = (
+                urllib.parse.unquote(path[len("/api/cutting_room/cancel/"):]).strip()
+                if path.startswith("/api/cutting_room/cancel/")
+                else str(post_data.get("job_id") or "").strip()
+            )
+            if not target_job_id:
+                self._send_json({"ok": False, "success": False, "error": "Missing job_id"}, status=400)
+                return
+            res_cancel = cancel_job_and_subprocesses(target_job_id)
+            self._send_json(res_cancel, status=200 if res_cancel.get("success") else 404)
             return
 
         # Cutting Room Re-Render
@@ -4802,7 +5233,72 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "success": False, "error": "Invalid or missing HTTP(S) URL to analyze"}, status=400)
                 return
             try:
-                fetched_meta = _fetch_safe_public_html_metadata(url, max_redirects=5)
+                _validate_single_public_http_url(url)
+            except _UnsafeDestinationError as ssrf_err:
+                self._send_json({"ok": False, "success": False, "error": f"Blocked destination URL: {ssrf_err}"}, status=400)
+                return
+            except Exception:
+                pass
+
+            from backend.editing_brain import resolve_instagram_share_url, ingest_reel_url
+            resolved_url = resolve_instagram_share_url(url)
+            if resolved_url != url:
+                try:
+                    _validate_single_public_http_url(resolved_url)
+                except _UnsafeDestinationError as ssrf_err:
+                    self._send_json({"ok": False, "success": False, "error": f"Blocked redirect URL: {ssrf_err}"}, status=400)
+                    return
+                except Exception:
+                    pass
+                log_studio("TRENDY", f"Resolved Instagram share link -> {resolved_url}")
+
+            # If a real social video link (Instagram, YouTube Shorts, TikTok) is provided without explicit blueprint override,
+            # download & extract real DNA via Editing Brain (using saved Instagram cookies when available).
+            url_host = (urllib.parse.urlparse(resolved_url).hostname or "").lower()
+            is_reel_host = any(h in url_host for h in ("instagram.com", "tiktok.com", "youtube.com", "youtu.be"))
+            if is_reel_host and not requested_bp:
+                log_studio("TRENDY", f"Analyzing reel link via Editing Brain: {resolved_url}")
+                ingest_res = ingest_reel_url(resolved_url)
+                if ingest_res.get("ok"):
+                    item = ingest_res.get("item") or {}
+                    log_studio("TRENDY", f"✓ Reel analyzed: {item.get('title')} ({item.get('cut_pace_sec')}s/cut)")
+                    self._send_json({
+                        "ok": True,
+                        "success": True,
+                        "url": resolved_url,
+                        "resolved_url": resolved_url,
+                        "resolved_engine": item.get("archetype_id") or "banter_comedy_engine",
+                        "name": item.get("title") or "Analyzed Reel Style",
+                        "item": item,
+                        "summary": ingest_res.get("summary"),
+                    })
+                    return
+                if ingest_res.get("requires_login"):
+                    log_studio("WARN", f"Trendy Cloner Instagram login required: {ingest_res.get('error')}")
+                    self._send_json({
+                        "ok": False,
+                        "success": False,
+                        "requires_login": True,
+                        "platform": "instagram",
+                        "url": resolved_url,
+                        "resolved_url": resolved_url,
+                        "error": ingest_res.get("error"),
+                        "details": ingest_res.get("details", ""),
+                    })
+                    return
+                if "instagram.com" in url_host:
+                    log_studio("WARN", f"Trendy Cloner Instagram ingestion error: {ingest_res.get('error')}")
+                    self._send_json({
+                        "ok": False,
+                        "success": False,
+                        "url": resolved_url,
+                        "resolved_url": resolved_url,
+                        "error": ingest_res.get("error") or "Instagram Reel download failed.",
+                    })
+                    return
+
+            try:
+                fetched_meta = _fetch_safe_public_html_metadata(resolved_url, max_redirects=5)
             except _UnsafeDestinationError as ssrf_err:
                 self._send_json({"ok": False, "success": False, "error": f"Blocked destination URL: {ssrf_err}"}, status=400)
                 return
@@ -4812,11 +5308,10 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             cloner = HypitCloner()
 
             # Dynamically resolve blueprint from request parameters or analyze reference content
-            url_lower = url.lower()
+            url_lower = resolved_url.lower()
             if requested_bp:
                 bp_name = requested_bp
             else:
-                # Content-aware analysis: examine URL text + pinned-IP public metadata
                 analyzed_text = f"{url_lower} {fetched_meta}".strip()
 
                 def _has_kw(text_blob: str, kw: str) -> bool:
@@ -4839,12 +5334,11 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
                 elif any(_has_kw(analyzed_text, k) for k in ("travel", "trip", "tour", "ambient_drop", "explore")):
                     bp_name = "travel_ambient_drop_engine"
                 else:
-                    # Check editing brain knowledge base for active dominant archetype
                     kb_file = WORKSPACE_DIR / "editing_brain" / "knowledge_base.json"
                     bp_name = "banter_comedy_engine"
                     if kb_file.exists():
                         try:
-                            kb_data = json.loads(kb_file.read_text(encoding="utf-8"))
+                            kb_data = json.loads(kb_file.read_text(encoding="utf-8-sig"))
                             active_arch = kb_data.get("active_archetype")
                             if active_arch and (WORKSPACE_DIR / "editing_brain" / "blueprints" / active_arch).exists():
                                 bp_name = active_arch
@@ -4856,7 +5350,8 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             self._send_json({
                 "ok": True,
                 "success": True,
-                "url": url,
+                "url": resolved_url,
+                "resolved_url": resolved_url,
                 "resolved_engine": bp_name,
                 "name": display_name,
                 "blueprint": bp
@@ -4922,15 +5417,38 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             })
             return
 
-        # Live Radar Scan Now (Non-blocking background worker)
+        # Live Radar Scan Now (Concurrent real-time HTTP check, bypasses stale cache)
         if path in ("/api/radar/scan", "/api/stream_watcher/scan_now"):
-            log_studio("RADAR", "Initiating background live radar scan across all monitored channels...")
+            sync_mode = bool(post_data.get("sync", True))
+            log_studio("RADAR", "Running fresh live radar scan across all monitored channels...")
+            if sync_mode:
+                try:
+                    from backend.stream_watcher_agent import scan_all_creators_now
+                    scan_res = scan_all_creators_now()
+                    fresh_creators = get_all_creators()
+                    live_count = sum(1 for c in fresh_creators if c.get("is_live"))
+                    log_studio("RADAR", f"✓ Fresh radar scan complete ({len(fresh_creators)} checked, {live_count} live)")
+                    self._send_json({
+                        "ok": True,
+                        "success": True,
+                        "status": "complete",
+                        "live_count": live_count,
+                        "total": len(fresh_creators),
+                        "creators": fresh_creators,
+                        "items": fresh_creators,
+                        "message": f"Scanned {len(fresh_creators)} creators. {live_count} live.",
+                        "timestamp": datetime.now().isoformat(),
+                    })
+                except Exception as ex:
+                    log_studio("ERROR", f"Radar scan error: {ex}")
+                    self._send_json({"ok": False, "success": False, "error": str(ex)}, status=500)
+                return
 
             def _bg_radar_scan():
                 try:
                     from backend.stream_watcher_agent import scan_all_creators_now
                     scan_res = scan_all_creators_now()
-                    log_studio("RADAR", f"✓ Radar scan complete ({len(scan_res.get('results', []))} checked, {scan_res.get('live_count', 0)} live)")
+                    log_studio("RADAR", f"✓ Radar scan complete ({len(scan_res.get('creators', []))} checked, {scan_res.get('live_count', 0)} live)")
                 except Exception as ex:
                     log_studio("ERROR", f"Background radar scan error: {ex}")
 
@@ -4967,10 +5485,10 @@ class StudioAPIHandler(BaseHTTPRequestHandler):
             return
 
         if path.startswith("/api/garage/"):
-            clip_id = os.path.basename(path.rstrip("/"))
+            clip_id = urllib.parse.unquote(os.path.basename(path.rstrip("/")))
             from backend.clip_garage import delete_garage_clip
             try:
-                res = delete_garage_clip(clip_id)
+                res = delete_garage_clip(clip_id, delete_files=True)
                 status_code = 200 if res.get("success") else int(
                     res.get("status_code") or (500 if res.get("error_code") == "storage_error" else 404)
                 )

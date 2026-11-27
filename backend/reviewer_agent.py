@@ -7,7 +7,14 @@ from typing import Dict, Any, Optional, List, Tuple
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-from backend.config import GEMINI_API_KEY, GEMINI_MODEL, READY_TO_UPLOAD_DIR, FFPROBE_BINARY, FFMPEG_BINARY
+from backend.config import (
+    GEMINI_API_KEY,
+    GEMINI_MODEL,
+    READY_TO_UPLOAD_DIR,
+    FFPROBE_BINARY,
+    FFMPEG_BINARY,
+    get_video_output_dir,
+)
 from backend.models import VisionReviewResult, VisionFixInstructions, ClipEDL, RemotionInputProps
 from backend.progress_ui import status_spinner
 from backend.process_supervisor import get_current_monitor
@@ -526,20 +533,29 @@ def export_ready_to_upload(
     final_video_path: Path,
     edl: ClipEDL,
     review_result: VisionReviewResult,
-    clean_video_path: Optional[Path] = None
+    clean_video_path: Optional[Path] = None,
+    source_title: Optional[str] = None,
+    video_id: Optional[str] = None,
+    source_url: Optional[str] = None,
 ) -> Path:
     """
-    Copies the approved viral short to /ready_to_upload, generates 3-variant high-impact cover thumbnails,
+    Copies the approved viral short to ready_to_upload/<video_folder>/, generates 3-variant high-impact cover thumbnails,
     and saves post_metadata.json.
     """
-    READY_TO_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    target_dir = get_video_output_dir(
+        source_title=source_title or edl.viral_title,
+        video_id=video_id or edl.clip_id,
+        base_dir=READY_TO_UPLOAD_DIR,
+        vod_path=final_video_path,
+        create=True,
+    )
     clean_title = "".join(c for c in edl.viral_title if c.isalnum() or c in (" ", "_", "-")).rstrip()
     safe_base = f"{edl.clip_id}_{clean_title[:30].replace(' ', '_')}"
     safe_filename = f"{safe_base}.mp4"
     safe_cover_filename = f"{safe_base}_cover.jpg"
     
-    destination_mp4 = READY_TO_UPLOAD_DIR / safe_filename
-    destination_cover = READY_TO_UPLOAD_DIR / safe_cover_filename
+    destination_mp4 = target_dir / safe_filename
+    destination_cover = target_dir / safe_cover_filename
 
     import shutil
     shutil.copy2(final_video_path, destination_mp4)
@@ -556,6 +572,10 @@ def export_ready_to_upload(
     metadata = {
         "clip_id": edl.clip_id,
         "title": edl.viral_title,
+        "video_folder": target_dir.name,
+        "source_title": source_title or edl.viral_title,
+        "source_url": source_url or "",
+        "video_id": video_id or "",
         "social_caption": edl.social_caption,
         "hashtags": edl.hashtags,
         "virality_score": edl.virality_score,
@@ -568,7 +588,7 @@ def export_ready_to_upload(
         "critique_summary": review_result.feedback_summary
     }
 
-    meta_path = READY_TO_UPLOAD_DIR / f"{edl.clip_id}_post_metadata.json"
+    meta_path = target_dir / f"{edl.clip_id}_post_metadata.json"
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2, ensure_ascii=False)
 

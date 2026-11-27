@@ -206,9 +206,14 @@ def run_api_contract_tests(base_url: str = "http://127.0.0.1:8770") -> List[Dict
     # Check 8b: HTTP 206 Partial Content Range Streaming
     try:
         test_video = None
-        for f in READY_TO_UPLOAD_DIR.glob("*.mp4"):
-            test_video = f"/media/ready_to_upload/{f.name}"
-            break
+        for f in READY_TO_UPLOAD_DIR.rglob("*.mp4"):
+            if f.is_file() and "capcut_drafts" not in f.parts:
+                try:
+                    rel = f.resolve().relative_to(READY_TO_UPLOAD_DIR.resolve())
+                    test_video = "/media/ready_to_upload/" + "/".join(rel.parts)
+                except Exception:
+                    test_video = f"/media/ready_to_upload/{f.name}"
+                break
         if not test_video:
             for f in OUTPUT_DIR.glob("*.mp4"):
                 test_video = f"/media/output/{f.name}"
@@ -239,7 +244,10 @@ def check_subtitles_sync_and_artifacts() -> List[Dict[str, Any]]:
     bugs = []
 
     # 1. Check for ready_to_upload MP4
-    mp4_files = list(READY_TO_UPLOAD_DIR.glob("clip_1_*.mp4")) + list(OUTPUT_DIR.glob("clip_1_rendered.mp4"))
+    mp4_files = [
+        p for p in READY_TO_UPLOAD_DIR.rglob("clip_1_*.mp4")
+        if p.is_file() and "capcut_drafts" not in p.parts
+    ] + list(OUTPUT_DIR.glob("clip_1_rendered.mp4"))
     if not mp4_files:
         bugs.append({
             "id": "ARTIFACT_CLIP_1_MP4_MISSING", "category": "artifacts",
@@ -288,9 +296,10 @@ def check_opencv_divider_lines() -> List[Dict[str, Any]]:
     print("[QAInspector] Running Check 16: OpenCV Pixel Horizontal Divider Line Detector...")
 
     target_video = None
-    for f in READY_TO_UPLOAD_DIR.glob("clip_1_*.mp4"):
-        target_video = f
-        break
+    for f in READY_TO_UPLOAD_DIR.rglob("clip_1_*.mp4"):
+        if f.is_file() and "capcut_drafts" not in f.parts:
+            target_video = f
+            break
     if not target_video:
         alt = OUTPUT_DIR / "clip_1_rendered.mp4"
         if alt.exists():

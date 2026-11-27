@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 
-from backend.config import READY_TO_UPLOAD_DIR
+from backend.config import READY_TO_UPLOAD_DIR, WORKSPACE_DIR
 
 
 # Platform optimal engagement tables in IST
@@ -92,8 +92,16 @@ def generate_ist_upload_calendar(
     Writes ready_to_upload/upload_schedule_ist.json.
     """
     if output_path is None:
-        READY_TO_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-        output_path = READY_TO_UPLOAD_DIR / "upload_schedule_ist.json"
+        first_folder = ""
+        if clips_metadata and isinstance(clips_metadata[0], dict):
+            first_folder = str(clips_metadata[0].get("video_folder") or "").strip()
+        if first_folder and all(str(c.get("video_folder") or "").strip() == first_folder for c in clips_metadata if isinstance(c, dict)):
+            target_dir = READY_TO_UPLOAD_DIR / first_folder
+            target_dir.mkdir(parents=True, exist_ok=True)
+            output_path = target_dir / "upload_schedule_ist.json"
+        else:
+            WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
+            output_path = WORKSPACE_DIR / "upload_schedule_ist.json"
 
     base_time = start_date or datetime.now()
     schedule_entries = []
@@ -148,8 +156,21 @@ def generate_ist_upload_calendar(
 
 def get_schedule_summary(schedule_path: Optional[Path] = None) -> List[Dict[str, str]]:
     """Reads the generated schedule and returns human-readable summary items."""
-    target = schedule_path or (READY_TO_UPLOAD_DIR / "upload_schedule_ist.json")
-    if not target.exists():
+    candidates = (
+        [schedule_path]
+        if schedule_path is not None
+        else [
+            WORKSPACE_DIR / "upload_schedule_ist.json",
+            READY_TO_UPLOAD_DIR / "upload_schedule_ist.json",
+            *sorted(
+                READY_TO_UPLOAD_DIR.rglob("upload_schedule_ist.json"),
+                key=lambda p: p.stat().st_mtime if p.exists() else 0,
+                reverse=True,
+            ),
+        ]
+    )
+    target = next((p for p in candidates if p is not None and p.is_file()), None)
+    if target is None:
         return []
 
     try:

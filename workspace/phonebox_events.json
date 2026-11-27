@@ -5,5 +5,19 @@
     "body": "AI Employee toggled to ENABLED",
     "timestamp": "2026-11-20T17:54:15Z",
     "data": {}
+  },
+  {
+    "event": "EMPLOYEE_TOGGLED",
+    "title": "AI Employee Status",
+    "body": "AI Employee toggled to PAUSED",
+    "timestamp": "2026-11-27T18:40:45Z",
+    "data": {}
+  },
+  {
+    "event": "EMPLOYEE_TOGGLED",
+    "title": "AI Employee Status",
+    "body": "AI Employee toggled to ENABLED",
+    "timestamp": "2026-11-27T18:40:47Z",
+    "data": {}
   }
 ]

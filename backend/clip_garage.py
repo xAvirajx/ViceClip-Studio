@@ -36,9 +36,35 @@ GARAGE_DELETED_FILE = GARAGE_DIR / "deleted_paths.json"
 _GARAGE_LOCK = threading.RLock()
 
 
-def _encode_media_url(prefix: str, filename: str) -> str:
-    """Percent-encodes a single filename path segment so '#', '%', spaces never truncate URLs."""
-    return f"{prefix.rstrip('/')}/{urllib.parse.quote(filename, safe='')}"
+def _encode_media_url(prefix: str, rel_path: Any) -> str:
+    """Percent-encodes each path segment so nested video_folder/filename URLs never break on '#' or spaces."""
+    rel_posix = str(rel_path).replace("\\", "/").strip("/")
+    encoded_parts = [urllib.parse.quote(seg, safe="") for seg in rel_posix.split("/") if seg]
+    return f"{prefix.rstrip('/')}/{'/'.join(encoded_parts)}"
+
+
+def _relative_ready_path(file_path: Path) -> str:
+    """Returns POSIX relative path inside READY_TO_UPLOAD_DIR if contained, else basename."""
+    try:
+        rel = file_path.resolve().relative_to(READY_TO_UPLOAD_DIR.resolve())
+        return "/".join(rel.parts)
+    except Exception:
+        return file_path.name
+
+
+def _extract_video_folder(file_path: Path, meta_data: Optional[Dict[str, Any]] = None) -> str:
+    """Extracts the per-video subfolder name under READY_TO_UPLOAD_DIR, or '' for flat root files."""
+    if isinstance(meta_data, dict):
+        vf = str(meta_data.get("video_folder") or "").strip()
+        if vf:
+            return vf
+    try:
+        rel = file_path.resolve().relative_to(READY_TO_UPLOAD_DIR.resolve())
+        if len(rel.parts) >= 2:
+            return rel.parts[0]
+    except Exception:
+        pass
+    return ""
 
 
 def _is_valid_companion_url(url_val: str) -> bool:
@@ -74,7 +100,7 @@ def _is_valid_companion_url(url_val: str) -> bool:
 
 
 def _resolve_portable_master_path(raw_path: Any) -> Optional[Path]:
-    """Resolves managed ready_to_upload masters portably across checkouts/OSes; preserves unrelated paths."""
+    """Resolves managed ready_to_upload masters (flat or nested video_folder) portably across checkouts/OSes."""
     if not raw_path:
         return None
     raw_str = str(raw_path).strip()
@@ -91,8 +117,18 @@ def _resolve_portable_master_path(raw_path: Any) -> Optional[Path]:
         parts = PureWindowsPath(raw_str).parts
     else:
         parts = native_p.parts
-    if len(parts) >= 2 and parts[-2].lower() == "ready_to_upload" and parts[-1]:
-        return (READY_TO_UPLOAD_DIR / parts[-1]).resolve()
+    ready_base = READY_TO_UPLOAD_DIR.resolve()
+    for idx in range(len(parts) - 2, -1, -1):
+        if parts[idx].lower() == "ready_to_upload":
+            sub_parts = [p for p in parts[idx + 1:] if p and p not in (".", "..")]
+            if sub_parts:
+                cand = (ready_base.joinpath(*sub_parts)).resolve()
+                try:
+                    cand.relative_to(ready_base)
+                    return cand
+                except ValueError:
+                    pass
+            break
     try:
         return native_p.resolve()
     except Exception:
@@ -120,7 +156,7 @@ def _load_deleted_paths_unlocked() -> Tuple[bool, set[str]]:
     if not del_file.exists():
         return True, set()
     try:
-        data = json.loads(del_file.read_text(encoding="utf-8"))
+        data = json.loads(del_file.read_text(encoding="utf-8-sig"))
         if not isinstance(data, list):
             return False, set()
         valid_keys: set[str] = set()
@@ -144,7 +180,7 @@ def _recover_pending_garage_tx_unlocked() -> None:
     tx_file = idx_file.parent / ".garage_tx.json"
     if not tx_file.exists():
         return
-    tx_data = json.loads(tx_file.read_text(encoding="utf-8"))
+    tx_data = json.loads(tx_file.read_text(encoding="utf-8-sig"))
     if not isinstance(tx_data, dict):
         raise ValueError("Corrupt pending garage transaction journal")
     tx_state = str(tx_data.get("state") or "pending").lower()
@@ -307,7 +343,7 @@ def _has_replayable_pending_journal_unlocked() -> bool:
     if not tx_file.exists():
         return False
     try:
-        tx_data = json.loads(tx_file.read_text(encoding="utf-8"))
+        tx_data = json.loads(tx_file.read_text(encoding="utf-8-sig"))
         return str((tx_data or {}).get("state") or "pending").lower() in ("pending", "committed")
     except Exception:
         return True
@@ -501,7 +537,7 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
     existing_records: List[Dict[str, Any]] = []
     if GARAGE_INDEX_FILE.exists():
         try:
-            with open(GARAGE_INDEX_FILE, "r", encoding="utf-8") as f:
+            with open(GARAGE_INDEX_FILE, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
             if not isinstance(data, list):
                 raise ValueError("Garage index root is not a JSON list")
@@ -522,16 +558,19 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
     from pathlib import PureWindowsPath
     resolved_rec_map: Dict[Path, Dict[str, Any]] = {}
     known_ids = set()
-    def _repair_generated_master_url_if_needed(rec_obj: Dict[str, Any], master_name: str) -> None:
+
+    def _repair_generated_master_url_if_needed(rec_obj: Dict[str, Any], master_path: Path) -> None:
         cur_vurl = rec_obj.get("video_url")
         if rec_obj.get("video_url_user_override") or ("video_url" in rec_obj and cur_vurl is None):
             return
-        encoded_expected = _encode_media_url("/media/ready_to_upload", master_name)
+        rel_master = _relative_ready_path(master_path)
+        master_name = master_path.name
+        encoded_expected = _encode_media_url("/media/ready_to_upload", rel_master)
         is_generated_or_empty = (
             not cur_vurl
             or (
                 isinstance(cur_vurl, str)
-                and cur_vurl.startswith("/media/ready_to_upload/")
+                and (cur_vurl.startswith("/media/ready_to_upload/") or cur_vurl.startswith("/ready_to_upload/"))
                 and (
                     cur_vurl.rsplit("/", 1)[-1] == master_name
                     or urllib.parse.unquote(urllib.parse.urlparse(cur_vurl).path.rsplit("/", 1)[-1]) == master_name
@@ -554,11 +593,16 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
                 master_exists = True
                 if str(portable_cand) != rv_str:
                     r["video_path"] = str(portable_cand)
-                _repair_generated_master_url_if_needed(r, portable_cand.name)
+                _repair_generated_master_url_if_needed(r, portable_cand)
+                vf = _extract_video_folder(portable_cand)
+                if vf and not r.get("video_folder"):
+                    r["video_folder"] = vf
                 if r.get("thumbnail_path") and not Path(str(r["thumbnail_path"])).is_file():
                     t_raw = str(r["thumbnail_path"])
                     t_name = PureWindowsPath(t_raw).name if ("\\" in t_raw or re.match(r"^[A-Za-z]:", t_raw)) else Path(t_raw).name
-                    t_cand = (READY_TO_UPLOAD_DIR / t_name) if t_name else None
+                    t_cand = (portable_cand.parent / t_name) if t_name else None
+                    if t_cand is None or not t_cand.is_file():
+                        t_cand = (READY_TO_UPLOAD_DIR / t_name) if t_name else None
                     if t_cand is not None and t_cand.is_file():
                         r["thumbnail_path"] = str(t_cand)
                 try:
@@ -567,7 +611,7 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
                     pass
             elif rv_path.is_file():
                 master_exists = True
-                _repair_generated_master_url_if_needed(r, rv_path.name)
+                _repair_generated_master_url_if_needed(r, rv_path)
                 try:
                     resolved_rec_map.setdefault(rv_path.resolve(), r)
                 except Exception:
@@ -583,10 +627,17 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
         # Unreadable deletion file: skip discovery rather than restoring deleted masters.
         return existing_records
 
-    # Dynamically scan ready_to_upload/ for all master MP4 files (tolerate transient vanished files)
+    # Dynamically scan ready_to_upload/ (recursively across per-video folders + flat fallback)
     new_added = False
     ready_with_mtime: List[Tuple[float, Path]] = []
-    for p in READY_TO_UPLOAD_DIR.glob("*.mp4"):
+    ready_base_res = READY_TO_UPLOAD_DIR.resolve()
+    for p in READY_TO_UPLOAD_DIR.rglob("*.mp4"):
+        try:
+            rel_parts = p.resolve().relative_to(ready_base_res).parts
+        except ValueError:
+            continue
+        if any(part.lower() == "capcut_drafts" or part.startswith(".") for part in rel_parts):
+            continue
         if (
             not p.stem.endswith("_ig_clean")
             and not p.stem.lower().startswith(("test_", "sample_"))
@@ -600,7 +651,7 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
     ready_files = [p for _, p in ready_with_mtime]
 
     def _resolve_local_media_url(url_val: str) -> Tuple[bool, Optional[Path]]:
-        """Resolves supported origin-less local /media/... URLs using decoding + containment rules."""
+        """Resolves supported origin-less local /media/... or /ready_to_upload/... URLs using containment rules."""
         try:
             parsed_url = urllib.parse.urlparse(url_val)
         except ValueError:
@@ -612,6 +663,7 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
         for prefix, base_dir in (
             ("/media/output/", OUTPUT_DIR),
             ("/media/ready_to_upload/", READY_TO_UPLOAD_DIR),
+            ("/ready_to_upload/", READY_TO_UPLOAD_DIR),
         ):
             if parsed_path.startswith(prefix):
                 rel = parsed_path[len(prefix):].lstrip("/")
@@ -624,55 +676,77 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
                 return (True, cand)
         return (False, None)
 
-    def _find_exact_thumb_candidate(stem: str) -> Optional[Path]:
-        """Exact full-stem thumbnail lookup checking *_thumb.jpg before *.jpg."""
+    def _find_exact_thumb_candidate(stem: str, parent_dir: Path) -> Optional[Path]:
+        """Exact full-stem thumbnail lookup checking *_thumb.jpg before *.jpg inside clip's folder."""
         for cand_name in (f"{stem}_thumb.jpg", f"{stem}.jpg"):
-            cand_p = READY_TO_UPLOAD_DIR / cand_name
+            cand_p = parent_dir / cand_name
             if cand_p.is_file():
                 return cand_p
         return None
 
     for mp4 in ready_files:
         mp4_res = mp4.resolve()
+        mp4_dir = mp4.parent
         del_key = _norm_deleted_path_key(mp4_res)
         rec = resolved_rec_map.get(mp4_res)
         if rec is None and del_key and del_key in deleted_paths:
             continue
         if rec is not None:
-            # Reconcile companion files (clean export, thumbnail) for indexed records
+            # Reconcile companion files (clean export, thumbnail, video_folder) for indexed records
             clip_stem = mp4.stem
-            ig_clean_cand = READY_TO_UPLOAD_DIR / f"{clip_stem}_ig_clean.mp4"
-            thumb_cand = _find_exact_thumb_candidate(clip_stem)
+            ig_clean_cand = mp4_dir / f"{clip_stem}_ig_clean.mp4"
+            thumb_cand = _find_exact_thumb_candidate(clip_stem, mp4_dir)
+            meta_cand = mp4_dir / f"{clip_stem}_meta.json"
+            m_data_existing: Dict[str, Any] = {}
+            if meta_cand.is_file():
+                try:
+                    loaded_m = json.loads(meta_cand.read_text(encoding="utf-8-sig"))
+                    if isinstance(loaded_m, dict):
+                        m_data_existing = loaded_m
+                except Exception:
+                    m_data_existing = {}
+
+            vf_val = _extract_video_folder(mp4, m_data_existing)
+            if vf_val and rec.get("video_folder") != vf_val:
+                rec["video_folder"] = vf_val
+                new_added = True
+            for meta_key in ("source_title", "source_url", "video_id", "source_id"):
+                m_val = m_data_existing.get(meta_key)
+                if isinstance(m_val, str) and m_val.strip() and not rec.get(meta_key):
+                    rec[meta_key] = m_val.strip()
+                    new_added = True
+
             # Reconcile ig_clean: keep user overrides, external/malformed URLs, & explicit None clears
             has_ig_key = "ig_clean_url" in rec
             current_ig = rec.get("ig_clean_url")
+            expected_ig_url = _encode_media_url("/media/ready_to_upload", _relative_ready_path(ig_clean_cand)) if ig_clean_cand.is_file() else ""
             if rec.get("ig_clean_url_user_override"):
                 pass
             elif isinstance(current_ig, str) and current_ig:
                 is_local, local_ig_path = _resolve_local_media_url(current_ig)
                 if is_local and (local_ig_path is None or not local_ig_path.is_file()):
-                    rec["ig_clean_url"] = _encode_media_url("/media/ready_to_upload", ig_clean_cand.name) if ig_clean_cand.is_file() else ""
+                    rec["ig_clean_url"] = expected_ig_url
                     new_added = True
             elif has_ig_key and current_ig is None:
-                # Explicitly cleared (null) link — preserve null rather than overwriting from companion
                 pass
             elif current_ig is not None and not isinstance(current_ig, str):
-                rec["ig_clean_url"] = _encode_media_url("/media/ready_to_upload", ig_clean_cand.name) if ig_clean_cand.is_file() else ""
+                rec["ig_clean_url"] = expected_ig_url
                 new_added = True
             elif ig_clean_cand.is_file():
-                rec["ig_clean_url"] = _encode_media_url("/media/ready_to_upload", ig_clean_cand.name)
+                rec["ig_clean_url"] = expected_ig_url
                 new_added = True
 
             # Reconcile thumbnail: keep user overrides, external/malformed URLs, & explicit None clears
             has_thumb_key = "thumbnail_url" in rec
             current_thumb = rec.get("thumbnail_url")
+            expected_thumb_url = _encode_media_url("/media/ready_to_upload", _relative_ready_path(thumb_cand)) if thumb_cand is not None else ""
             if rec.get("thumbnail_url_user_override"):
                 pass
             elif isinstance(current_thumb, str) and current_thumb:
                 is_local, local_thumb_path = _resolve_local_media_url(current_thumb)
                 if is_local and (local_thumb_path is None or not local_thumb_path.is_file()):
                     if thumb_cand is not None:
-                        rec["thumbnail_url"] = _encode_media_url("/media/ready_to_upload", thumb_cand.name)
+                        rec["thumbnail_url"] = expected_thumb_url
                         rec["thumbnail_path"] = str(thumb_cand)
                     else:
                         rec["thumbnail_url"] = ""
@@ -681,28 +755,41 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
             elif has_thumb_key and current_thumb is None:
                 pass
             elif current_thumb is not None and not isinstance(current_thumb, str):
-                rec["thumbnail_url"] = _encode_media_url("/media/ready_to_upload", thumb_cand.name) if thumb_cand is not None else ""
+                rec["thumbnail_url"] = expected_thumb_url
                 rec["thumbnail_path"] = str(thumb_cand) if thumb_cand is not None else ""
                 new_added = True
             elif thumb_cand is not None:
-                rec["thumbnail_url"] = _encode_media_url("/media/ready_to_upload", thumb_cand.name)
+                rec["thumbnail_url"] = expected_thumb_url
                 rec["thumbnail_path"] = str(thumb_cand)
                 new_added = True
+
+            # Refresh title/duration/layout/score from freshly rendered _meta.json if present
+            if m_data_existing:
+                if m_data_existing.get("title") and rec.get("title") != m_data_existing["title"]:
+                    rec["title"] = m_data_existing["title"]
+                    new_added = True
+                if m_data_existing.get("layout_mode") and rec.get("aspect_ratio") != m_data_existing["layout_mode"]:
+                    rec["aspect_ratio"] = m_data_existing["layout_mode"]
+                    new_added = True
+                m_dur = m_data_existing.get("duration_sec") or m_data_existing.get("duration")
+                if m_dur is not None and float(m_dur) > 0 and rec.get("duration") != float(m_dur):
+                    rec["duration"] = float(m_dur)
+                    new_added = True
             continue
 
         clip_stem = mp4.stem
-        thumb_cand = _find_exact_thumb_candidate(clip_stem)
+        thumb_cand = _find_exact_thumb_candidate(clip_stem, mp4_dir)
 
-        thumb_url = _encode_media_url("/media/ready_to_upload", thumb_cand.name) if thumb_cand is not None else ""
+        thumb_url = _encode_media_url("/media/ready_to_upload", _relative_ready_path(thumb_cand)) if thumb_cand is not None else ""
         thumb_path_str = str(thumb_cand) if thumb_cand is not None else ""
-        video_url = _encode_media_url("/media/ready_to_upload", mp4.name)
+        video_url = _encode_media_url("/media/ready_to_upload", _relative_ready_path(mp4))
 
         # Check IG clean pair
-        ig_clean_cand = READY_TO_UPLOAD_DIR / f"{clip_stem}_ig_clean.mp4"
-        ig_clean_url = _encode_media_url("/media/ready_to_upload", ig_clean_cand.name) if ig_clean_cand.is_file() else ""
+        ig_clean_cand = mp4_dir / f"{clip_stem}_ig_clean.mp4"
+        ig_clean_url = _encode_media_url("/media/ready_to_upload", _relative_ready_path(ig_clean_cand)) if ig_clean_cand.is_file() else ""
 
         # Check metadata JSON
-        meta_cand = READY_TO_UPLOAD_DIR / f"{clip_stem}_meta.json"
+        meta_cand = mp4_dir / f"{clip_stem}_meta.json"
         title = f"High-Energy Viral Edit ({clip_stem})"
         caption = "Wait for the end! 🔥 #Gaming #Viral #Shorts"
         creator_name = "gamerfleet"
@@ -712,10 +799,14 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
         mood = "Clutch" if ("phonk" in clip_stem.lower() or "clutch" in clip_stem.lower()) else "Funny"
         aspect_ratio = "9:16_split" if ("split" in clip_stem.lower() or "banter" in clip_stem.lower()) else "16:9_cinema"
         clip_duration = 16.0
+        video_folder = _extract_video_folder(mp4)
+        source_title = ""
+        source_url = ""
+        source_id = ""
 
         if meta_cand.exists():
             try:
-                with open(meta_cand, "r", encoding="utf-8") as mf:
+                with open(meta_cand, "r", encoding="utf-8-sig") as mf:
                     m_data = json.load(mf)
                     title = m_data.get("title") or m_data.get("viral_title") or title
                     caption = m_data.get("caption") or m_data.get("social_caption") or caption
@@ -725,10 +816,18 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
                     virality = int(m_data.get("virality_score", virality))
                     mood = m_data.get("mood") or mood
                     aspect_ratio = m_data.get("layout_mode") or aspect_ratio
-                    if "duration" in m_data:
-                        clip_duration = float(m_data["duration"])
+                    video_folder = str(m_data.get("video_folder") or video_folder).strip()
+                    source_title = str(m_data.get("source_title") or "").strip()
+                    source_url = str(m_data.get("source_url") or "").strip()
+                    source_id = str(m_data.get("source_id") or m_data.get("video_id") or "").strip()
+                    m_dur = m_data.get("duration_sec") or m_data.get("duration")
+                    if m_dur is not None:
+                        clip_duration = float(m_dur)
             except Exception:
                 pass
+
+        if not source_title and video_folder:
+            source_title = video_folder.replace("_", " ")
 
         if clip_duration == 16.0:
             try:
@@ -739,14 +838,17 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
 
         cid = f"garage_{clip_stem}"
         if cid in known_ids:
-            cid = f"garage_{clip_stem}_{int(time.time())}"
+            if video_folder:
+                cid = f"garage_{video_folder}_{clip_stem}"
+            if cid in known_ids:
+                cid = f"garage_{clip_stem}_{int(time.time())}"
 
         new_record = {
             "clip_id": cid,
             "title": title,
             "creator": creator_display,
             "creator_name": creator_name,
-            "stream_title": "GTA V RP & Esports Live Highlights",
+            "stream_title": source_title or "GTA V RP & Esports Live Highlights",
             "game": "GTA V",
             "status": "ready_to_post",
             "mood": mood,
@@ -755,6 +857,11 @@ def _load_garage_index_unlocked(discover: bool = True, strict_read: bool = False
             "top_reactions": ["W", "OP", "BHAI", "LMAO"],
             "caption": caption,
             "hashtags": hashtags,
+            "video_folder": video_folder,
+            "source_title": source_title,
+            "source_url": source_url,
+            "source_id": source_id,
+            "video_id": source_id,
             "video_path": str(mp4),
             "video_url": video_url,
             "ig_clean_url": ig_clean_url,
@@ -912,10 +1019,13 @@ def sync_ready_clip_to_garage(
             if p_val.scheme or p_val.netloc or p_val.query:
                 return True
             raw_path = urllib.parse.unquote(p_val.path)
-            if not raw_path.startswith("/media/ready_to_upload/"):
+            if raw_path.startswith("/media/ready_to_upload/"):
+                rel_name = raw_path[len("/media/ready_to_upload/"):]
+            elif raw_path.startswith("/ready_to_upload/"):
+                rel_name = raw_path[len("/ready_to_upload/"):]
+            else:
                 return True
-            rel_name = raw_path[len("/media/ready_to_upload/"):]
-            return rel_name not in expected_names
+            return rel_name not in expected_names and Path(rel_name).name not in expected_names
 
         def _is_external_or_custom_override(val: Any, master_stem_str: str) -> bool:
             return _is_custom_or_external_managed_url(val, (f"{master_stem_str}_ig_clean.mp4",)) if master_stem_str else bool(val)
@@ -952,8 +1062,24 @@ def sync_ready_clip_to_garage(
                 return PureWindowsPath(raw_s).name
             return Path(raw_s).name
 
+        def _portable_ready_rel(path_val: Any, resolved_fallback: Optional[Path] = None) -> str:
+            cand_p = resolved_fallback
+            if cand_p is None and path_val:
+                cand_p = _resolve_portable_master_path(path_val)
+            if cand_p is not None:
+                return _relative_ready_path(cand_p)
+            return _portable_basename(path_val, resolved_fallback)
+
         master_url_name = _portable_basename(v_path, resolved_v)
-        thumb_url_name = _portable_basename(t_path)
+        master_rel_path = _portable_ready_rel(v_path, resolved_v)
+        thumb_rel_path = _portable_ready_rel(t_path)
+        resolved_vf = str(
+            meta_dict.get("video_folder")
+            or (_extract_video_folder(resolved_v) if resolved_v is not None else "")
+        ).strip()
+        resolved_src_title = str(meta_dict.get("source_title") or "").strip()
+        resolved_src_url = str(meta_dict.get("source_url") or "").strip()
+        resolved_src_id = str(meta_dict.get("source_id") or meta_dict.get("video_id") or "").strip()
 
         if match_idx is not None:
             existing_match = dict(records[match_idx])
@@ -982,9 +1108,18 @@ def sync_ready_clip_to_garage(
 
             existing_match["clip_id"] = garage_cid if id_match_idx is not None else existing_match["clip_id"]
             existing_match["video_path"] = str(resolved_v) if resolved_v is not None and resolved_v.is_file() else str(v_path)
+            if resolved_vf:
+                existing_match["video_folder"] = resolved_vf
+            if resolved_src_title:
+                existing_match["source_title"] = resolved_src_title
+            if resolved_src_url:
+                existing_match["source_url"] = resolved_src_url
+            if resolved_src_id:
+                existing_match["source_id"] = resolved_src_id
+                existing_match["video_id"] = resolved_src_id
             if not video_url_is_clear and not video_url_is_override:
                 existing_match["video_url"] = meta_dict.get(
-                    "video_url", _encode_media_url("/media/ready_to_upload", master_url_name) if master_url_name else existing_match.get("video_url", "")
+                    "video_url", _encode_media_url("/media/ready_to_upload", master_rel_path) if master_rel_path else existing_match.get("video_url", "")
                 )
             if not is_explicit_clear and not clean_is_override:
                 if meta_dict.get("ig_clean_url"):
@@ -999,7 +1134,7 @@ def sync_ready_clip_to_garage(
                     existing_match["thumbnail_path"] = ""
                 if meta_dict.get("thumbnail_url") or t_path:
                     existing_match["thumbnail_url"] = meta_dict.get(
-                        "thumbnail_url", _encode_media_url("/media/ready_to_upload", thumb_url_name) if thumb_url_name else existing_match.get("thumbnail_url", "")
+                        "thumbnail_url", _encode_media_url("/media/ready_to_upload", thumb_rel_path) if thumb_rel_path else existing_match.get("thumbnail_url", "")
                     )
                 elif v_changed:
                     existing_match["thumbnail_url"] = ""
@@ -1017,7 +1152,7 @@ def sync_ready_clip_to_garage(
                 "title": meta_dict.get("title", f"Viral Clip ({cid})"),
                 "creator": meta_dict.get("creator_name", "Creator").capitalize(),
                 "creator_name": meta_dict.get("creator_name", "creator"),
-                "stream_title": "Live Stream Highlights",
+                "stream_title": resolved_src_title or "Live Stream Highlights",
                 "game": "Gaming",
                 "status": "ready_to_post",
                 "mood": "Clutch" if "clutch" in cid.lower() else ("Hype" if "hype" in cid.lower() else "Funny"),
@@ -1026,11 +1161,16 @@ def sync_ready_clip_to_garage(
                 "top_reactions": ["W", "OP", "BHAI", "CLUTCH"],
                 "caption": meta_dict.get("caption", f"Wait for the end! 🔥 #{cid}"),
                 "hashtags": ["#Gaming", "#Viral", "#Shorts", "#Trending"],
+                "video_folder": resolved_vf,
+                "source_title": resolved_src_title,
+                "source_url": resolved_src_url,
+                "source_id": resolved_src_id,
+                "video_id": resolved_src_id,
                 "video_path": str(resolved_v) if resolved_v is not None and resolved_v.is_file() else str(v_path),
-                "video_url": meta_dict.get("video_url", _encode_media_url("/media/ready_to_upload", master_url_name) if master_url_name else ""),
+                "video_url": meta_dict.get("video_url", _encode_media_url("/media/ready_to_upload", master_rel_path) if master_rel_path else ""),
                 "ig_clean_url": meta_dict.get("ig_clean_url", ""),
                 "thumbnail_path": str(t_path),
-                "thumbnail_url": meta_dict.get("thumbnail_url", _encode_media_url("/media/ready_to_upload", thumb_url_name) if thumb_url_name else ""),
+                "thumbnail_url": meta_dict.get("thumbnail_url", _encode_media_url("/media/ready_to_upload", thumb_rel_path) if thumb_rel_path else ""),
                 "duration": float(meta_dict.get("duration", 16.0)),
                 "created_at": datetime.now().isoformat(),
                 "created_time_str": datetime.now().strftime("%I:%M %p IST"),
@@ -1058,7 +1198,8 @@ def sync_ready_clip_to_garage(
 def get_garage_clips(
     status_filter: Optional[str] = None,
     mood_filter: Optional[str] = None,
-    search_query: Optional[str] = None
+    search_query: Optional[str] = None,
+    folder_filter: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """Returns all garage clips matching the requested filters."""
     records = _load_garage_index()
@@ -1075,13 +1216,19 @@ def get_garage_clips(
             if r.get("mood", "").lower() != mood_filter.lower():
                 continue
 
+        if folder_filter and folder_filter.lower() != "all":
+            if str(r.get("video_folder") or "").lower() != folder_filter.lower():
+                continue
+
         if search_query:
             q = search_query.lower()
             combined = (
                 r.get("title", "") + " " +
                 r.get("creator", "") + " " +
                 r.get("game", "") + " " +
-                r.get("caption", "")
+                r.get("caption", "") + " " +
+                r.get("video_folder", "") + " " +
+                r.get("source_title", "")
             ).lower()
             if q not in combined:
                 continue
@@ -1122,6 +1269,11 @@ def add_clip_to_garage(clip_data: Dict[str, Any]) -> Dict[str, Any]:
             "top_reactions": clip_data.get("top_reactions", ["W", "OP"]),
             "caption": clip_data.get("caption", ""),
             "hashtags": clip_data.get("hashtags", ["#viral", "#shorts"]),
+            "video_folder": str(clip_data.get("video_folder") or ""),
+            "source_title": str(clip_data.get("source_title") or ""),
+            "source_url": str(clip_data.get("source_url") or ""),
+            "source_id": str(clip_data.get("source_id") or clip_data.get("video_id") or ""),
+            "video_id": str(clip_data.get("video_id") or clip_data.get("source_id") or ""),
             "video_path": str(clip_data.get("video_path", "")),
             "video_url": clip_data.get("video_url", ""),
             "ig_clean_url": clip_data.get("ig_clean_url", ""),
@@ -1236,16 +1388,108 @@ def update_garage_clip(
         return {"success": False, "error": f"Clip '{clip_id}' not found"}
 
 
-def delete_garage_clip(clip_id: str) -> Dict[str, Any]:
-    """Removes a clip from the garage index and atomically records a discovery removal marker."""
+def _cleanup_empty_video_folders_unlocked() -> List[str]:
+    """Removes empty capcut_drafts and empty per-video subfolders under READY_TO_UPLOAD_DIR."""
+    removed_dirs: List[str] = []
+    if not READY_TO_UPLOAD_DIR.exists():
+        return removed_dirs
+    ready_res = READY_TO_UPLOAD_DIR.resolve()
+    for sub in list(READY_TO_UPLOAD_DIR.iterdir()):
+        if not sub.is_dir():
+            continue
+        sub_res = sub.resolve()
+        try:
+            sub_res.relative_to(ready_res)
+        except ValueError:
+            continue
+        if sub_res == ready_res:
+            continue
+        drafts_dir = sub / "capcut_drafts"
+        if drafts_dir.is_dir():
+            for d_entry in list(drafts_dir.iterdir()):
+                if d_entry.is_dir() and not any(d_entry.iterdir()):
+                    try:
+                        d_entry.rmdir()
+                    except OSError:
+                        pass
+            if not any(drafts_dir.iterdir()):
+                try:
+                    drafts_dir.rmdir()
+                except OSError:
+                    pass
+        if not any(sub.iterdir()):
+            try:
+                sub.rmdir()
+                removed_dirs.append(sub.name)
+            except OSError:
+                pass
+    return removed_dirs
+
+
+def _delete_clip_artifacts_unlocked(rec: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    """Deletes a clip's rendered files inside READY_TO_UPLOAD_DIR and cleans empty subfolders."""
+    deleted_files: List[str] = []
+    ready_res = READY_TO_UPLOAD_DIR.resolve()
+    master_p = _resolve_portable_master_path(rec.get("video_path"))
+    if master_p is not None:
+        try:
+            master_p.resolve().relative_to(ready_res)
+            clip_dir = master_p.parent
+            stem = master_p.stem
+            candidates = [
+                master_p,
+                clip_dir / f"{stem}_ig_clean.mp4",
+                clip_dir / f"{stem}_meta.json",
+                clip_dir / f"{stem}_thumb.jpg",
+                clip_dir / f"{stem}.jpg",
+                clip_dir / f"{stem}_captions.ass",
+                *list(clip_dir.glob(f"{stem}_*cover*.jpg")),
+            ]
+            for cand in candidates:
+                try:
+                    cand_res = cand.resolve()
+                    cand_res.relative_to(ready_res)
+                    if cand.is_file():
+                        cand.unlink()
+                        deleted_files.append(str(cand))
+                except Exception:
+                    pass
+            drafts_dir = clip_dir / "capcut_drafts"
+            if drafts_dir.is_dir():
+                for draft_sub in list(drafts_dir.iterdir()):
+                    if draft_sub.is_dir() and (draft_sub.name == stem or draft_sub.name.startswith(f"{stem}_")):
+                        try:
+                            draft_sub.resolve().relative_to(ready_res)
+                            shutil.rmtree(draft_sub, ignore_errors=True)
+                        except Exception:
+                            pass
+        except ValueError:
+            pass
+    removed_dirs = _cleanup_empty_video_folders_unlocked()
+    return deleted_files, removed_dirs
+
+
+def cleanup_empty_ready_folders() -> Dict[str, Any]:
+    """Removes empty per-video folders inside ready_to_upload/."""
+    with _GARAGE_LOCK:
+        removed_dirs = _cleanup_empty_video_folders_unlocked()
+    return {"success": True, "removed_folders": removed_dirs}
+
+
+def delete_garage_clip(clip_id: str, delete_files: bool = True) -> Dict[str, Any]:
+    """
+    Removes a clip from the garage index, atomically records a discovery removal marker,
+    deletes its managed artifacts inside ready_to_upload/, and cleans up empty video folders.
+    """
     with _GARAGE_LOCK:
         try:
             records = _load_garage_index_unlocked(discover=True, strict_read=True)
         except Exception as err:
             return {"success": False, "error_code": "storage_error", "status_code": 500, "error": str(err)}
+        matching_records = [r for r in records if r.get("clip_id") == clip_id]
         removed_paths = [
-            dk for r in records
-            if r.get("clip_id") == clip_id and (dk := _norm_deleted_path_key(r.get("video_path")))
+            dk for r in matching_records
+            if (dk := _norm_deleted_path_key(r.get("video_path")))
         ]
         initial_len = len(records)
         records = [r for r in records if r.get("clip_id") != clip_id]
@@ -1263,8 +1507,20 @@ def delete_garage_clip(clip_id: str) -> Dict[str, Any]:
                 deleted_paths.update(removed_paths)
                 updated_deleted = deleted_paths
             _commit_catalog_and_tombstones_unlocked(records, updated_deleted)
-            _log_garage(f"Deleted {clip_id} from Clip Garage.")
-            return {"success": True, "message": f"Clip {clip_id} removed"}
+            deleted_files: List[str] = []
+            removed_dirs: List[str] = []
+            if delete_files:
+                for mr in matching_records:
+                    df, rd = _delete_clip_artifacts_unlocked(mr)
+                    deleted_files.extend(df)
+                    removed_dirs.extend(rd)
+            _log_garage(f"Deleted {clip_id} from Clip Garage (removed_folders={removed_dirs}).")
+            return {
+                "success": True,
+                "message": f"Clip {clip_id} removed",
+                "deleted_files": deleted_files,
+                "removed_folders": removed_dirs,
+            }
         return {"success": False, "error_code": "not_found", "status_code": 404, "error": f"Clip '{clip_id}' not found"}
 
 

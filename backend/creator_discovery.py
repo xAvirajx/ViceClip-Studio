@@ -121,13 +121,33 @@ def _normalize_creator_input(raw: str, default_platform: str = "youtube") -> Dic
 
 
 def _load_registry() -> List[Dict[str, Any]]:
-    """Load the persistent creator registry from workspace/monitored_creators.json."""
+    """Load, deduplicate, and sort (LIVE first) the persistent creator registry."""
     if MONITORED_CREATORS_PATH.exists():
         try:
-            with open(MONITORED_CREATORS_PATH, "r", encoding="utf-8") as f:
+            with open(MONITORED_CREATORS_PATH, "r", encoding="utf-8-sig") as f:
                 data = json.load(f)
                 if isinstance(data, list):
-                    return [_format_creator_for_ui(c) for c in data]
+                    deduped: Dict[str, Dict[str, Any]] = {}
+                    for raw_c in data:
+                        if not isinstance(raw_c, dict):
+                            continue
+                        formatted = _format_creator_for_ui(raw_c)
+                        key = re.sub(r"[^a-z0-9]", "", str(formatted.get("slug") or formatted.get("id") or formatted.get("name") or "").lower())
+                        if not key:
+                            continue
+                        prev = deduped.get(key)
+                        if prev is None or (formatted.get("is_live") and not prev.get("is_live")) or (formatted.get("avatar_url") and not prev.get("avatar_url")):
+                            deduped[key] = formatted
+                    items = list(deduped.values())
+                    items.sort(
+                        key=lambda x: (
+                            bool(x.get("is_live")),
+                            int(x.get("viewers") or x.get("viewer_count") or 0),
+                            float(x.get("heat_score") or 0.0),
+                        ),
+                        reverse=True,
+                    )
+                    return items
         except Exception as e:
             print(f"[CreatorDiscovery] Error loading registry: {e}")
     return []
@@ -135,25 +155,34 @@ def _load_registry() -> List[Dict[str, Any]]:
 
 def _format_creator_for_ui(c: Dict[str, Any]) -> Dict[str, Any]:
     """Ensures each creator record has all fields expected by both React frontend and backend."""
-    name_slug = c.get("name", "").lower()
+    name_slug = re.sub(r"[^a-z0-9_]", "", str(c.get("name") or "").lower().replace(" ", "")) or str(c.get("id") or "").lower()
     disp = c.get("display") or c.get("name") or "Creator"
-    is_live = c.get("status") == "live"
-    viewers = int(c.get("viewer_count") or 0)
-    stream_title = c.get("stream_title") or c.get("game") or ("GTA 6 Live Stream" if is_live else "")
+    is_live = (c.get("status") == "live")
+    viewers = int(c.get("viewer_count") or 0) if is_live else 0
+    stream_title = (c.get("stream_title") or c.get("game") or ("Live Stream" if is_live else "")) if is_live else ""
     platform = c.get("live_platform") or c.get("platform") or "youtube"
 
-    # Synthetic or real chat velocity series for UI sparklines
+    yt_val = str(c.get("youtube") or "").strip()
+    if "youtube.com/https://" in yt_val:
+        yt_val = "https://" + yt_val.split("youtube.com/https://", 1)[1]
+    raw_c_url = str(c.get("channel_url") or "").strip()
+    if "youtube.com/https://" in raw_c_url:
+        raw_c_url = "https://" + raw_c_url.split("youtube.com/https://", 1)[1]
+
     velocity = c.get("chat_velocity")
-    if not velocity or not isinstance(velocity, list):
+    if not is_live or not velocity or not isinstance(velocity, list):
         if is_live:
             base_v = max(15, min(120, int(viewers / 100)))
             velocity = [base_v + int(math.sin(i) * 12) for i in range(12)]
         else:
             velocity = [0, 0, 0, 0, 0, 0, 0, 0]
 
-    heat = c.get("heat_score")
-    if heat is None:
-        heat = round(min(100.0, (viewers / 1000.0) * 15.0 + (50.0 if is_live else 5.0)), 1)
+    if is_live:
+        heat = c.get("heat_score")
+        if heat is None or float(heat) <= 10.0:
+            heat = round(min(100.0, (viewers / 1000.0) * 15.0 + 55.0), 1)
+    else:
+        heat = 5.0
 
     return {
         "id": name_slug,
@@ -162,7 +191,7 @@ def _format_creator_for_ui(c: Dict[str, Any]) -> Dict[str, Any]:
         "slug": name_slug,
         "platform": platform,
         "is_live": is_live,
-        "status": c.get("status", "offline"),
+        "status": "live" if is_live else "offline",
         "viewers": viewers,
         "viewer_count": viewers,
         "game": stream_title,
@@ -170,14 +199,15 @@ def _format_creator_for_ui(c: Dict[str, Any]) -> Dict[str, Any]:
         "stream_title": stream_title,
         "heat_score": heat,
         "chat_velocity": velocity,
-        "youtube": c.get("youtube", ""),
+        "youtube": yt_val,
         "twitch": c.get("twitch", ""),
         "kick": c.get("kick", ""),
         "avatar_url": c.get("avatar_url", ""),
-        "thumbnail": c.get("thumbnail", ""),
-        "url": c.get("url", ""),
+        "thumbnail": c.get("thumbnail", "") if is_live else "",
+        "url": c.get("url", "") if is_live else raw_c_url,
+        "channel_url": raw_c_url,
         "last_check": c.get("last_check"),
-        "added_at": c.get("added_at") or datetime.now().isoformat()
+        "added_at": c.get("added_at") or datetime.now().isoformat(),
     }
 
 
@@ -251,6 +281,10 @@ def add_creator_to_registry(
             existing["avatar_url"] = avatar_url
         target_entry = existing
     else:
+        resolved_channel_url = c_url or (
+            yt_val if yt_val.startswith(("http://", "https://"))
+            else (f"https://www.youtube.com/{yt_val}" if yt_val else "")
+        )
         target_entry = {
             "id": clean_name,
             "slug": clean_name,
@@ -258,7 +292,7 @@ def add_creator_to_registry(
             "display": disp,
             "platform": platform or norm["platform"],
             "handle": handle or yt_val or f"@{clean_name}",
-            "channel_url": c_url or (f"https://www.youtube.com/{yt_val}" if yt_val else ""),
+            "channel_url": resolved_channel_url,
             "youtube": yt_val,
             "twitch": tw_val,
             "kick": kick_val,

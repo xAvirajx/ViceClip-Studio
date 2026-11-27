@@ -19,7 +19,7 @@ export function Button({
       className={cn(
         "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold tracking-wide transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
         {
-          "bg-[var(--vice-accent)] text-white shadow-[0_0_20px_rgba(var(--vice-accent-rgb),0.28)] hover:brightness-110":
+          "bg-[var(--vice-accent)] text-white shadow-[0_0_20px_var(--vice-accent-glow,rgba(var(--vice-accent-rgb),0.22))] hover:brightness-110":
             variant === "default",
           "border border-white/15 bg-white/[0.03] text-[#d7d1e6] hover:border-cyan/60 hover:bg-cyan/10 hover:text-cyan":
             variant === "outline",

@@ -1,11 +1,21 @@
-import { Clapperboard, Play, Scissors, Upload } from "lucide-react";
+import { Clapperboard, Loader2, Play, Scissors, Square, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MissionPassedOverlay } from "@/components/gta6/MissionPassedOverlay";
 import { ViceRadioWheel } from "@/components/gta6/ViceRadioWheel";
 import { SpotlightCard } from "@/components/reactbits/SpotlightCard";
 import { Badge, Button, Card, Input, Progress, ScrollArea, Switch, Textarea } from "@/components/ui";
-import { type AnyRecord, api, archetypes, CommandBanner, type EditJob, type Preset, rows, safeAction, ViewFrame } from "@/lib/studio";
+import {
+  type AnyRecord,
+  api,
+  archetypes,
+  CommandBanner,
+  type CuttingJobState,
+  type Preset,
+  rows,
+  safeAction,
+  ViewFrame,
+} from "@/lib/studio";
 
 const FALLBACK_PRESETS: Preset[] = [
   { id: "bold_hook", name: "Bold Hook", bgm_mood: "phonk", framing_ratio: "9:16", description: "High-impact hook banner & bold karaoke captions" },
@@ -27,28 +37,48 @@ const FALLBACK_PRESETS: Preset[] = [
 ];
 
 export function CuttingView({
-  initialSourceUrl = "",
+  cuttingJob,
+  onSourceChange,
+  onSubtitleChange,
+  onStartJob,
+  onCancelJob,
+  onDismissMission,
 }: {
-  initialSourceUrl?: string;
+  cuttingJob: CuttingJobState;
+  onSourceChange: (url: string) => void;
+  onSubtitleChange: (subtitle: string) => void;
+  onStartJob: (params: {
+    url: string;
+    preset: string;
+    aspect_ratio: string;
+    renderer: "remotion" | "ffmpeg";
+    max_clips: number;
+    bgm: boolean;
+    sfx: boolean;
+    archetype: string;
+  }) => Promise<void>;
+  onCancelJob: (jobId: string) => Promise<void>;
+  onDismissMission: () => void;
 }) {
-  const [url, setUrl] = useState(initialSourceUrl);
   const [presets, setPresets] = useState<Preset[]>(FALLBACK_PRESETS);
   const [preset, setPreset] = useState(() => localStorage.getItem("viceclip:selected-preset") || "bold_hook");
-  const [progress, setProgress] = useState(0);
-  const [subtitle, setSubtitle] = useState("");
   const [ratio, setRatio] = useState("Auto");
+  const [renderer, setRenderer] = useState<"remotion" | "ffmpeg">("remotion");
+  const [maxClips, setMaxClips] = useState<number>(1);
   const [bgm, setBgm] = useState(true);
   const [sfx, setSfx] = useState(true);
   const [musicChannel, setMusicChannel] = useState(() => localStorage.getItem("viceclip:radio") || "phonk");
-  const [jobId, setJobId] = useState("");
-  const [clipId, setClipId] = useState("");
-  const [previewUrl, setPreviewUrl] = useState("");
   const [selectedArchetype, setSelectedArchetype] = useState("auto-director");
-  const [missionOpen, setMissionOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (initialSourceUrl) setUrl(initialSourceUrl);
-  }, [initialSourceUrl]);
+  const url = cuttingJob.sourceUrl;
+  const progress = cuttingJob.progress;
+  const subtitle = cuttingJob.subtitle;
+  const jobId = cuttingJob.jobId;
+  const clipId = cuttingJob.clipId;
+  const previewUrl = cuttingJob.previewUrl;
+  const isJobActive =
+    Boolean(jobId) && (cuttingJob.status === "running" || cuttingJob.status === "queued");
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -72,66 +102,36 @@ export function CuttingView({
           }
         }
       })
-      .catch(() => {
-        // Keep canonical 16-preset catalog if backend presets endpoint is unavailable.
-      });
+      .catch(() => undefined);
     return () => window.removeEventListener("viceclip:apply-style", handler);
   }, []);
 
-  useEffect(() => {
-    if (!jobId) return;
-    const timer = window.setInterval(
-      () =>
-        void safeAction(async () => {
-          const value = await api("/api/jobs");
-          const jobs = rows(value, ["jobs"]);
-          const job = jobs.find((item) => String(item.id || item.job_id || "") === jobId) as
-            | EditJob
-            | undefined;
-          if (!job) return;
-          if (typeof job.progress === "number") setProgress(job.progress);
-          const output = job.output_video_url || job.rendered_video_url || job.video_url;
-          if (output) setPreviewUrl(output);
-          if (job.subtitle || job.subtitles) setSubtitle(job.subtitle || job.subtitles || "");
-          if (job.status === "completed" || job.progress === 100) {
-            window.clearInterval(timer);
-            setMissionOpen(true);
-          }
-        }),
-      4000
-    );
-    return () => window.clearInterval(timer);
-  }, [jobId]);
-
-  const start = () =>
-    void safeAction(async () => {
-      if (!url.trim()) {
-        toast.error("Paste a YouTube URL or choose a local video.");
-        return;
-      }
-      if (!preset) {
-        toast.error("Select an editing preset.");
-        return;
-      }
-      setProgress(10);
-      setPreviewUrl("");
-      const result = await api("/api/cutting_room/start", {
-        method: "POST",
-        body: JSON.stringify({
-          url: url.trim(),
-          preset,
-          aspect_ratio: ratio,
-          bgm,
-          sfx,
-          archetype: selectedArchetype,
-        }),
+  const start = async () => {
+    if (!url.trim()) {
+      toast.error("Paste a YouTube URL or choose a local video.");
+      return;
+    }
+    if (!preset) {
+      toast.error("Select an editing preset.");
+      return;
+    }
+    if (isJobActive || submitting) return;
+    setSubmitting(true);
+    try {
+      await onStartJob({
+        url: url.trim(),
+        preset,
+        aspect_ratio: ratio,
+        renderer,
+        max_clips: maxClips,
+        bgm,
+        sfx,
+        archetype: selectedArchetype,
       });
-      const payload = (result as AnyRecord) || {};
-      setJobId(String(payload.job_id || ""));
-      setClipId(String(payload.clip_id || ""));
-      setProgress(Number(payload.progress || 25));
-      toast.success("Cutting room job started");
-    }, "Cutting room could not start");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const render = () =>
     void safeAction(async () => {
@@ -154,21 +154,33 @@ export function CuttingView({
 
   const visiblePresets = presets.slice(0, 16);
   const stages = [
-    "Hook Teaser",
+    "Ingest / Hook",
     "Dead-Air Cut",
     "Smart Ratio",
     "Aligned Captions",
     "FX & Audio Mix",
-    "Thumbnail",
+    "Thumbnail & QA",
   ];
 
   return (
     <ViewFrame
       title="Live viral editor & Remotion bay"
       action={
-        <Button onClick={start}>
-          <Clapperboard size={14} /> Start Edit
-        </Button>
+        <div className="flex items-center gap-2">
+          {isJobActive && (
+            <Button variant="danger" onClick={() => void onCancelJob(jobId)}>
+              <Square size={12} /> Cancel Job
+            </Button>
+          )}
+          <Button disabled={isJobActive || submitting} onClick={() => void start()}>
+            {isJobActive || submitting ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Clapperboard size={14} />
+            )}
+            {isJobActive ? `Rendering (${progress}%)` : "Generate / Render"}
+          </Button>
+        </div>
       }
     >
       <CommandBanner view="cutting" />
@@ -181,7 +193,7 @@ export function CuttingView({
               <div className="flex gap-2">
                 <Input
                   value={url}
-                  onChange={(event) => setUrl(event.target.value)}
+                  onChange={(event) => onSourceChange(event.target.value)}
                   aria-label="Source YouTube URL or local MP4 path"
                   placeholder="Paste a YouTube URL or captured clip path..."
                 />
@@ -193,7 +205,7 @@ export function CuttingView({
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (file) {
-                        setUrl(file.name);
+                        onSourceChange(file.name);
                         toast.success(`Local source selected: ${file.name}`);
                       }
                     }}
@@ -300,6 +312,39 @@ export function CuttingView({
               </div>
             </div>
 
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <p className="hud-tag mb-1.5">Renderer Engine</p>
+                <div className="flex gap-1.5">
+                  {(["remotion", "ffmpeg"] as const).map((eng) => (
+                    <Button
+                      key={eng}
+                      variant={renderer === eng ? "default" : "outline"}
+                      className="px-2.5 py-1.5 text-[11px] capitalize"
+                      onClick={() => setRenderer(eng)}
+                    >
+                      {eng === "remotion" ? "Remotion" : "FFmpeg"}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="hud-tag mb-1.5">Max Clips</p>
+                <div className="flex gap-1.5">
+                  {[1, 2, 3].map((count) => (
+                    <Button
+                      key={count}
+                      variant={maxClips === count ? "default" : "outline"}
+                      className="px-3 py-1.5 font-mono text-[11px]"
+                      onClick={() => setMaxClips(count)}
+                    >
+                      {count}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             <div className="flex items-center gap-6 rounded-lg border border-white/10 bg-black/20 px-3.5 py-2.5">
               <label className="flex items-center gap-2.5 text-xs text-white">
                 <Switch checked={bgm} ariaLabel="Enable background music" onCheckedChange={setBgm} /> BGM Bed
@@ -311,12 +356,48 @@ export function CuttingView({
           </Card>
 
           <div className="space-y-4">
-            <SpotlightCard spotlightColor="#00f0ff" className="p-4.5">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="hud-tag text-cyan">6-Stage Render Pipeline</p>
-                <span className="font-mono text-xs font-bold text-cyan">{progress}%</span>
+            <SpotlightCard spotlightColor="#129EB3" className="p-4.5">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <p className="hud-tag text-cyan">6-Stage Render Pipeline</p>
+                  {cuttingJob.status && cuttingJob.status !== "idle" && (
+                    <Badge
+                      tone={
+                        cuttingJob.status === "completed"
+                          ? "green"
+                          : cuttingJob.status === "failed" || cuttingJob.status === "cancelled"
+                            ? "red"
+                            : "cyan"
+                      }
+                    >
+                      {cuttingJob.status.toUpperCase()}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {isJobActive && (
+                    <Button
+                      variant="danger"
+                      className="px-2 py-1 text-[10px]"
+                      onClick={() => void onCancelJob(jobId)}
+                    >
+                      <Square size={10} /> Cancel Job
+                    </Button>
+                  )}
+                  <span data-testid="cutting-progress-pct" className="font-mono text-xs font-bold text-cyan">
+                    {progress}%
+                  </span>
+                </div>
               </div>
               <Progress value={progress} />
+              {cuttingJob.message && (
+                <p
+                  data-testid="cutting-live-stage-msg"
+                  className="mt-2 truncate font-mono text-[10px] text-white/80"
+                >
+                  {cuttingJob.message}
+                </p>
+              )}
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {stages.map((stage, index) => {
                   const done = progress >= (index + 1) * 16;
@@ -351,7 +432,9 @@ export function CuttingView({
                     <div className="flex flex-col items-center px-3 text-center">
                       <Play size={22} className="text-muted/45" />
                       <span className="mt-2 text-[11px] font-medium text-muted">9:16 Stage</span>
-                      <span className="mt-0.5 font-mono text-[9px] text-muted/70">Render pending</span>
+                      <span className="mt-0.5 font-mono text-[9px] text-muted/70">
+                        {isJobActive ? "Render active..." : "Render pending"}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -363,7 +446,7 @@ export function CuttingView({
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <Textarea
                   value={subtitle}
-                  onChange={(event) => setSubtitle(event.target.value)}
+                  onChange={(event) => onSubtitleChange(event.target.value)}
                   aria-label="Edit word-locked subtitle text"
                   placeholder="Edit word-locked subtitle text..."
                   className="min-h-16 flex-1"
@@ -378,10 +461,10 @@ export function CuttingView({
       </ScrollArea>
 
       <MissionPassedOverlay
-        open={missionOpen}
+        open={cuttingJob.missionOpen}
         title="Cutting Room Render Complete"
         detail="Your vertical cut is ready for review in the Preview bay and Video Garage."
-        onDismiss={() => setMissionOpen(false)}
+        onDismiss={onDismissMission}
       />
     </ViewFrame>
   );

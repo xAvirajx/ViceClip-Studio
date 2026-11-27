@@ -2,9 +2,12 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Camera,
   Check,
+  CheckCircle2,
   ChevronRight,
   ChevronUp,
   CircleDot,
+  ExternalLink,
+  Loader2,
   RefreshCw,
   Trash2,
   Upload,
@@ -29,7 +32,16 @@ import {
   TabsTrigger,
   Textarea,
 } from "@/components/ui";
-import { type AnyRecord, api, nav, safeAction, type View } from "@/lib/studio";
+import {
+  type AnyRecord,
+  api,
+  type CuttingJobState,
+  type EditJob,
+  nav,
+  rows,
+  safeAction,
+  type View,
+} from "@/lib/studio";
 import { AgentsView } from "@/views/AgentsView";
 import { CuttingView } from "@/views/CuttingView";
 import { GarageView } from "@/views/GarageView";
@@ -43,6 +55,39 @@ type LogEntry = {
   level?: string;
   message?: string;
 };
+
+const CUTTING_JOB_STORAGE_KEY = "viceclip:cutting_job";
+
+const EMPTY_CUTTING_JOB: CuttingJobState = {
+  jobId: "",
+  clipId: "",
+  status: "idle",
+  progress: 0,
+  stage: "",
+  message: "",
+  sourceUrl: "",
+  previewUrl: "",
+  subtitle: "",
+  missionOpen: false,
+};
+
+function loadInitialCuttingJob(): CuttingJobState {
+  try {
+    const raw = sessionStorage.getItem(CUTTING_JOB_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<CuttingJobState>;
+      return {
+        ...EMPTY_CUTTING_JOB,
+        ...parsed,
+        progress: Number(parsed.progress ?? 0),
+        missionOpen: false,
+      };
+    }
+  } catch {
+    // Ignore storage parse issues
+  }
+  return EMPTY_CUTTING_JOB;
+}
 
 function Header({
   view,
@@ -110,34 +155,23 @@ function Sidebar({
   setView,
   openSocial,
   operativeMode,
+  social,
 }: {
   view: View;
   setView: (view: View) => void;
   openSocial: (platform: "youtube" | "instagram") => void;
   operativeMode: "lucia" | "jason";
+  social: AnyRecord;
 }) {
-  const [social, setSocial] = useState<AnyRecord>({});
   const [router, setRouter] = useState<AnyRecord>({});
 
-  const loadStatus = useCallback(async () => {
-    const results = await Promise.allSettled([api("/api/social/status"), api("/api/ai/router_status")]);
-    if (results[0].status === "fulfilled" && results[0].value) {
-      setSocial((results[0].value as AnyRecord) || {});
-    }
-    if (results[1].status === "fulfilled" && results[1].value) {
-      setRouter((results[1].value as AnyRecord) || {});
-    }
+  useEffect(() => {
+    void api("/api/ai/router_status")
+      .then((res) => {
+        if (res) setRouter((res as AnyRecord) || {});
+      })
+      .catch(() => undefined);
   }, []);
-
-  useEffect(() => {
-    void loadStatus();
-  }, [loadStatus]);
-
-  useEffect(() => {
-    const handler = () => void loadStatus();
-    window.addEventListener("viceclip:social-refresh", handler);
-    return () => window.removeEventListener("viceclip:social-refresh", handler);
-  }, [loadStatus]);
 
   const connected = (key: string) =>
     social[key] === true || (social[key] as AnyRecord | undefined)?.connected === true;
@@ -155,7 +189,7 @@ function Sidebar({
           </div>
           <div
             className="mt-1 h-px w-full"
-            style={{ background: "linear-gradient(90deg, var(--vice-accent), #00f0ff, transparent)" }}
+            style={{ background: "linear-gradient(90deg, var(--vice-accent), #22b8cf, transparent)" }}
           />
           <div className="mt-1 font-mono text-[9px] tracking-[0.22em] text-cyan">COMMAND CENTER</div>
         </div>
@@ -192,6 +226,7 @@ function Sidebar({
           <Video size={14} className="shrink-0 text-pink" />
           <span className="truncate">YouTube Shorts</span>
           <span
+            data-testid="social-dot-youtube"
             className={`ml-auto h-2 w-2 shrink-0 rounded-full ${
               connected("youtube")
                 ? "bg-green shadow-[0_0_8px_#36e39b]"
@@ -207,6 +242,7 @@ function Sidebar({
           <Camera size={14} className="shrink-0 text-cyan" />
           <span className="truncate">Instagram Reels</span>
           <span
+            data-testid="social-dot-instagram"
             className={`ml-auto h-2 w-2 shrink-0 rounded-full ${
               connected("instagram")
                 ? "bg-green shadow-[0_0_8px_#36e39b]"
@@ -241,43 +277,74 @@ function Sidebar({
 function SocialConnector({
   open,
   platform,
+  social,
   onOpenChange,
 }: {
   open: boolean;
   platform: "youtube" | "instagram";
+  social: AnyRecord;
   onOpenChange: (open: boolean) => void;
 }) {
   const [tab, setTab] = useState(platform);
   const [cookies, setCookies] = useState("");
+  const [busyStep, setBusyStep] = useState<"" | "launch" | "verify" | "disconnect" | "cookies" | "chrome">("");
+  const [stepNotice, setStepNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     setTab(platform);
+    setStepNotice(null);
   }, [platform, open]);
 
-  const run = (path: string, extra: AnyRecord = {}) =>
-    void safeAction(async () => {
+  const platState = (social[tab] as AnyRecord | undefined) || {};
+  const isConnected = platState.connected === true;
+
+  const runAction = async (
+    step: "launch" | "verify" | "disconnect" | "cookies" | "chrome",
+    path: string,
+    extra: AnyRecord = {}
+  ) => {
+    setBusyStep(step);
+    setStepNotice(null);
+    await safeAction(async () => {
       const result = (await api(path, {
         method: "POST",
         body: JSON.stringify({ platform: tab, ...extra }),
       })) as AnyRecord;
       const ok = result?.success === true || result?.connected === true || result?.ok === true;
-      toast[ok ? "success" : "info"](
-        String(result?.message || (ok ? "Social connector updated" : "Connector action returned status"))
+      const text = String(
+        result?.message || result?.error || (ok ? "Connected!" : "Action finished")
       );
+      setStepNotice({ ok, text });
+      toast[ok ? "success" : "info"](text);
       window.dispatchEvent(new Event("viceclip:social-refresh"));
     }, "Social connector action failed");
+    setBusyStep("");
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <p className="hud-tag text-cyan">Social Connector</p>
-          <DialogTitle>Connect publishing accounts</DialogTitle>
-          <DialogDescription>Select a platform and choose a verified login method.</DialogDescription>
+          <div className="flex items-center gap-2.5">
+            <p className="hud-tag text-cyan">2-Step Desktop Login</p>
+            <Badge tone={isConnected ? "green" : "gold"}>
+              {isConnected ? "Connected!" : "Not Connected"}
+            </Badge>
+          </div>
+          <DialogTitle>
+            {tab === "youtube" ? "YouTube Shorts Account" : "Instagram Reels Account"}
+          </DialogTitle>
+          <DialogDescription>
+            Sign in inside the desktop browser window, then verify your session cookies.
+          </DialogDescription>
         </DialogHeader>
+
         <Tabs
           value={tab}
-          onValueChange={(value) => setTab(value as "youtube" | "instagram")}
+          onValueChange={(value) => {
+            setTab(value as "youtube" | "instagram");
+            setStepNotice(null);
+          }}
           className="mt-4"
         >
           <TabsList className="grid-cols-2">
@@ -285,40 +352,122 @@ function SocialConnector({
             <TabsTrigger value="instagram">Instagram Reels</TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <Button variant="outline" onClick={() => run("/api/social/import_chrome")}>
-            <Upload size={14} /> Import from Chrome
-          </Button>
-          <Button variant="outline" onClick={() => run("/api/social/launch_login")}>
-            <Video size={14} /> Desktop Login
-          </Button>
-          <Button variant="outline" onClick={() => run("/api/social/verify_login")}>
-            <Check size={14} /> Verify Login
-          </Button>
-          <Button variant="outline" onClick={() => run("/api/social/disconnect")}>
-            <Trash2 size={14} /> Disconnect
-          </Button>
+
+        {isConnected && (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-green/40 bg-green/10 px-3.5 py-2.5 text-xs text-green">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={15} className="shrink-0" />
+              <div>
+                <p className="font-semibold">Connected! ({String(platState.label || "Verified Session")})</p>
+                {Boolean(platState.updated_at) && (
+                  <p className="font-mono text-[10px] opacity-80">Updated {String(platState.updated_at)}</p>
+                )}
+              </div>
+            </div>
+            <Button
+              variant="danger"
+              disabled={busyStep !== ""}
+              onClick={() => void runAction("disconnect", "/api/social/disconnect")}
+              className="px-2.5 py-1.5 text-[11px]"
+            >
+              <Trash2 size={13} /> Disconnect
+            </Button>
+          </div>
+        )}
+
+        <div className="mt-4 space-y-2.5">
+          <div className="rounded-xl border border-white/10 bg-black/25 p-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-cyan">Step 1</p>
+                <p className="mt-0.5 text-xs font-semibold text-white">
+                  Open visible {tab === "youtube" ? "YouTube Studio" : "Instagram"} browser window
+                </p>
+              </div>
+              <Button
+                disabled={busyStep !== ""}
+                onClick={() => void runAction("launch", "/api/social/launch_login")}
+              >
+                {busyStep === "launch" ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <ExternalLink size={14} />
+                )}
+                Open Desktop Login
+              </Button>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-black/25 p-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-cyan">Step 2</p>
+                <p className="mt-0.5 text-xs font-semibold text-white">
+                  Verify session &amp; export yt-dlp cookies
+                </p>
+              </div>
+              <Button
+                variant="gold"
+                disabled={busyStep !== ""}
+                onClick={() => void runAction("verify", "/api/social/verify_login")}
+              >
+                {busyStep === "verify" ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Check size={14} />
+                )}
+                Verify Login
+              </Button>
+            </div>
+          </div>
         </div>
-        <div className="mt-4">
-          <p className="hud-tag mb-2">Manual Cookie Paste</p>
-          <Textarea
-            value={cookies}
-            onChange={(event) => setCookies(event.target.value)}
-            aria-label="Manual Netscape or raw cookie data"
-            className="min-h-24"
-            placeholder="Paste Netscape or raw cookie data..."
-          />
-          <Button
-            className="mt-3 w-full"
-            onClick={() =>
-              cookies.trim()
-                ? run("/api/social/import_cookies", { cookies_raw: cookies.trim() })
-                : toast.error("Paste cookie data first.")
-            }
+
+        {stepNotice && (
+          <div
+            className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+              stepNotice.ok
+                ? "border-green/40 bg-green/10 text-green"
+                : "border-amber/40 bg-amber/10 text-amber"
+            }`}
           >
-            Import Cookies
-          </Button>
-        </div>
+            {stepNotice.text}
+          </div>
+        )}
+
+        <details className="mt-4 rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 text-xs text-muted">
+          <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-muted hover:text-white">
+            Advanced Fallback (Chrome Import / Manual Cookie Paste)
+          </summary>
+          <div className="mt-3 space-y-2.5">
+            <Button
+              variant="outline"
+              disabled={busyStep !== ""}
+              onClick={() => void runAction("chrome", "/api/social/import_chrome")}
+              className="w-full"
+            >
+              <Upload size={14} /> Import from Local Chrome
+            </Button>
+            <Textarea
+              value={cookies}
+              onChange={(event) => setCookies(event.target.value)}
+              aria-label="Manual Netscape or raw cookie data"
+              className="min-h-20"
+              placeholder="Paste Netscape cookies.txt or raw cookie JSON..."
+            />
+            <Button
+              variant="outline"
+              disabled={busyStep !== ""}
+              className="w-full"
+              onClick={() =>
+                cookies.trim()
+                  ? void runAction("cookies", "/api/social/import_cookies", { cookies_raw: cookies.trim() })
+                  : toast.error("Paste cookie data first.")
+              }
+            >
+              Import Cookies
+            </Button>
+          </div>
+        </details>
       </DialogContent>
     </Dialog>
   );
@@ -331,9 +480,10 @@ export default function App() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [socialOpen, setSocialOpen] = useState(false);
   const [socialPlatform, setSocialPlatform] = useState<"youtube" | "instagram">("youtube");
+  const [social, setSocial] = useState<AnyRecord>({});
   const [hudSfx, setHudSfx] = useState(() => localStorage.getItem("viceclip:hud-sfx") !== "off");
   const [employeeOnline, setEmployeeOnline] = useState(false);
-  const [cuttingSource, setCuttingSource] = useState("");
+  const [cuttingJob, setCuttingJob] = useState<CuttingJobState>(loadInitialCuttingJob);
   const [operativeMode, setOperativeMode] = useState<"lucia" | "jason">(() => {
     const saved = localStorage.getItem("viceclip:operative");
     return saved === "jason" ? "jason" : "lucia";
@@ -349,6 +499,103 @@ export default function App() {
   }, [hudSfx]);
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem(CUTTING_JOB_STORAGE_KEY, JSON.stringify(cuttingJob));
+    } catch {
+      // Ignore sessionStorage quota issues
+    }
+  }, [cuttingJob]);
+
+  const loadSocialStatus = useCallback(async () => {
+    try {
+      const res = await api("/api/social/status");
+      if (res) setSocial((res as AnyRecord) || {});
+    } catch {
+      // Ignore transient errors
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSocialStatus();
+    const handler = () => void loadSocialStatus();
+    window.addEventListener("viceclip:social-refresh", handler);
+    return () => window.removeEventListener("viceclip:social-refresh", handler);
+  }, [loadSocialStatus]);
+
+  const syncCuttingJobFromBackend = useCallback(async () => {
+    try {
+      const value = await api("/api/jobs");
+      const jobs = rows(value, ["jobs"]) as EditJob[];
+      if (!jobs.length) return;
+
+      setCuttingJob((prev) => {
+        let matched: EditJob | undefined;
+        if (prev.jobId) {
+          matched = jobs.find((item) => String(item.id || item.job_id || "") === prev.jobId);
+        } else {
+          matched = jobs.find(
+            (item) =>
+              (item as AnyRecord).type === "cutting_room" &&
+              (item.status === "running" || item.status === "queued")
+          );
+        }
+        if (!matched) return prev;
+
+        const nextStatus = String(matched.status || prev.status || "running");
+        const backendProg = typeof matched.progress === "number" ? matched.progress : prev.progress;
+        const nextProgress =
+          nextStatus === "running" || nextStatus === "queued"
+            ? Math.max(prev.progress, backendProg)
+            : nextStatus === "completed"
+              ? 100
+              : backendProg;
+
+        const output = matched.output_video_url || matched.rendered_video_url || matched.video_url || prev.previewUrl;
+        const sub = matched.subtitle || matched.subtitles || prev.subtitle;
+        const msg = String(matched.message || prev.message || "");
+        const srcFromMeta = String((matched.metadata as AnyRecord | undefined)?.source || "");
+        const nextSource = prev.sourceUrl || srcFromMeta;
+        const nextJobId = String(matched.id || matched.job_id || prev.jobId);
+        const nextClipId = String(matched.clip_id || prev.clipId || "");
+
+        const justCompleted = prev.status !== "completed" && nextStatus === "completed";
+        if (prev.status !== "failed" && nextStatus === "failed") {
+          toast.error(String(matched.error || matched.message || "Cutting Room render failed"));
+        }
+
+        return {
+          ...prev,
+          jobId: nextJobId,
+          clipId: nextClipId,
+          status: nextStatus,
+          progress: nextProgress,
+          stage: String(matched.stage || msg || prev.stage),
+          message: msg,
+          sourceUrl: nextSource,
+          previewUrl: output || "",
+          subtitle: sub || "",
+          missionOpen: justCompleted ? true : prev.missionOpen,
+        };
+      });
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, []);
+
+  useEffect(() => {
+    void syncCuttingJobFromBackend();
+  }, [syncCuttingJobFromBackend]);
+
+  useEffect(() => {
+    const isActive =
+      Boolean(cuttingJob.jobId) &&
+      (cuttingJob.status === "running" || cuttingJob.status === "queued");
+    if (!isActive) return;
+    const timer = window.setInterval(() => void syncCuttingJobFromBackend(), 2500);
+    return () => window.clearInterval(timer);
+  }, [cuttingJob.jobId, cuttingJob.status, syncCuttingJobFromBackend]);
+
+  useEffect(() => {
     const loadTelemetry = async () => {
       const results = await Promise.allSettled([api("/api/employee/status"), api("/api/logs")]);
       if (results[0].status === "fulfilled" && results[0].value) {
@@ -362,9 +609,64 @@ export default function App() {
       }
     };
     void loadTelemetry();
-    const timer = window.setInterval(() => void loadTelemetry(), 5000);
+    const timer = window.setInterval(() => void loadTelemetry(), 3000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const startCuttingJob = async (params: {
+    url: string;
+    preset: string;
+    aspect_ratio: string;
+    renderer: "remotion" | "ffmpeg";
+    max_clips: number;
+    bgm: boolean;
+    sfx: boolean;
+    archetype: string;
+  }) => {
+    await safeAction(async () => {
+      const result = (await api("/api/cutting_room/start", {
+        method: "POST",
+        body: JSON.stringify(params),
+      })) as AnyRecord;
+
+      const nextJobId = String(result?.job_id || "");
+      const nextClipId = String(result?.clip_id || "");
+      const nextProg = Number(result?.progress ?? 5);
+      const nextStatus = String(result?.status || "running");
+      const deduplicated = Boolean(result?.deduplicated);
+
+      setCuttingJob((prev) => ({
+        jobId: nextJobId,
+        clipId: nextClipId,
+        status: nextStatus,
+        progress: deduplicated && prev.jobId === nextJobId ? Math.max(prev.progress, nextProg) : nextProg,
+        stage: String(result?.message || "Queued Cutting Room job..."),
+        message: String(result?.message || "Cutting Room job started..."),
+        sourceUrl: params.url,
+        previewUrl: "",
+        subtitle: prev.jobId === nextJobId ? prev.subtitle : "",
+        missionOpen: false,
+      }));
+      toast.success(deduplicated ? "Reattached to active Cutting Room job" : "Cutting room job started");
+    }, "Cutting room could not start");
+  };
+
+  const cancelCuttingJob = async (jobId: string) => {
+    if (!jobId) return;
+    await safeAction(async () => {
+      await api(`/api/cutting_room/cancel/${encodeURIComponent(jobId)}`, {
+        method: "POST",
+        body: JSON.stringify({ job_id: jobId }),
+      });
+      setCuttingJob((prev) => ({
+        ...prev,
+        status: "cancelled",
+        message: "Job cancelled by user.",
+        stage: "Cancelled",
+      }));
+      toast.info("Cutting Room job cancelled");
+    }, "Could not cancel job");
+  };
 
   const filteredLogs = useMemo(() => {
     if (logLevel === "ALL") return logs;
@@ -379,16 +681,34 @@ export default function App() {
   };
 
   const handleSendToCuttingRoom = (sourceUrl: string, label?: string) => {
-    setCuttingSource(sourceUrl);
+    setCuttingJob((prev) => ({
+      ...prev,
+      sourceUrl,
+    }));
     setView("cutting");
-    toast.success(`Loaded ${label || "captured clip"} in Cutting Room`);
+    toast.success(`Loaded ${label || "live stream"} in Cutting Room`);
   };
 
   const screen = {
-    radar: <RadarView />,
+    radar: <RadarView onSendToCuttingRoom={handleSendToCuttingRoom} />,
     air: <OnAirView onSendToCuttingRoom={handleSendToCuttingRoom} />,
-    cutting: <CuttingView initialSourceUrl={cuttingSource} />,
-    trendy: <TrendyView />,
+    cutting: (
+      <CuttingView
+        cuttingJob={cuttingJob}
+        onSourceChange={(url) =>
+          setCuttingJob((prev) => ({ ...prev, sourceUrl: url }))
+        }
+        onSubtitleChange={(subtitle) =>
+          setCuttingJob((prev) => ({ ...prev, subtitle }))
+        }
+        onStartJob={startCuttingJob}
+        onCancelJob={cancelCuttingJob}
+        onDismissMission={() =>
+          setCuttingJob((prev) => ({ ...prev, missionOpen: false }))
+        }
+      />
+    ),
+    trendy: <TrendyView openSocial={openSocial} />,
     agents: (
       <AgentsView
         operativeMode={operativeMode}
@@ -416,6 +736,7 @@ export default function App() {
         setView={setView}
         openSocial={openSocial}
         operativeMode={operativeMode}
+        social={social}
       />
 
       <main className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden bg-app/90">
@@ -519,7 +840,12 @@ export default function App() {
         </footer>
       </main>
 
-      <SocialConnector open={socialOpen} platform={socialPlatform} onOpenChange={setSocialOpen} />
+      <SocialConnector
+        open={socialOpen}
+        platform={socialPlatform}
+        social={social}
+        onOpenChange={setSocialOpen}
+      />
     </div>
   );
 }
