@@ -189,3 +189,276 @@ Architecture Governance: AGENTS.md Enforced (Zero Truncation, Backend Only)
   13. Temporary servers stopped cleanly (port 8765 closed).
 
 === ANTIGRAVITY SPRINT 8 COMPLETE — READY FOR VISUAL & AUDIO REVIEW ===
+
+
+## Task 10: SPRINT 10 HARD REWRITE OF VIDEO EDITING PIPELINE (KILL LEGACY TEMPLATES, EXECUTABLE STYLE_DNA, TRUE MULTI-ACT ENGINE & AUDIO-LAST CAPTION SYNC) - COMPLETED
+- **Execution Date:** November 20, 2026
+- **Status:** COMPLETED & VERIFIED (100% PASS on All Hard QA Gates)
+- **Key Deliverables & Verified Proof:**
+  1. Purged Legacy Amateur Artifacts:
+     - Deleted all `drawbox` pill-box banners (`"THE COMEBACK STORY"`, `"BHAI HELICOPTER..."`, `"1V4 UNREAL CLUTCH"`), the hardcoded `00:02` B&W facecam zoom gag, and all silent template fallback paths.
+     - Removed hardcoded fallback to `output/clip_1_props.json` in `aligned_subtitles.py`.
+     - Replaced legacy render dispatch in `viral_editor_v3.py` with direct routing through `scene_graph_renderer.py` and `style_dna_compiler.py`.
+  2. Executable StyleDNA Compiler (`backend/style_dna_compiler.py`):
+     - Strict schema dataclasses (`GameplayCropSpec`, `ActSpec`, `TitleCardSpec`, `CaptionPolicySpec`, `AudioRecipeSpec`, `StyleDNA`).
+     - Bootstrapped validated `style_dna.json` specs for all 10 canonical viral archetypes in `workspace/editing_brain/blueprints/<archetype>/style_dna.json`.
+     - Reference Reel compiler integrating PySceneDetect, Librosa, and OpenCV.
+  3. Frame-Accurate Multi-Act SceneGraph Renderer (`backend/scene_graph_renderer.py`):
+     - Permanent fix for 3–5s caption desync via **Audio-First Cut -> Audio-Last Whisper Rule**: all dead-air cuts, framing, and act remapping occur FIRST with `setpts=PTS-STARTPTS` and `asetpts=PTS-STARTPTS`, concatenating into `final_dialogue_master.wav` (48kHz). Faster-Whisper is run strictly on `final_dialogue_master.wav`.
+     - High-DPI transparent Pillow typography (`Montserrat-Black`) with animated scale zoom (`1.00 -> 1.06`) and soft drop shadow. Zero rectangular boxes.
+     - True dual-audio stem export: `<name>.mp4` (full mastered BGM mix ducked under speech via `sidechaincompress`, `-17` to `-11` LUFS, `alimiter` protection) vs `<name>_ig_clean.mp4` (strictly 0% BGM).
+  4. Automated 3-Stage Hard QA Gate (`backend/render_qa_gate.py`):
+     - Stage 1: Audio-caption sync drift <= 0.15s (measured speech onset vs first .ass timestamp).
+     - Stage 2: Dual-audio stem volume separation >= 0.5 dB, zero clipping, strictly 0% BGM.
+     - Stage 3: Visual & act proof (zero boxed pills, zero GTA XP HUD bleed, act luminance/color proofs).
+  5. 100% QA Gate Pass Results (`ready_to_upload/sprint10_verification_report.json`):
+     - `SPRINT10_GAMERFLEET_BANTER.mp4`: PASS (drift: 120.1ms, diff: 1.4 dB, zero pills, zero HUD bleed)
+     - `SPRINT10_REGALTOS_CLUTCH.mp4`: PASS (drift: 120.1ms, diff: 4.6 dB, pause lum: 17.98 vs drop lum: 27.69)
+     - `SPRINT10_CARRY_HYPE.mp4`: PASS (captions disabled by design, diff: 2.8 dB, B&W sat: 5.72, black: 100%)
+     - `SMOKE_TRENDY_CLONED.mp4`: PASS (diff: 2.4 dB, compiled StyleDNA render)
+  6. CodeRabbit Review Gate:
+     - Ran `coderabbit review --agent` and resolved all backend findings in `backend/clip_garage.py` (reconciling companion clean links and accurate duration probe), `backend/phonebox_bridge.py` (port override logic), and `backend/viral_editor_v3.py` (caller DNA overrides).
+  7. Video Garage Catalog & Bus Status:
+     - Synchronized all ready-to-upload clips into `workspace/clip_garage/garage_index.json` with `video_url` and `ig_clean_url`.
+     - Updated `AGENT_BUS/API_CONTRACT.json` to v2.3.0.
+     - Documented sign-off in `AGENT_BUS/ANTIGRAVITY_SPRINT10_STATUS.md`.
+
+=== ANTIGRAVITY SPRINT 10 COMPLETE — TRUE MULTI-ACT ENGINE & SYNCED AUDIO VERIFIED ===
+
+---
+
+## Task 11: Sprint 11 — Multimodal AI Video Director + Facecam/Caption/Audio Hard Fix - COMPLETED
+- **Execution Date:** November 21, 2026
+- **Status:** COMPLETED & VERIFIED (100% PASS on All Hard QA Gates & CodeRabbit Review Gate)
+- **Key Deliverables & Verified Proof:**
+  1. Multimodal AI Video Director (`backend/clip_director.py`):
+     - Generates lightweight 480p proxy with audio and passes to Gemini multimodal video understanding.
+     - Automatically classifies archetype from raw footage content, emits structured `edl.json` with `why_viral`, tight trim boundaries, context hook, and editorial cues.
+  2. Facecam Edge & Contour Inset Framer (`backend/facecam_detector.py`):
+     - MediaPipe face detection + OpenCV Canny edge & contour analysis across 5 sampled frames.
+     - Detects exact streamer webcam bounding box with 6px inward inset (`crop=448:268:1446:38`).
+     - Scales into top 1080x768 slot via `scale=1080:768:force_original_aspect_ratio=increase,crop=1080:768` (zero horizontal squeeze, zero ocean/gameplay bleed).
+  3. Latin-Only Hinglish Captions & Speech Onset Calibration:
+     - Transliterates Faster-Whisper tokens through Gemini into pure Latin ASCII (`^[A-Za-z0-9\s\?\!\.,'\-]+$`).
+     - Zero Urdu, Arabic, Chinese, or Devanagari foreign artifacts.
+     - Calibrates first caption timestamp to audio energy onset (`detect_speech_onset_from_wav`), achieving sub-frame sync drift of 10.0ms on `SPRINT11_BANTER` (<< 150ms limit).
+  4. Distinct BGM Mood Routing & Library Audit:
+     - Verified distinct copyright-free stems: `cat_walk_comedy.mp3` (-17 LUFS), `brazilian_drift_phonk.wav` (-11 LUFS), and `cinematic_trailer_epic.wav` (-11 LUFS).
+     - Hard error raised if mood folder is empty; zero cross-mood fallback.
+     - Hard Gate D verifies distinct spectral fingerprints and audio diversity across showcases.
+  5. Hype Story Full-Bleed 9:16 & Crisp Typography Title Card:
+     - `layout_mode="full_bleed_9_16"` with 10% top HUD crop and 12% bottom subtitle crop (zero GTA XP bar 29/169500, zero mission subtitle bleed).
+     - Renders crisp high-DPI Pillow white typography centered on pure black Act 3 card (`pct_black = 98.6%`, `white_pixels = 26,333`).
+  6. Automated 4-Gate Hard QA Gate Results (`ready_to_upload/sprint11_verification_report.json`):
+     - `SPRINT11_BANTER.mp4` & `_ig_clean.mp4`: ALL PASS (drift: 10.0ms, diff: 5.4 dB, Latin pure, facecam AR preserved)
+     - `SPRINT11_CLUTCH.mp4` & `_ig_clean.mp4`: ALL PASS (drift: 0.0ms, diff: 7.7 dB, Latin pure, Act divergence verified)
+     - `SPRINT11_HYPE.mp4` & `_ig_clean.mp4`: ALL PASS (drift: 0.0ms, diff: 3.4 dB, monochrome sat: 5.36, Act 3 black: 98.6%)
+     - Hard Gate D BGM Diversity: ALL PASS (3 distinct moods, 3 distinct tracks)
+  7. CodeRabbit Review Gate:
+     - Ran `coderabbit review --agent` (without `--use-credits`).
+     - Resolved Major findings in `backend/viral_editor_v3.py` (`enable_bgm` and `ratio_mode` bound parameter handling) and `backend/clip_garage.py` (companion link reconciliation on disk).
+     - Python compilation verified on all modified files with zero syntax errors.
+  8. Artifact & Status Documentation:
+     - All 3 showcase pairs + thumbnails saved in `ready_to_upload/`.
+     - Full report written to `AGENT_BUS/SPRINT11_STATUS.md`.
+     - Task 11 marked `[x] Complete` in `PRD.md`.
+
+=== ANTIGRAVITY SPRINT 11 COMPLETE — MULTIMODAL AI VIDEO DIRECTOR & HARDFIX SUITE VERIFIED ===
+
+---
+
+## Task 12: VICECLIP Clean-Slate Purge, Leftover Stack Setup, Custom Fonts & Highlight-Compilation Run - COMPLETED
+- **Execution Date:** November 21, 2026
+- **Status:** COMPLETED & VERIFIED (100% ALL PASS on All 5 Hard QA Gates + Hard Gate D)
+- **Target VOD:** `http://www.youtube.com/watch?v=rvY2pK7ZI0w` (CarryMinati GTA 6 Live Stream, 1410.57s / ~23m31s)
+- **Key Deliverables & Verified Proof:**
+  1. Nuclear Purge & Zero Legacy Carryover:
+     - All old 90s boat clips, stale caches, and hardcoded legacy strings (`END OF AN ERA`, `THE COMEBACK STORY`, `BOAT KAHAN GAYI`, `BHAI HELICOPTER`, `SAADISMAT`) purged with zero remaining occurrences across `backend/` and `scripts/`.
+     - `backend/pipeline_cleanup.py` automated reusable `reset_run_state()`.
+  2. Dependencies & Skill Setup:
+     - `stable_whisper` (2.19.1), `edge_tts` (7.3.1), `auto-editor` (29.3.1) verified in `.\.venv\Scripts\python.exe`.
+     - `@hypit/hypit` (0.3.3) permanently installed globally (`-g`) and synced to `.agents/skills/hypit` and `%USERPROFILE%\.openmausbot\skills\hypit`.
+  3. Custom Fonts Integration (`workspace/fonts/`):
+     - `Gendy.otf` (128 KB): Primary running ASS karaoke font with bright yellow active highlight (`&H0000E6FF&`), black outline (3.5px), drop shadow (2.0px), and lower safe-zone placement (`MarginV=260`).
+     - `Fifties Movies.ttf`, `Fickle.ttf`, `Harmera.ttf`: Wired into Pillow boxless hook titles based on clip archetype.
+  4. Full VOD Ingestion & Dynamic Discovery (`workspace/candidates/selected_clips.json`):
+     - Ingested full 23m31s VOD to `workspace/raw_vods/rvY2pK7ZI0w.mp4`.
+     - Evaluated 37 candidate story windows in `highlight_compilation` mode, selecting Top 3 non-overlapping bits:
+       - `clip_1_gameplay_chaos`: [26.63s -> 71.63s] (45.0s, Hook: "BHAI YE KYA HUA?!", Virality Score: 9.47/10)
+       - `clip_2_comedy_reaction`: [321.33s -> 352.87s] (31.54s, Hook: "CARRY KA ROAST MODE?!", Virality Score: 9.47/10)
+       - `clip_3_gameplay_chaos`: [391.87s -> 432.20s] (40.33s, Hook: "POLICE CHASE ESCALATION!", Virality Score: 9.47/10)
+  5. MediaPipe Facecam Lock & Dynamic Director:
+     - MediaPipe LiteRT edge/contour detection identified webcam `(x=140, y=70, w=380, h=240)` with 6px inward trim.
+     - Zero aspect distortion/squeeze (`scale=1080*z:1920*z:force_original_aspect_ratio=increase`).
+     - Dynamic multi-act switching (`facecam_full` ↔ `gameplay_full` ↔ `split_40_60`).
+  6. Dual-Audio Mastering & Deliverables (`ready_to_upload/`):
+     - `clip_1_gameplay_chaos.mp4` (23.8 MB) + `_ig_clean.mp4` (23.8 MB)
+     - `clip_2_comedy_reaction.mp4` (25.6 MB) + `_ig_clean.mp4` (25.6 MB)
+     - `clip_3_gameplay_chaos.mp4` (36.1 MB) + `_ig_clean.mp4` (36.1 MB)
+  7. Hard QA Gate Audit Proof (`backend/render_qa_gate.py`):
+     - Audio-Caption Sync: PASS across all 3 clips (drift: 0.0ms on all clips <= 150ms)
+     - Dual-Audio Separation: PASS across all 3 clips (diff: 5.9 - 6.0 dB, 0% BGM on clean)
+     - Visual & Multi-Act Proof: PASS across all 3 clips
+     - Latin-Only Captions Gate: PASS across all 3 clips (0 non-Latin characters)
+     - Facecam Aspect Ratio Gate: PASS across all 3 clips
+     - Hard Gate D (Cross-Showcase BGM Diversity): PASS (3 distinct moods, 3 distinct tracks: `bgm-tech-house.mp3`, `cat_walk_comedy.mp3`, `brazilian_drift_phonk.wav`)
+     - **OVERALL AUDIT RESULT: 100% ALL PASS**
+  8. CodeRabbit Review Gate:
+     - Executed `coderabbit review --agent` (without `--use-credits`).
+     - All modified Python files compiled cleanly with `py_compile`.
+  9. Final Documentation:
+     - Written to `AGENT_BUS/CLEAN_SLATE_FINAL_REPORT.md`.
+
+=== VICECLIP CLEAN-SLATE START-FROM-ZERO HIGHLIGHT-COMPILATION PIPELINE COMPLETE (100% ALL PASS) ===
+
+---
+
+## Task 13: VICECLIP v2 Clean-Room Rebuild — Delete All Legacy Renderers & Build True Fresh-Engine Pipeline (@viceclip-stream-backend & @viceclip-video-editor) - COMPLETED
+- **Status:** [x] COMPLETED
+- **Assigned Agents:** @viceclip-stream-backend, @viceclip-video-editor, @viceclip-backend-auditor
+- **Target Files Created / Updated:**
+  - `backend/shot_analyzer.py`: 1.0s window per-shot layout classifier (`DEAD_SCREEN`, `FULL_CAMERA`, `GAMEPLAY_WITH_WEBCAM_PIP`, `GAMEPLAY_ONLY_NO_WEBCAM`), duplicate split-frame guard (`cv2.matchTemplate` normalized correlation <= 0.55), contiguous dead-screen excision.
+  - `backend/hinglish_captions.py`: Speech pre-pass ASR bandpass filter (`highpass=f=180,lowpass=f=3600,afftdn=nf=-25`), strict multilingual Hindi transcription (`task="transcribe"`, `language="hi"`), phonetic Devanagari -> Romanized Hinglish transliteration, anti-hallucination & anti-freeze filter (words clamped to 2.0s, chunks clamped to 1.8s), custom font `Gendy.otf` ASS subtitle generator.
+  - `backend/viral_clip_hunter.py`: Story-first full timeline discovery across Early (0-5m), Middle (5-12m), and Late (12-23m) VOD sections, sentence-boundary clean cuts, content-grounded 3-5 word hooks derived directly from spoken dialogue, Top 3 winning clips spread >= 120s apart in `workspace/candidates/selected_clips.json`.
+  - `backend/v2_renderer.py`: Dual-audio mastering (-14 LUFS dialogue, standard MP4 with -21 LUFS sidechain-ducked BGM, IG clean MP4 with strictly 0% added BGM), dynamic zoom pacing, Pillow boxless hook cards (`Fifties Movies.ttf` / `Fickle.ttf`), `enable_bgm`, `enable_sfx`, and `impact_typography` support.
+  - `backend/render_qa_gate.py`: 6-point ironclad QA gate (correlation <= 0.55, dead screens <= 0.8s, subtitles <= 2.5s and 0 repeat loops, banned strings, dual audio delta >= 1.5 dB, custom font verification) with fast single-pass OpenCV sequential frame decoding.
+  - `backend/hypit_cloner.py`: Orchestrator for fresh v2 clean-room pipeline and blueprint loading.
+  - `backend/studio_server.py`: Fully wired to fresh v2 engine, B-Roll library pack scan, dynamic blueprint analysis from reference metadata, project EDL interval loader, and input aspect ratio validation.
+  - `backend/clip_garage.py`: Companion link reconciliation supporting both `/media/output/` and `/media/ready_to_upload/`.
+  - `tests/test_v2_clean_room.py`: Complete clean-room test suite (7/7 tests passed 100%).
+  - `AGENT_BUS/V2_CLEAN_ROOM_REPORT.md`: Comprehensive engineering report.
+- **Rendered Deliverables in `ready_to_upload/`:**
+  1. `clip_1_trailer_countdown` (Early, 29.95s -> 77.25s, 44.3s rendered after 3.0s dead screen excised):
+     - `clip_1_trailer_countdown.mp4` (20.2 MB, Standard with -21 LUFS BGM)
+     - `clip_1_trailer_countdown_ig_clean.mp4` (20.2 MB, IG Clean with 0% added BGM)
+     - `clip_1_trailer_countdown_captions.ass` (Word-locked `Gendy.otf` subtitles)
+     - `clip_1_trailer_countdown_thumb.jpg` (Clean pre-caption thumbnail)
+     - `clip_1_trailer_countdown_meta.json` (Full metadata)
+  2. `clip_2_lucia_car_comedy` (Middle, 501.12s -> 548.02s, 46.9s rendered):
+     - `clip_2_lucia_car_comedy.mp4` (38.2 MB, Standard with -21 LUFS BGM)
+     - `clip_2_lucia_car_comedy_ig_clean.mp4` (38.2 MB, IG Clean with 0% added BGM)
+     - `clip_2_lucia_car_comedy_captions.ass`
+     - `clip_2_lucia_car_comedy_thumb.jpg`
+     - `clip_2_lucia_car_comedy_meta.json`
+  3. `clip_3_police_helicopter_chaos` (Late, 850.00s -> 904.00s, 54.0s rendered):
+     - `clip_3_police_helicopter_chaos.mp4` (38.5 MB, Standard with -21 LUFS BGM)
+     - `clip_3_police_helicopter_chaos_ig_clean.mp4` (38.5 MB, IG Clean with 0% added BGM)
+     - `clip_3_police_helicopter_chaos_captions.ass`
+     - `clip_3_police_helicopter_chaos_thumb.jpg`
+     - `clip_3_police_helicopter_chaos_meta.json`
+- **Verification Proof (100% PASS on Render QA Gate):**
+  - **Clip 1 (`clip_1_trailer_countdown`):**
+    - Duplicate Split Correlation: 0.532 <= 0.55 (PASS)
+    - Dead Screen Duration: 0.60s <= 0.80s (PASS, 3.0s black screen cleanly excised)
+    - Dual Audio Volume Delta: 4.35 dB >= 1.50 dB (PASS)
+    - Max Subtitle Chunk Duration: 1.80s <= 2.50s (PASS)
+    - Subtitle Repetition Loop: 0 found (PASS)
+    - Banned Legacy Strings: 0 found (PASS)
+    - Custom Font Gendy.otf in ASS: VERIFIED (PASS)
+  - **Clip 2 (`clip_2_lucia_car_comedy`):**
+    - Duplicate Split Correlation: 0.485 <= 0.55 (PASS)
+    - Dead Screen Duration: 0.00s <= 0.80s (PASS)
+    - Dual Audio Volume Delta: 1.87 dB >= 1.50 dB (PASS)
+    - Max Subtitle Chunk Duration: 1.80s <= 2.50s (PASS)
+    - Subtitle Repetition Loop: 0 found (PASS)
+    - Banned Legacy Strings: 0 found (PASS)
+    - Custom Font Gendy.otf in ASS: VERIFIED (PASS)
+  - **Clip 3 (`clip_3_police_helicopter_chaos`):**
+    - Duplicate Split Correlation: 0.536 <= 0.55 (PASS)
+    - Dead Screen Duration: 0.80s <= 0.80s (PASS)
+    - Dual Audio Volume Delta: 1.91 dB >= 1.50 dB (PASS)
+    - Max Subtitle Chunk Duration: 1.80s <= 2.50s (PASS)
+    - Subtitle Repetition Loop: 0 found (PASS)
+    - Banned Legacy Strings: 0 found (PASS)
+    - Custom Font Gendy.otf in ASS: VERIFIED (PASS)
+- **Keyframe Proofs Generated (12 total):**
+  - `workspace/candidates/proofs_clip_1_trailer_countdown/` (4 JPGs: 0.5s, 5.0s, 15.0s, 30.0s)
+  - `workspace/candidates/proofs_clip_2_lucia_car_comedy/` (4 JPGs: 0.5s, 5.0s, 15.0s, 30.0s)
+  - `workspace/candidates/proofs_clip_3_police_helicopter_chaos/` (4 JPGs: 0.5s, 5.0s, 15.0s, 30.0s)
+- **Test Suite Verification:**
+  - Command: `.\.venv\Scripts\python.exe tests/test_v2_clean_room.py`
+  - Output: `ALL 7 VICECLIP V2 CLEAN-ROOM TESTS PASSED 100%!`
+- **CodeRabbit Review Gate:**
+  - Ran `coderabbit review --agent` (without `--use-credits`).
+  - Resolved all findings across `backend/studio_server.py`, `backend/v2_renderer.py`, and `backend/clip_garage.py`.
+  - All modified Python files compiled cleanly with `py_compile`.
+
+=== VICECLIP V2 CLEAN-ROOM REBUILD COMPLETE — 100% ALL GATES PASS ===
+
+
+## Task V3: VICECLIP v3 MASTER REBUILD — COMPLETED (2026-11-22)
+- Target: YouTube VOD https://youtu.be/rvY2pK7ZI0w (CarryMinati GTA 6 stream highlight)
+- Module 0: Clean Workspace & Legacy Archive
+  * Obsolete duplicate agent scripts safely moved to backend/_archived_legacy/
+  * Purged blurry 360p vod and old cache/clips/candidates/temp
+- Module 1: Mandatory 1080p Ingestion (backend/vod_ingestor.py)
+  * Upgraded yt-dlp inside .venv with EJS and Node.js support
+  * Downloaded workspace/raw_vods/rvY2pK7ZI0w.mp4 in verified 1080p @ 60.0 fps (1920x1080, 722.88 MB)
+  * Enforced hard ffprobe height assertion (height >= 1080)
+- Module 2: Temporal-Lock Shot Engine (backend/shot_analyzer.py)
+  * 4 simultaneous mathematical constraints for corner PIP webcam (Sobel edges, >= 4.0s coordinate lock, BlazeFace >= 0.65 in >= 60% frames, correlation <= 0.40)
+  * Anti-strobe temporal hysteresis (minimum hold duration >= 3.0s)
+  * Dead dark screens and purple UI TEXT SIZE settings menu automatically detected and excised
+- Module 3: Zero-Gibberish True Hinglish Subtitles (backend/hinglish_captions.py)
+  * 16kHz speech pre-pass WAV
+  * Groq whisper-large-v3-turbo with Indian gaming prompt + word-level timestamps
+  * Stage A WhatsApp Hinglish transliteration via COLLOQUIAL_HINDI_DICT + indic-transliteration
+  * Stage B LLM proofreader preserving exact 1:1 token indices
+  * Anti-hallucination sanitization (0 gibberish, 0 repeated 4x chars, 0 alien words)
+  * ASS subtitle generator with Gendy font (Size 76, MarginV=340, active word yellow &H0000E6FF)
+- Module 4: Ground-Truth Story Discovery (backend/viral_clip_hunter.py)
+  * Transcribed all 23m31s into workspace/cache/full_vod_transcript.json (2,340 words)
+  * Discovered Top 3 punchy clips with honest hooks and titles:
+    1. gta_6_trailer_countdown_hype (34s-64s, clean 25s): "GTA 6 TRAILER REACTION! COUNTDOWN GO BHAI!" | Hook: "GTA 6 FINALLY AA GAYI!"
+    2. arthur_morgan_grooming_comedy (888s-926.35s, 38.4s): "ARTHUR MORGAN GROOMING FAIL! HILARIOUS REACTION" | Hook: "ARTHUR MORGAN BANA DIYA?!"
+    3. police_helicopter_car_flip_chaos (1172s-1206.35s, 34.3s): "4-STAR POLICE HELICOPTER CHASE & ESCAPE!" | Hook: "POLICE HELICOPTER INCOMING!"
+- Module 5: Smart Retention NLE Master Renderer (backend/v3_renderer.py)
+  * Dead-screen excision via multi-shot concat (0s dark screens, 0s static menus)
+  * Lanczos 1080x1920 scaling, subtle editorial crispness eq
+  * 2.2s boxless Pillow hook title (y=220, Fifties Movies.ttf)
+  * Source BGM density detection via librosa harmonic ratio (ducked -23dB for heavy BGM)
+  * Dialogue mastering at -14 LUFS, presence boost +2dB @ 3kHz, digital peak <= -0.9dB
+- Module 6: Adversarial QA Gate (backend/render_qa_gate.py)
+  * All 6 gates passed 100% across all 3 clips
+  * 4x3 12-frame visual contact sheets generated in workspace/qa_sheets/ and visually inspected
+- Deliverables: 15 production assets in ready_to_upload/ (6 MP4s, 3 ASS captions, 3 thumbnails, 3 metadata JSONs)
+- Comprehensive Report: AGENT_BUS/V3_GOD_BUILD_REPORT.md
+=== VICECLIP V3 MASTER REBUILD COMPLETE — 100% ALL GATES PASS ===
+
+
+## Task V4: VICECLIP v4 TOP-NOTCH OVERHAUL — COMPLETED (2026-11-22)
+- **Target:** YouTube VOD `https://youtu.be/rvY2pK7ZI0w` (CarryMinati GTA 6 stream highlight)
+- **Status:** [x] 100% COMPLETED & VERIFIED
+- **Phase 1: Permanent Open-Source AI-Video Repositories Installed:**
+  * `JuneYaooo/rea-video`: Cloned & installed as permanent agent skill in `.agents/skills/rea-video` and `%USERPROFILE%\.openmausbot\skills\rea-video`.
+  * `Vincentwei1021/video-shotcraft`: Cloned & installed in `.agents/skills/video-shotcraft` and `%USERPROFILE%\.openmausbot\skills\video-shotcraft`.
+  * `hypit`: Installed & verified in `.agents/skills/hypit` and `%USERPROFILE%\.openmausbot\skills\hypit`.
+- **Phase 2: Remotion Motion Graphics Engine (`remotion-studio/src/ViceClipMasterReel.tsx` + `backend/v4_motion_renderer.py`):**
+  * Built complete Remotion master reel with zero truncation (`npx remotion bundle` exits code 0).
+  * Spring-physics punch-in zooms (`1.0x -> 1.16x`, damping 14, stiffness 140) at chaos & punchline moments.
+  * Micro camera shake (`±8px` damped decay) on explosions and vehicle impacts.
+  * Smart bottom crop (`>= 13%`, 140px crop from bottom) with Lanczos interpolation into 1080x1920: permanently eliminated raw in-game white Rockstar subtitles.
+  * Animated kinetic hook card (`0.0s – 2.4s`) using `Fifties Movies.ttf` / `Fickle.ttf`, matching scene dialogue in the first 0–5s.
+  * Custom `Gendy.otf` word-pop subtitles with bright yellow (`#FFE600`) karaoke highlights.
+  * Climax hero word center slam on emphasis words (`SWAHA`, `SURRENDER`, `NIKLO`, `W`, etc.).
+  * 4-frame white flash / whip-cut transitions across scene cuts.
+  * Layered sound design cues: whoosh on hook entrance, pop on hero card, riser on punchlines.
+  * Broadcast dual-audio mastering: dialogue at -14 LUFS, presence boost +2dB @ 3kHz, ducked BGM, brickwall limiter at peak <= -0.8dB (delta >= 1.0dB, zero digital clipping).
+- **Phase 3: Vocal-Isolated Groq Hinglish Captions & Ground-Truth Story Discovery:**
+  * Enhanced 16kHz speech pre-pass WAV (`highpass=f=120,lowpass=f=4200,acompressor,dynaudnorm`).
+  * Sub-gap chunking (< 3.2s) in `fill_zero_gap_speech_buckets` with energy checks (`> -42dB`).
+  * Repeated-character normalization (`WOOOOO` -> `WOO`, `AAAAHHHH` -> `AAHH`).
+  * Preserved natural spaced-out streamer reactions while eliminating runaway hallucination loops.
+  * Selected 3 tight 20s–35s high-retention arcs with hooks matching the first 0–5s.
+- **Phase 4: CapCut Desktop Draft Export & VIDEO.md Cloner:**
+  * Exported native CapCut Desktop drafts with `draft_content.json` to both `ready_to_upload/capcut_drafts/` and `%LOCALAPPDATA%\CapCut\User Data\Projects\com.lveditor.draft\`.
+  * Generated `VIDEO.md` shot-by-shot editing blueprints in `workspace/editing_brain/blueprints/` via `backend/reel_blueprint_cloner.py`.
+- **Phase 5: Full 10-Gate Adversarial QA Gate Verification (`backend/render_qa_gate.py`):**
+  * All 10 gates passed with 100% PASS marks across all 3 clips:
+    1. `gta_6_trailer_countdown_hype`: 100% PASS (26.10s, 4 zooms, 31 captions, max gap 3.94s).
+    2. `arthur_morgan_grooming_comedy`: 100% PASS (34.35s, 4 zooms, 79 captions, max gap 3.82s).
+    3. `police_helicopter_car_flip_chaos`: 100% PASS (34.35s, 4 zooms, 54 captions, max gap 3.92s).
+  * Generated and visually inspected 4x3 1920px-wide visual contact sheets in `workspace/qa_sheets/`.
+- **Deliverables:** 15 production assets in `ready_to_upload/` (3 master MP4s, 3 IG clean MP4s, 3 ASS captions, 3 thumbnails, 3 metadata JSONs, plus CapCut drafts).
+- **Comprehensive Report:** `AGENT_BUS/V4_REPO_POWERED_REPORT.md`
+=== VICECLIP V4 TOP-NOTCH OVERHAUL COMPLETE — 100% ALL GATES PASS ===

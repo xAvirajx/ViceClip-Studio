@@ -1,8 +1,8 @@
 import sys
 sys.path.insert(0, ".")
-from backend.editing_styles_v3 import PRESET_CONFIGS
+from backend.presets import PRESETS_CATALOG
 
-print(f"{'PRESET':22} | {'FRAMING':18} | {'CUT PACE':10} | {'COLOR GRADE':16} | {'FX STACK'}")
+print(f"{'PRESET':22} | {'CANVAS':18} | {'TRANSITION':12} | {'PRIMARY':10} | {'NAME'}")
 print("-" * 95)
-for pid, cfg in PRESET_CONFIGS.items():
-    print(f"{pid:22} | {cfg.framing_mode:18} | {cfg.cut_pace:10} | {cfg.color_grade_name:16} | {cfg.fx_stack}")
+for pid, cfg in PRESETS_CATALOG.items():
+    print(f"{pid:22} | {cfg.canvas_mode:18} | {cfg.transition_style:12} | {cfg.color_palette.primary:10} | {cfg.name}")

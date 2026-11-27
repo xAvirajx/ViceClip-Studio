@@ -105,7 +105,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8765/api/social/publish/{{ $json.clip_id }}",
+        "url": "http://127.0.0.1:8770/api/social/publish/{{ $json.clip_id }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -132,7 +132,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8765/api/social/publish/{{ $json.clip_id }}",
+        "url": "http://127.0.0.1:8770/api/social/publish/{{ $json.clip_id }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

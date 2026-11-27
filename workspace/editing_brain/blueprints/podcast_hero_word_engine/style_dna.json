@@ -1,0 +1,54 @@
+{
+  "archetype_id": "podcast_hero_word_engine",
+  "name": "Podcast Viral / Single Hero Word",
+  "creator_reference": "@PRVKHVR",
+  "layout_mode": "full_bleed_9_16",
+  "gameplay_crop": {
+    "zoom": 1.0,
+    "top_hud_crop_pct": 0.0,
+    "bottom_sub_crop_pct": 0.0
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_story_flow",
+      "duration_pct": 1.0,
+      "cut_interval_sec": 2.5,
+      "color_grade": "eq=contrast=1.08:brightness=0.02:saturation=1.06",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    }
+  ],
+  "title_cards": [],
+  "caption_policy": {
+    "enabled": true,
+    "mode": "hero_word_pop",
+    "fontsize": 82,
+    "margin_v": 420,
+    "highlight_color": "#FFE600",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 1
+  },
+  "audio_recipe": {
+    "bgm_mood": "podcast_lofi",
+    "bgm_target_lufs": -20.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "",
+  "target_presets": [
+    "podcast_viral",
+    "story_narration"
+  ],
+  "version": "4.0_sprint10"
+}

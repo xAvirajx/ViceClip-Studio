@@ -1,0 +1,66 @@
+{
+  "archetype_id": "travel_lyric_drop_engine",
+  "name": "Travel Lyric Drop",
+  "creator_reference": "@EUNNNND",
+  "layout_mode": "full_bleed_9_16",
+  "gameplay_crop": {
+    "zoom": 1.0,
+    "top_hud_crop_pct": 0.0,
+    "bottom_sub_crop_pct": 0.0
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_sunset_chords",
+      "duration_pct": 0.4,
+      "cut_interval_sec": 1.4,
+      "color_grade": "eq=contrast=1.12:brightness=0.04:saturation=1.24",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    },
+    {
+      "act_index": 2,
+      "name": "act2_lyric_beat_drop",
+      "duration_pct": 0.6,
+      "cut_interval_sec": 0.55,
+      "color_grade": "eq=contrast=1.20:brightness=0.06:saturation=1.38",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": true,
+      "overlay_type": "none",
+      "description": ""
+    }
+  ],
+  "title_cards": [],
+  "caption_policy": {
+    "enabled": true,
+    "mode": "handwritten_intro",
+    "fontsize": 62,
+    "margin_v": 260,
+    "highlight_color": "#FFB300",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 3
+  },
+  "audio_recipe": {
+    "bgm_mood": "travel_upbeat",
+    "bgm_target_lufs": -11.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "",
+  "target_presets": [
+    "vibrant_vlog",
+    "sunset_montage"
+  ],
+  "version": "4.0_sprint10"
+}

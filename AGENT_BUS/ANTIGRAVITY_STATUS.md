@@ -116,7 +116,7 @@
 ### 4. React Frontend Static Serving & CORS
 - **File:** `backend/studio_server.py`
 - **CORS:** Enabled `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS`, `Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Range`.
-- **Static & SPA Serving:** Automatically serves static assets from `frontend/dist/` on `http://127.0.0.1:8765`, falling back to `frontend/dist/index.html` for client-side routing.
+- **Static & SPA Serving:** Automatically serves static assets from `frontend/dist/` on `http://127.0.0.1:8770`, falling back to `frontend/dist/index.html` for client-side routing.
 
 ---
 

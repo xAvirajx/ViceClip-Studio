@@ -109,6 +109,23 @@ export interface RemotionInputProps {
   whoosh_sfx_src?: string;
   pop_sfx_src?: string;
   bg_music_volume?: number;
+  has_webcam?: boolean;
+  layout_mode?: string;
+  webcam_box?: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    safe_x: number;
+    safe_y: number;
+    safe_w: number;
+    safe_h: number;
+    frame_width: number;
+    frame_height: number;
+  } | null;
+  facecam_full_windows?: Array<{ start_sec: number; end_sec: number }>;
+  transition_frames?: number[];
+  crop_bottom_pct?: number;
   cold_open_tease_start?: number | null;
   cold_open_tease_end?: number | null;
   preset?: StudioPresetConfig;

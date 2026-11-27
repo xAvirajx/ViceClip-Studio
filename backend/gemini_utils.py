@@ -46,8 +46,8 @@ def background_heartbeat(status_text: str = "Active Gemini operation...", interv
         ticker.join(timeout=1.0)
 
 
-def get_gemini_client(api_key: Optional[str] = None, timeout_ms: int = 45000) -> Any:
-    """Returns a genai.Client with a strict socket timeout (default: 45s)."""
+def get_gemini_client(api_key: Optional[str] = None, timeout_ms: int = 30000) -> Any:
+    """Returns a genai.Client with a strict socket timeout (default: 30s)."""
     from google import genai
     from backend.config import GEMINI_API_KEY
     key = api_key or GEMINI_API_KEY
@@ -96,18 +96,16 @@ def generate_with_fallback(
     falls back cleanly through candidate models, and pings the ProcessSupervisor heartbeat.
 
     Default model chain:
-      1. GEMINI_MODEL (e.g. gemini-3.8-flash)
-      2. gemini-3.8-flash
-      3. gemini-3.5-flash-lite
+      1. GEMINI_MODEL (e.g. gemini-3-flash-preview)
+      2. gemini-3-flash-preview
+      3. gemini-3.1-flash-lite
       4. GEMINI_FALLBACK_MODEL
     """
     # Build unique ordered candidate models (strictly active models, no 404 models)
     default_candidates = [
         GEMINI_MODEL,
-        "gemini-3.8-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite",
         GEMINI_FALLBACK_MODEL,
     ]
     raw_models = candidate_models or default_candidates

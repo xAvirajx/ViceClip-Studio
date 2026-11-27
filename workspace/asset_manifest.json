@@ -1,0 +1,2289 @@
+{
+  "version": "2.0_clean_slate",
+  "fonts": {
+    "Fickle.ttf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Fickle.ttf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Fickle.ttf",
+      "filename": "Fickle.ttf",
+      "size_bytes": 13344,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        0,
+        -2,
+        1619,
+        37
+      ],
+      "role": "hook_comedy_roast"
+    },
+    "Fifties Movies.ttf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Fifties Movies.ttf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Fifties Movies.ttf",
+      "filename": "Fifties Movies.ttf",
+      "size_bytes": 31160,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        0,
+        -4,
+        1362,
+        33
+      ],
+      "role": "hook_action_hype"
+    },
+    "Gendy.otf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Gendy.otf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Gendy.otf",
+      "filename": "Gendy.otf",
+      "size_bytes": 128340,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        -1,
+        2,
+        1287,
+        36
+      ],
+      "role": "running_subtitles"
+    },
+    "Harmera.ttf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Harmera.ttf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\fonts\\Harmera.ttf",
+      "filename": "Harmera.ttf",
+      "size_bytes": 15420,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        0,
+        2,
+        532,
+        30
+      ],
+      "role": "hook_dramatic_cinematic"
+    },
+    "Anton-Regular.ttf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\fonts\\Anton-Regular.ttf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\fonts\\Anton-Regular.ttf",
+      "filename": "Anton-Regular.ttf",
+      "size_bytes": 170812,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        0,
+        9,
+        1114,
+        47
+      ],
+      "role": "compact_bold"
+    },
+    "Montserrat-Black.ttf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\fonts\\Montserrat-Black.ttf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\fonts\\Montserrat-Black.ttf",
+      "filename": "Montserrat-Black.ttf",
+      "size_bytes": 343296,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        -1,
+        5,
+        1607,
+        43
+      ],
+      "role": "headline_impact"
+    },
+    "Montserrat-ExtraBold.ttf": {
+      "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\fonts\\Montserrat-ExtraBold.ttf",
+      "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\fonts\\Montserrat-ExtraBold.ttf",
+      "filename": "Montserrat-ExtraBold.ttf",
+      "size_bytes": 344052,
+      "verified_glyphs": true,
+      "sample_bbox": [
+        -1,
+        6,
+        1579,
+        43
+      ],
+      "role": "fallback_bold"
+    }
+  },
+  "bgm": {
+    "comedy_banter": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\comedy_banter\\cat_walk_comedy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\comedy_banter\\cat_walk_comedy.mp3",
+        "filename": "cat_walk_comedy.mp3",
+        "duration_sec": 123.99,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 3969820
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\comedy_banter\\house_vibez_bouncy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\comedy_banter\\house_vibez_bouncy.mp3",
+        "filename": "house_vibez_bouncy.mp3",
+        "duration_sec": 111.46,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4458578
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\comedy_banter\\cat_walk_comedy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\comedy_banter\\cat_walk_comedy.mp3",
+        "filename": "cat_walk_comedy.mp3",
+        "duration_sec": 123.99,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 3969820
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\comedy_banter\\house_vibez_bouncy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\comedy_banter\\house_vibez_bouncy.mp3",
+        "filename": "house_vibez_bouncy.mp3",
+        "duration_sec": 111.46,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4458578
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme\\cat-walk.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme\\cat-walk.mp3",
+        "filename": "cat-walk.mp3",
+        "duration_sec": 123.99,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 3969820
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme\\house-vibez.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme\\house-vibez.mp3",
+        "filename": "house-vibez.mp3",
+        "duration_sec": 111.46,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4458578
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme\\meme_chaos_loop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme\\meme_chaos_loop.wav",
+        "filename": "meme_chaos_loop.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme_comedy\\cat_walk_comedy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme_comedy\\cat_walk_comedy.mp3",
+        "filename": "cat_walk_comedy.mp3",
+        "duration_sec": 123.99,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 3969820
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme_comedy\\house_vibez_bouncy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme_comedy\\house_vibez_bouncy.mp3",
+        "filename": "house_vibez_bouncy.mp3",
+        "duration_sec": 111.46,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4458578
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme_comedy\\meme_chaos_bounce.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\meme_comedy\\meme_chaos_bounce.wav",
+        "filename": "meme_chaos_bounce.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      }
+    ],
+    "hype_action": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\fast_electronic\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\fast_electronic\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\fast_electronic\\fast_electronic_beat.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\fast_electronic\\fast_electronic_beat.wav",
+        "filename": "fast_electronic_beat.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype\\hype_energy_beat.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype\\hype_energy_beat.wav",
+        "filename": "hype_energy_beat.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\dark_bass_drop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\dark_bass_drop.wav",
+        "filename": "dark_bass_drop.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\fast_trap_electronic.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\fast_trap_electronic.wav",
+        "filename": "fast_trap_electronic.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\hype_energy_trap.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\hype_energy_trap.wav",
+        "filename": "hype_energy_trap.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\tech_house_energy.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\hype_trap\\tech_house_energy.mp3",
+        "filename": "tech_house_energy.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\montage_hype\\burgundy_x_mercado.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\montage_hype\\burgundy_x_mercado.mp3",
+        "filename": "burgundy_x_mercado.mp3",
+        "duration_sec": 114.32,
+        "sample_rate": 48000,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4575566
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\montage_hype\\zambolino_adolescence.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\montage_hype\\zambolino_adolescence.mp3",
+        "filename": "zambolino_adolescence.mp3",
+        "duration_sec": 104.68,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4190184
+      }
+    ],
+    "cinematic_story": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\cinematic_story\\cinematic_trailer_epic.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\cinematic_story\\cinematic_trailer_epic.wav",
+        "filename": "cinematic_trailer_epic.wav",
+        "duration_sec": 48.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 4233678
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\cinematic_story\\cinematic_trailer_loop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\cinematic_story\\cinematic_trailer_loop.wav",
+        "filename": "cinematic_trailer_loop.wav",
+        "duration_sec": 24.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2116844
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic\\cinematic_trailer_loop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic\\cinematic_trailer_loop.wav",
+        "filename": "cinematic_trailer_loop.wav",
+        "duration_sec": 24.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2116844
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic\\whoosh-cinematic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic\\whoosh-cinematic.mp3",
+        "filename": "whoosh-cinematic.mp3",
+        "duration_sec": 5.54,
+        "sample_rate": 48000,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 177408
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_story\\cinematic_trailer_epic.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_story\\cinematic_trailer_epic.wav",
+        "filename": "cinematic_trailer_epic.wav",
+        "duration_sec": 48.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 4233678
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_story\\cinematic_trailer_loop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_story\\cinematic_trailer_loop.wav",
+        "filename": "cinematic_trailer_loop.wav",
+        "duration_sec": 24.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2116844
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_travel\\aesthetic_travel_horizon.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_travel\\aesthetic_travel_horizon.wav",
+        "filename": "aesthetic_travel_horizon.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_travel\\cinematic_chill_flow.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_travel\\cinematic_chill_flow.wav",
+        "filename": "cinematic_chill_flow.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_travel\\cinematic_trailer_epic.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\cinematic_travel\\cinematic_trailer_epic.wav",
+        "filename": "cinematic_trailer_epic.wav",
+        "duration_sec": 48.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 4233678
+      }
+    ],
+    "phonk_clutch": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\phonk_clutch\\brazilian_drift_phonk.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\phonk_clutch\\brazilian_drift_phonk.wav",
+        "filename": "brazilian_drift_phonk.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\phonk_clutch\\phonk_808_drift_master.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\bgm\\phonk_clutch\\phonk_808_drift_master.wav",
+        "filename": "phonk_808_drift_master.wav",
+        "duration_sec": 35.56,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3136078
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk\\phonk_808_drift_loop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk\\phonk_808_drift_loop.wav",
+        "filename": "phonk_808_drift_loop.wav",
+        "duration_sec": 7.11,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 627244
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk\\phonk_808_drift_master.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk\\phonk_808_drift_master.wav",
+        "filename": "phonk_808_drift_master.wav",
+        "duration_sec": 35.56,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3136078
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_clutch\\brazilian_drift_phonk.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_clutch\\brazilian_drift_phonk.wav",
+        "filename": "brazilian_drift_phonk.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_clutch\\phonk_808_drift_master.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_clutch\\phonk_808_drift_master.wav",
+        "filename": "phonk_808_drift_master.wav",
+        "duration_sec": 35.56,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3136078
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_drift\\brazilian_drift_phonk.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_drift\\brazilian_drift_phonk.wav",
+        "filename": "brazilian_drift_phonk.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_drift\\phonk_808_drift_master.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_drift\\phonk_808_drift_master.wav",
+        "filename": "phonk_808_drift_master.wav",
+        "duration_sec": 35.56,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3136078
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_drift\\sigma_night_drive.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\phonk_drift\\sigma_night_drive.wav",
+        "filename": "sigma_night_drive.wav",
+        "duration_sec": 48.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 4233644
+      }
+    ],
+    "chill_ambient": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_bass\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_bass\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_bass\\dark_bass_synth.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_bass\\dark_bass_synth.wav",
+        "filename": "dark_bass_synth.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_luxury\\burgundy_x_mercado.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_luxury\\burgundy_x_mercado.mp3",
+        "filename": "burgundy_x_mercado.mp3",
+        "duration_sec": 114.32,
+        "sample_rate": 48000,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4575566
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_luxury\\zambolino_adolescence.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\dark_luxury\\zambolino_adolescence.mp3",
+        "filename": "zambolino_adolescence.mp3",
+        "duration_sec": 104.68,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4190184
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\emotional_podcast\\burgundy_x_mercado.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\emotional_podcast\\burgundy_x_mercado.mp3",
+        "filename": "burgundy_x_mercado.mp3",
+        "duration_sec": 114.32,
+        "sample_rate": 48000,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4575566
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\emotional_podcast\\zambolino_adolescence.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\emotional_podcast\\zambolino_adolescence.mp3",
+        "filename": "zambolino_adolescence.mp3",
+        "duration_sec": 104.68,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4190184
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\founder_dark_hiphop\\burgundy_x_mercado.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\founder_dark_hiphop\\burgundy_x_mercado.mp3",
+        "filename": "burgundy_x_mercado.mp3",
+        "duration_sec": 114.32,
+        "sample_rate": 48000,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4575566
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\founder_dark_hiphop\\zambolino_adolescence.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\founder_dark_hiphop\\zambolino_adolescence.mp3",
+        "filename": "zambolino_adolescence.mp3",
+        "duration_sec": 104.68,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4190184
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\horror_drone\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\horror_drone\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\lofi_chill\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\lofi_chill\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\neon_synth\\house-vibez.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\neon_synth\\house-vibez.mp3",
+        "filename": "house-vibez.mp3",
+        "duration_sec": 111.46,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4458578
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_ambient\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_ambient\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\chill_sunset_lofi.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\chill_sunset_lofi.wav",
+        "filename": "chill_sunset_lofi.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\lofi_ambient_groove.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\lofi_ambient_groove.mp3",
+        "filename": "lofi_ambient_groove.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\midnight_study_lofi.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\midnight_study_lofi.wav",
+        "filename": "midnight_study_lofi.wav",
+        "duration_sec": 45.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 3969044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\subtle_groove_lofi.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\podcast_lofi\\subtle_groove_lofi.wav",
+        "filename": "subtle_groove_lofi.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\rock_rage\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\rock_rage\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\subtle_groove\\subtle_groove_loop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\subtle_groove\\subtle_groove_loop.wav",
+        "filename": "subtle_groove_loop.wav",
+        "duration_sec": 30.0,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 2646044
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\tactical_beat\\bgm-tech-house.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\tactical_beat\\bgm-tech-house.mp3",
+        "filename": "bgm-tech-house.mp3",
+        "duration_sec": 288.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9240540
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\travel_upbeat\\burgundy_x_mercado.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\travel_upbeat\\burgundy_x_mercado.mp3",
+        "filename": "burgundy_x_mercado.mp3",
+        "duration_sec": 114.32,
+        "sample_rate": 48000,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4575566
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\travel_upbeat\\zambolino_adolescence.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\bgm\\travel_upbeat\\zambolino_adolescence.mp3",
+        "filename": "zambolino_adolescence.mp3",
+        "duration_sec": 104.68,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4190184
+      }
+    ]
+  },
+  "sfx": {
+    "whoosh": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\whoosh.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\whoosh.wav",
+        "filename": "whoosh.wav",
+        "duration_sec": 3.11,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "pcm_s16le",
+        "size_bytes": 548942
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\whoosh-electric.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\whoosh-electric.mp3",
+        "filename": "whoosh-electric.mp3",
+        "duration_sec": 3.11,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 72010
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-deep-whoosh.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-deep-whoosh.mp3",
+        "filename": "impact-deep-whoosh.mp3",
+        "duration_sec": 4.06,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 115904
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-whoosh-powerful.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-whoosh-powerful.mp3",
+        "filename": "air-whoosh-powerful.mp3",
+        "duration_sec": 1.84,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 58983
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\swoosh-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\swoosh-quick.mp3",
+        "filename": "swoosh-quick.mp3",
+        "duration_sec": 0.78,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 27247
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\swoosh-slow.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\swoosh-slow.mp3",
+        "filename": "swoosh-slow.mp3",
+        "duration_sec": 5.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 168187
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\whoosh-big.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\whoosh-big.mp3",
+        "filename": "whoosh-big.mp3",
+        "duration_sec": 2.32,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 71724
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\whoosh-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\whoosh-fast.mp3",
+        "filename": "whoosh-fast.mp3",
+        "duration_sec": 1.76,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 57624
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\whoosh-swirl.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\whoosh-swirl.mp3",
+        "filename": "whoosh-swirl.mp3",
+        "duration_sec": 2.49,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 79754
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wind-swoosh-short.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wind-swoosh-short.mp3",
+        "filename": "wind-swoosh-short.mp3",
+        "duration_sec": 1.39,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 44058
+      }
+    ],
+    "pop": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\pop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\pop.wav",
+        "filename": "pop.wav",
+        "duration_sec": 1.11,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "pcm_s16le",
+        "size_bytes": 195350
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\pop-electric.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\pop-electric.mp3",
+        "filename": "pop-electric.mp3",
+        "duration_sec": 1.11,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 37423
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\pop.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\pop.mp3",
+        "filename": "pop.mp3",
+        "duration_sec": 0.48,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 15239
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-message-pop.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-message-pop.mp3",
+        "filename": "ui-message-pop.mp3",
+        "duration_sec": 1.06,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 13059
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-popup-dry.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-popup-dry.mp3",
+        "filename": "ui-popup-dry.mp3",
+        "duration_sec": 0.3,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 9706
+      }
+    ],
+    "vine_boom": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\bass_drop.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\bass_drop.wav",
+        "filename": "bass_drop.wav",
+        "duration_sec": 2.12,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 186702
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\vine_boom.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\vine_boom.wav",
+        "filename": "vine_boom.wav",
+        "duration_sec": 1.2,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 105918
+      }
+    ],
+    "riser": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\riser.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\riser.wav",
+        "filename": "riser.wav",
+        "duration_sec": 4.81,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "pcm_s16le",
+        "size_bytes": 848382
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\riser\\riser-cine.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\riser\\riser-cine.mp3",
+        "filename": "riser-cine.mp3",
+        "duration_sec": 4.81,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 145112
+      }
+    ],
+    "glitch": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\glitch.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\glitch.wav",
+        "filename": "glitch.wav",
+        "duration_sec": 1.07,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 94452
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\break-glitch-digital.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\break-glitch-digital.mp3",
+        "filename": "break-glitch-digital.mp3",
+        "duration_sec": 1.07,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 38314
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-electric-small.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-electric-small.mp3",
+        "filename": "glitch-electric-small.mp3",
+        "duration_sec": 1.02,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 36538
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-static-electric.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-static-electric.mp3",
+        "filename": "glitch-static-electric.mp3",
+        "duration_sec": 1.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 52196
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-static.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-static.mp3",
+        "filename": "glitch-static.mp3",
+        "duration_sec": 1.4,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 48177
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-virtual-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\glitch-virtual-quick.mp3",
+        "filename": "glitch-virtual-quick.mp3",
+        "duration_sec": 2.04,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 66497
+      }
+    ],
+    "impact": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\impact.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\impact.wav",
+        "filename": "impact.wav",
+        "duration_sec": 7.93,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "pcm_s16le",
+        "size_bytes": 1398794
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-hit-cine.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-hit-cine.mp3",
+        "filename": "glass-hit-cine.mp3",
+        "duration_sec": 4.72,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 145460
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\bass-hit-futuristic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\bass-hit-futuristic.mp3",
+        "filename": "bass-hit-futuristic.mp3",
+        "duration_sec": 2.75,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 73486
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\bass-hit-short.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\bass-hit-short.mp3",
+        "filename": "bass-hit-short.mp3",
+        "duration_sec": 1.1,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 36222
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\gravel-fall-hit.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\gravel-fall-hit.mp3",
+        "filename": "gravel-fall-hit.mp3",
+        "duration_sec": 1.23,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 43846
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\hit-blow.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\hit-blow.mp3",
+        "filename": "hit-blow.mp3",
+        "duration_sec": 0.59,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 16962
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\hit-fast-exciting.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\hit-fast-exciting.mp3",
+        "filename": "hit-fast-exciting.mp3",
+        "duration_sec": 2.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 58464
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\hit-weak.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\hit-weak.mp3",
+        "filename": "hit-weak.mp3",
+        "duration_sec": 0.59,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 12834
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-cine-big.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-cine-big.mp3",
+        "filename": "impact-cine-big.mp3",
+        "duration_sec": 7.93,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 225505
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-epic-trailer.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-epic-trailer.mp3",
+        "filename": "impact-epic-trailer.mp3",
+        "duration_sec": 4.87,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 154441
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-movie-epic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-movie-epic.mp3",
+        "filename": "impact-movie-epic.mp3",
+        "duration_sec": 5.14,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 161076
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-transition.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-transition.mp3",
+        "filename": "impact-transition.mp3",
+        "duration_sec": 4.87,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 154441
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-zoom-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\impact-zoom-quick.mp3",
+        "filename": "impact-zoom-quick.mp3",
+        "duration_sec": 1.22,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 39932
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\metal-spring-hit.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\metal-spring-hit.mp3",
+        "filename": "metal-spring-hit.mp3",
+        "duration_sec": 3.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 62622
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\stomp-apocalyptic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\impact\\stomp-apocalyptic.mp3",
+        "filename": "stomp-apocalyptic.mp3",
+        "duration_sec": 2.85,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 91755
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle-poof-hit.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle-poof-hit.mp3",
+        "filename": "sparkle-poof-hit.mp3",
+        "duration_sec": 3.19,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 83919
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\hitech-bleep.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\hitech-bleep.mp3",
+        "filename": "hitech-bleep.mp3",
+        "duration_sec": 0.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 20876
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-hit-hard.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-hit-hard.mp3",
+        "filename": "typewriter-hit-hard.mp3",
+        "duration_sec": 1.1,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 34769
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-hit-single.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-hit-single.mp3",
+        "filename": "typewriter-hit-single.mp3",
+        "duration_sec": 0.7,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 21398
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-hit-soft.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-hit-soft.mp3",
+        "filename": "typewriter-hit-soft.mp3",
+        "duration_sec": 0.53,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 15396
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\hitech-touch-magnet.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\hitech-touch-magnet.mp3",
+        "filename": "hitech-touch-magnet.mp3",
+        "duration_sec": 2.21,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 55004
+      }
+    ],
+    "laugh": [],
+    "camera": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-autofocus.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-autofocus.mp3",
+        "filename": "camera-autofocus.mp3",
+        "duration_sec": 9.59,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 313998
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-lens-shutter.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-lens-shutter.mp3",
+        "filename": "camera-lens-shutter.mp3",
+        "duration_sec": 1.42,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 47132
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-shutter-hard.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-shutter-hard.mp3",
+        "filename": "camera-shutter-hard.mp3",
+        "duration_sec": 0.63,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 18370
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-shutter-vintage.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\camera-shutter-vintage.mp3",
+        "filename": "camera-shutter-vintage.mp3",
+        "duration_sec": 1.16,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 30533
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\click-camera.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\click-camera.mp3",
+        "filename": "click-camera.mp3",
+        "duration_sec": 0.35,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 14406
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\ui-zoom-in.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\ui-zoom-in.mp3",
+        "filename": "ui-zoom-in.mp3",
+        "duration_sec": 0.66,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 19624
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\ui-zoom-out.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\ui-zoom-out.mp3",
+        "filename": "ui-zoom-out.mp3",
+        "duration_sec": 1.15,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 34864
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\zoom-air-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\zoom-air-fast.mp3",
+        "filename": "zoom-air-fast.mp3",
+        "duration_sec": 1.28,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 42071
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\zoom-futuristic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\zoom-futuristic.mp3",
+        "filename": "zoom-futuristic.mp3",
+        "duration_sec": 2.17,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 69422
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\zoom-swipe-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\camera\\zoom-swipe-fast.mp3",
+        "filename": "zoom-swipe-fast.mp3",
+        "duration_sec": 1.06,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 35650
+      }
+    ],
+    "transition": [
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\record_scratch.wav",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\workspace\\assets\\sfx\\record_scratch.wav",
+        "filename": "record_scratch.wav",
+        "duration_sec": 0.4,
+        "sample_rate": 44100,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "size_bytes": 35358
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\clock-knob-spin.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\clock-knob-spin.mp3",
+        "filename": "clock-knob-spin.mp3",
+        "duration_sec": 0.74,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 16437
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\clock-mech-retract.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\clock-mech-retract.mp3",
+        "filename": "clock-mech-retract.mp3",
+        "duration_sec": 1.37,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 45670
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\clock-tick-single.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\clock-tick-single.mp3",
+        "filename": "clock-tick-single.mp3",
+        "duration_sec": 0.85,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 20508
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\countdown-bleeps.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\counter\\countdown-bleeps.mp3",
+        "filename": "countdown-bleeps.mp3",
+        "duration_sec": 5.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 37984
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\crowd\\applause-rhythmic-loop.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\crowd\\applause-rhythmic-loop.mp3",
+        "filename": "applause-rhythmic-loop.mp3",
+        "duration_sec": 5.03,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 166404
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\crowd\\clap-single.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\crowd\\clap-single.mp3",
+        "filename": "clap-single.mp3",
+        "duration_sec": 0.2,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 3546
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\crowd\\heartbeat-single.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\crowd\\heartbeat-single.mp3",
+        "filename": "heartbeat-single.mp3",
+        "duration_sec": 1.1,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 36640
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\data-compute.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\data-compute.mp3",
+        "filename": "data-compute.mp3",
+        "duration_sec": 4.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 111072
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\data-load-os.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\data-load-os.mp3",
+        "filename": "data-load-os.mp3",
+        "duration_sec": 2.63,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 87792
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\data-scan.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\data-scan.mp3",
+        "filename": "data-scan.mp3",
+        "duration_sec": 2.03,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 71567
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\power-up-electronic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\power-up-electronic.mp3",
+        "filename": "power-up-electronic.mp3",
+        "duration_sec": 5.02,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 153553
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\power-up-static.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\power-up-static.mp3",
+        "filename": "power-up-static.mp3",
+        "duration_sec": 2.81,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 99854
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\static-electric-present.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\static-electric-present.mp3",
+        "filename": "static-electric-present.mp3",
+        "duration_sec": 3.99,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 128770
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\sweep-digital.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\data\\sweep-digital.mp3",
+        "filename": "sweep-digital.mp3",
+        "duration_sec": 1.13,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 38311
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\cassette-stretch.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\cassette-stretch.mp3",
+        "filename": "cassette-stretch.mp3",
+        "duration_sec": 2.69,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 71499
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\cassette-working.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\cassette-working.mp3",
+        "filename": "cassette-working.mp3",
+        "duration_sec": 2.73,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 65907
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\projector-spin-antique.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\projector-spin-antique.mp3",
+        "filename": "projector-spin-antique.mp3",
+        "duration_sec": 21.71,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 761771
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\reel-rewind.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\reel-rewind.mp3",
+        "filename": "reel-rewind.mp3",
+        "duration_sec": 3.82,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 123593
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\tape-rewind-cine.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\tape-rewind-cine.mp3",
+        "filename": "tape-rewind-cine.mp3",
+        "duration_sec": 4.39,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 135704
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\tape-rewind-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\tape-rewind-fast.mp3",
+        "filename": "tape-rewind-fast.mp3",
+        "duration_sec": 1.92,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 58975
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\vinyl-needle-drop.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\vinyl-needle-drop.mp3",
+        "filename": "vinyl-needle-drop.mp3",
+        "duration_sec": 0.33,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 12292
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\vinyl-scratch-small.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\film\\vinyl-scratch-small.mp3",
+        "filename": "vinyl-scratch-small.mp3",
+        "duration_sec": 1.2,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 37797
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\liquid-bubble.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\liquid-bubble.mp3",
+        "filename": "liquid-bubble.mp3",
+        "duration_sec": 1.05,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 36328
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\sand-swish.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\sand-swish.mp3",
+        "filename": "sand-swish.mp3",
+        "duration_sec": 1.91,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 62840
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\water-bubble.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\water-bubble.mp3",
+        "filename": "water-bubble.mp3",
+        "duration_sec": 0.42,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 12941
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\water-drop-cave.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\water-drop-cave.mp3",
+        "filename": "water-drop-cave.mp3",
+        "duration_sec": 2.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 62144
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\water-splash.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\fluid\\water-splash.mp3",
+        "filename": "water-splash.mp3",
+        "duration_sec": 1.48,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 52302
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-break-hammer.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-break-hammer.mp3",
+        "filename": "glass-break-hammer.mp3",
+        "duration_sec": 1.44,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 36584
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-debris-sweep.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-debris-sweep.mp3",
+        "filename": "glass-debris-sweep.mp3",
+        "duration_sec": 3.12,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 80791
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-plate-slide.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\glass\\glass-plate-slide.mp3",
+        "filename": "glass-plate-slide.mp3",
+        "duration_sec": 1.13,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 29486
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-aura.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-aura.mp3",
+        "filename": "light-aura.mp3",
+        "duration_sec": 5.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 174534
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-spell.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-spell.mp3",
+        "filename": "light-spell.mp3",
+        "duration_sec": 8.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 219196
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-sweep-magic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-sweep-magic.mp3",
+        "filename": "light-sweep-magic.mp3",
+        "duration_sec": 4.75,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 150006
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-transition-magic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\light-transition-magic.mp3",
+        "filename": "light-transition-magic.mp3",
+        "duration_sec": 5.06,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 158830
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\shimmer-sparkle-sweep.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\shimmer-sparkle-sweep.mp3",
+        "filename": "shimmer-sparkle-sweep.mp3",
+        "duration_sec": 3.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 94788
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle-touch.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle-touch.mp3",
+        "filename": "sparkle-touch.mp3",
+        "duration_sec": 2.33,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 73387
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle-wand.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle-wand.mp3",
+        "filename": "sparkle-wand.mp3",
+        "duration_sec": 2.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 77103
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\sparkle.mp3",
+        "filename": "sparkle.mp3",
+        "duration_sec": 4.55,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 143743
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\stardust-swish.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\light\\stardust-swish.mp3",
+        "filename": "stardust-swish.mp3",
+        "duration_sec": 4.8,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 150845
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\door-open-futuristic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\door-open-futuristic.mp3",
+        "filename": "door-open-futuristic.mp3",
+        "duration_sec": 2.05,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 34927
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\gear-lock-metallic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\gear-lock-metallic.mp3",
+        "filename": "gear-lock-metallic.mp3",
+        "duration_sec": 1.1,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 35603
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\lock-digital.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\lock-digital.mp3",
+        "filename": "lock-digital.mp3",
+        "duration_sec": 1.09,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 34035
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\lock-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\lock-quick.mp3",
+        "filename": "lock-quick.mp3",
+        "duration_sec": 1.13,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 37894
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\machine-activate-short.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\machine-activate-short.mp3",
+        "filename": "machine-activate-short.mp3",
+        "duration_sec": 2.71,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 77611
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\mech-robotic-futuristic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\mech-robotic-futuristic.mp3",
+        "filename": "mech-robotic-futuristic.mp3",
+        "duration_sec": 9.6,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 301687
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\mech-tech-movement.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\mech-tech-movement.mp3",
+        "filename": "mech-tech-movement.mp3",
+        "duration_sec": 2.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 73906
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\metal-drop-scifi-small.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\mech\\metal-drop-scifi-small.mp3",
+        "filename": "metal-drop-scifi-small.mp3",
+        "duration_sec": 5.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 45707
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-book-browse-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-book-browse-fast.mp3",
+        "filename": "paper-book-browse-fast.mp3",
+        "duration_sec": 9.28,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 306286
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-crumple-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-crumple-quick.mp3",
+        "filename": "paper-crumple-quick.mp3",
+        "duration_sec": 1.33,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 42178
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-move-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-move-quick.mp3",
+        "filename": "paper-move-quick.mp3",
+        "duration_sec": 0.9,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 31682
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-page-turn-big.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-page-turn-big.mp3",
+        "filename": "paper-page-turn-big.mp3",
+        "duration_sec": 0.83,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 30379
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-page-turn.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-page-turn.mp3",
+        "filename": "paper-page-turn.mp3",
+        "duration_sec": 0.45,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 18060
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-scissors-cut.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-scissors-cut.mp3",
+        "filename": "paper-scissors-cut.mp3",
+        "duration_sec": 2.94,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 60324
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-slice-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-slice-quick.mp3",
+        "filename": "paper-slice-quick.mp3",
+        "duration_sec": 0.35,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 13962
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-slide.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-slide.mp3",
+        "filename": "paper-slide.mp3",
+        "duration_sec": 1.09,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 37161
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-staple.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-staple.mp3",
+        "filename": "paper-staple.mp3",
+        "duration_sec": 1.15,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 10006
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-wind-blow.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\paper\\paper-wind-blow.mp3",
+        "filename": "paper-wind-blow.mp3",
+        "duration_sec": 5.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 171205
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\scifi-click.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\scifi-click.mp3",
+        "filename": "scifi-click.mp3",
+        "duration_sec": 0.7,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 20354
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\scifi-computer-ambience.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\scifi-computer-ambience.mp3",
+        "filename": "scifi-computer-ambience.mp3",
+        "duration_sec": 23.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 776699
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\space-intro-futuristic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\space-intro-futuristic.mp3",
+        "filename": "space-intro-futuristic.mp3",
+        "duration_sec": 8.06,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 217447
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\tech-hum-futuristic.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\scifi\\tech-hum-futuristic.mp3",
+        "filename": "tech-hum-futuristic.mp3",
+        "duration_sec": 6.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 156614
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\chalk-line.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\chalk-line.mp3",
+        "filename": "chalk-line.mp3",
+        "duration_sec": 1.07,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 36013
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\keyboard.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\keyboard.mp3",
+        "filename": "keyboard.mp3",
+        "duration_sec": 19.63,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 513831
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\marker-pen-line.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\marker-pen-line.mp3",
+        "filename": "marker-pen-line.mp3",
+        "duration_sec": 1.24,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 39045
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\pen-click-twice.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\pen-click-twice.mp3",
+        "filename": "pen-click-twice.mp3",
+        "duration_sec": 1.58,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 20965
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\pen-write-paper.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\pen-write-paper.mp3",
+        "filename": "pen-write-paper.mp3",
+        "duration_sec": 1.47,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 46147
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\pencil-write-short.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\pencil-write-short.mp3",
+        "filename": "pencil-write-short.mp3",
+        "duration_sec": 0.92,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 25257
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-digital.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-digital.mp3",
+        "filename": "typewriter-digital.mp3",
+        "duration_sec": 1.85,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 65353
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-return-bell.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\typewriter-return-bell.mp3",
+        "filename": "typewriter-return-bell.mp3",
+        "duration_sec": 1.79,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 56060
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\write-blackboard.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\write-blackboard.mp3",
+        "filename": "write-blackboard.mp3",
+        "duration_sec": 13.95,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 444912
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\write-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\text\\write-fast.mp3",
+        "filename": "write-fast.mp3",
+        "duration_sec": 0.79,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 21606
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-woosh-deep.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-woosh-deep.mp3",
+        "filename": "air-woosh-deep.mp3",
+        "duration_sec": 2.98,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 92185
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-woosh-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-woosh-quick.mp3",
+        "filename": "air-woosh-quick.mp3",
+        "duration_sec": 1.51,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 48543
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-zoom-vacuum.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\air-zoom-vacuum.mp3",
+        "filename": "air-zoom-vacuum.mp3",
+        "duration_sec": 1.27,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 41082
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-fast-small.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-fast-small.mp3",
+        "filename": "sweep-fast-small.mp3",
+        "duration_sec": 0.78,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 27247
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-fast.mp3",
+        "filename": "sweep-fast.mp3",
+        "duration_sec": 1.92,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 61800
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-metal-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-metal-quick.mp3",
+        "filename": "sweep-metal-quick.mp3",
+        "duration_sec": 1.72,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 51881
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-scifi-fast.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-scifi-fast.mp3",
+        "filename": "sweep-scifi-fast.mp3",
+        "duration_sec": 1.21,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 28596
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-short.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\sweep-short.mp3",
+        "filename": "sweep-short.mp3",
+        "duration_sec": 0.61,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 18057
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-snap.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-snap.mp3",
+        "filename": "transition-snap.mp3",
+        "duration_sec": 0.57,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 19051
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-soft.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-soft.mp3",
+        "filename": "transition-soft.mp3",
+        "duration_sec": 1.27,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 41082
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-tech-slide.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-tech-slide.mp3",
+        "filename": "transition-tech-slide.mp3",
+        "duration_sec": 1.65,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 26239
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-tech.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\transition-tech.mp3",
+        "filename": "transition-tech.mp3",
+        "duration_sec": 3.12,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 94273
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\warp-slide.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\warp-slide.mp3",
+        "filename": "warp-slide.mp3",
+        "duration_sec": 2.12,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 49839
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wind-pass-vibrate.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wind-pass-vibrate.mp3",
+        "filename": "wind-pass-vibrate.mp3",
+        "duration_sec": 5.02,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 183320
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wind-woosh-throw.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wind-woosh-throw.mp3",
+        "filename": "wind-woosh-throw.mp3",
+        "duration_sec": 0.96,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 28497
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wing-flutter.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\transition\\wing-flutter.mp3",
+        "filename": "wing-flutter.mp3",
+        "duration_sec": 5.65,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 133978
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\chime-crystal.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\chime-crystal.mp3",
+        "filename": "chime-crystal.mp3",
+        "duration_sec": 2.0,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 52451
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\switch-click-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\switch-click-quick.mp3",
+        "filename": "switch-click-quick.mp3",
+        "duration_sec": 1.04,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 35439
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\switch-light.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\switch-light.mp3",
+        "filename": "switch-light.mp3",
+        "duration_sec": 0.17,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 6054
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\switch-tap.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\switch-tap.mp3",
+        "filename": "switch-tap.mp3",
+        "duration_sec": 1.11,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 35811
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-click-tone.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-click-tone.mp3",
+        "filename": "ui-click-tone.mp3",
+        "duration_sec": 0.2,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 8455
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-confirm-bleep.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-confirm-bleep.mp3",
+        "filename": "ui-confirm-bleep.mp3",
+        "duration_sec": 0.61,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 17953
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-confirm-tone.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-confirm-tone.mp3",
+        "filename": "ui-confirm-tone.mp3",
+        "duration_sec": 1.3,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 43636
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-notify-tech.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-notify-tech.mp3",
+        "filename": "ui-notify-tech.mp3",
+        "duration_sec": 2.08,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 67229
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-option-select.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-option-select.mp3",
+        "filename": "ui-option-select.mp3",
+        "duration_sec": 1.55,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 51255
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-select-click.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-select-click.mp3",
+        "filename": "ui-select-click.mp3",
+        "duration_sec": 1.1,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 35602
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-select-modern.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-select-modern.mp3",
+        "filename": "ui-select-modern.mp3",
+        "duration_sec": 0.5,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 4742
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-success-soft.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-success-soft.mp3",
+        "filename": "ui-success-soft.mp3",
+        "duration_sec": 1.62,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 53759
+      },
+      {
+        "path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-tone-quick.mp3",
+        "relative_path": "C:\\Users\\hp\\Desktop\\Clipping\\Clipping tools\\Edit-Kit\\skills\\video-shotcraft\\assets\\audio\\sfx\\ui\\ui-tone-quick.mp3",
+        "filename": "ui-tone-quick.mp3",
+        "duration_sec": 1.29,
+        "sample_rate": 44100,
+        "channels": 2,
+        "codec": "mp3",
+        "size_bytes": 43375
+      }
+    ]
+  },
+  "summary": {
+    "total_fonts": 7,
+    "total_bgm_tracks": 58,
+    "total_sfx_tracks": 157
+  }
+}

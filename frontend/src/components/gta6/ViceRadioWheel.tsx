@@ -8,7 +8,7 @@ export interface RadioChannel {
 }
 
 const defaultChannels: RadioChannel[] = [
-  { id: "off", label: "IG Native", accent: "gold" },
+  { id: "off", label: "IG NATIVE AUDIO [NO BGM]", accent: "gold" },
   { id: "phonk", label: "VICE PHONK FM", accent: "pink" },
   { id: "banter", label: "BANTER 98.4", accent: "cyan" },
   { id: "chill", label: "OCEAN BEACH CHILL", accent: "cyan" },
@@ -48,12 +48,12 @@ export function ViceRadioWheel({ value, onChange, channels = defaultChannels }: 
       return;
     }
     const moodMap: Record<string, string> = {
-      phonk: "phonk_drift",
-      banter: "meme_comedy",
-      chill: "cinematic_travel",
+      phonk: "phonk_clutch",
+      banter: "comedy_banter",
+      chill: "travel_upbeat",
       luxury: "dark_luxury",
-      founder: "hype_trap",
-      cinematic: "cinematic_travel",
+      founder: "founder_dark_hiphop",
+      cinematic: "cinematic_story",
     };
     const station = library.find((item) => String(item.mood) === moodMap[channel.id])
       ?? library.find((item) => String(item.display_name).toLowerCase().includes(channel.label.toLowerCase().split(" ")[0]));
@@ -111,6 +111,7 @@ export function ViceRadioWheel({ value, onChange, channels = defaultChannels }: 
           );
         })}
       </div>
+      <p className="mt-3 min-h-4 text-center font-mono text-[9px] uppercase text-cyan">{nowPlaying ? `Now playing // ${nowPlaying}` : activeChannel.id === "off" ? "Native IG audio // No baked BGM" : library.length ? "Live library // Select station" : "Music library unavailable"}</p>
     </div>
   );
 }

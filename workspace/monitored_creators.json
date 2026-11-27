@@ -29,8 +29,9 @@
     "avatar_url": "",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "carryminati",
@@ -62,8 +63,9 @@
     "avatar_url": "",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "techno gamerz",
@@ -95,8 +97,9 @@
     "avatar_url": "",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "snax gaming",
@@ -105,9 +108,9 @@
     "slug": "snax gaming",
     "platform": "youtube",
     "is_live": true,
-    "status": "live",
+    "status": "offline",
     "viewers": 7844,
-    "viewer_count": 7844,
+    "viewer_count": 0,
     "game": "GTA 6 DAY 1:THE VICE CITY TAKEOVER 2026-11-19 19:37",
     "game_name": "GTA 6 DAY 1:THE VICE CITY TAKEOVER 2026-11-19 19:37",
     "stream_title": "GTA 6 DAY 1:THE VICE CITY TAKEOVER 2026-11-19 19:37",
@@ -132,8 +135,9 @@
     "avatar_url": "",
     "thumbnail": "https://i.ytimg.com/vi/r2QOiY4PK_0/maxresdefault.jpg",
     "url": "https://www.youtube.com/watch?v=r2QOiY4PK_0",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "kai cenat",
@@ -142,9 +146,9 @@
     "slug": "kai cenat",
     "platform": "youtube",
     "is_live": true,
-    "status": "live",
+    "status": "offline",
     "viewers": 38054,
-    "viewer_count": 38054,
+    "viewer_count": 0,
     "game": "PLAYING GTA 6 FOR THE FIRST TIME (PART 3) 2026-11-19 19:37",
     "game_name": "PLAYING GTA 6 FOR THE FIRST TIME (PART 3) 2026-11-19 19:37",
     "stream_title": "PLAYING GTA 6 FOR THE FIRST TIME (PART 3) 2026-11-19 19:37",
@@ -169,8 +173,9 @@
     "avatar_url": "",
     "thumbnail": "https://i.ytimg.com/vi/5tdj53ioJ-c/maxresdefault.jpg",
     "url": "https://www.youtube.com/watch?v=5tdj53ioJ-c",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "ishowspeed",
@@ -179,9 +184,9 @@
     "slug": "ishowspeed",
     "platform": "youtube",
     "is_live": true,
-    "status": "live",
+    "status": "offline",
     "viewers": 184841,
-    "viewer_count": 184841,
+    "viewer_count": 0,
     "game": "🔴PLAYING GTA 6 RIGHT NOW GET IN HERE! 2026-11-19 19:37",
     "game_name": "🔴PLAYING GTA 6 RIGHT NOW GET IN HERE! 2026-11-19 19:37",
     "stream_title": "🔴PLAYING GTA 6 RIGHT NOW GET IN HERE! 2026-11-19 19:37",
@@ -206,8 +211,9 @@
     "avatar_url": "",
     "thumbnail": "https://i.ytimg.com/vi/hwSg39yIBGU/maxresdefault.jpg",
     "url": "https://www.youtube.com/watch?v=hwSg39yIBGU",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "jynxzi",
@@ -239,8 +245,9 @@
     "avatar_url": "",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "marlon",
@@ -249,9 +256,9 @@
     "slug": "marlon",
     "platform": "youtube",
     "is_live": true,
-    "status": "live",
+    "status": "offline",
     "viewers": 650,
-    "viewer_count": 650,
+    "viewer_count": 0,
     "game": "🌴 PLAYING GTA 6 TILL I COMPLETE IT 🌴 2026-11-19 19:37",
     "game_name": "🌴 PLAYING GTA 6 TILL I COMPLETE IT 🌴 2026-11-19 19:37",
     "stream_title": "🌴 PLAYING GTA 6 TILL I COMPLETE IT 🌴 2026-11-19 19:37",
@@ -276,8 +283,9 @@
     "avatar_url": "",
     "thumbnail": "https://i.ytimg.com/vi/S38sFHYQNZY/maxresdefault.jpg",
     "url": "https://www.youtube.com/watch?v=S38sFHYQNZY",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": null
   },
   {
     "id": "lacy",
@@ -291,7 +299,7 @@
     "viewer_count": 0,
     "game": "🔴 GTA 6 MARATHON 🔴 LIVE 24/7 🔴 IN MIAMI 🔴 GIVING AWAY GTA 6 TO VIEWERS 🔴 GREATEST GAME EVER? 🔴 !CLIPPING !COM",
     "game_name": "🔴 GTA 6 MARATHON 🔴 LIVE 24/7 🔴 IN MIAMI 🔴 GIVING AWAY GTA 6 TO VIEWERS 🔴 GREATEST GAME EVER? 🔴 !CLIPPING !COM",
-    "stream_title": "🔴 GTA 6 MARATHON 🔴 LIVE 24/7 🔴 IN MIAMI 🔴 GIVING AWAY GTA 6 TO VIEWERS 🔴 GREATEST GAME EVER? 🔴 !CLIPPING !COM",
+    "stream_title": "🌴️ GTA 6 MARATHON 🍹 GIVING AWAY GTA 6 TO VIEWERS 🦩️ IN MIAMI 🌴️ CHAPTER 3 🍹️IN VICE CITY 🌴️  LIVE 24/7 🦩️ !CLIPPING !COM",
     "heat_score": 50.0,
     "chat_velocity": [
       15,
@@ -313,8 +321,9 @@
     "avatar_url": "",
     "thumbnail": "https://static-cdn.jtvnw.net/previews-ttv/live_user_lacy-0x0.jpg",
     "url": "https://www.twitch.tv/lacy",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T17:00:00+05:30"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T17:00:00+05:30",
+    "live_platform": "twitch"
   },
   {
     "id": "scoutop",
@@ -346,8 +355,9 @@
     "avatar_url": "/assets/creators/scoutop.png",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-18T18:08:04.667299"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-18T18:08:04.667299",
+    "live_platform": null
   },
   {
     "id": "jokerkihaveli",
@@ -379,8 +389,9 @@
     "avatar_url": "/assets/creators/jokerkihaveli.png",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-19 19:37:04 IST",
-    "added_at": "2026-11-19T19:28:04.007995"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-19T19:28:04.007995",
+    "live_platform": null
   },
   {
     "id": "kaash plays",
@@ -412,8 +423,9 @@
     "avatar_url": "https://yt3.ggpht.com/14rfoEOk7ESHQLHmGx_w55Stp9ZW469c3Jed27YPZ3CdrmkrFkjOU5ZRbm8VXeUMtxvIC9wc5ac=s176-c-k-c0x00ffffff-no-rj-mo",
     "thumbnail": "",
     "url": "https://www.youtube.com/@KaashPlays",
-    "last_check": "2026-11-20 10:27:08 IST",
-    "added_at": "2026-11-20T10:27:08.431354"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-20T10:27:08.431354",
+    "live_platform": null
   },
   {
     "id": "kaash plays",
@@ -445,8 +457,9 @@
     "avatar_url": "https://yt3.ggpht.com/14rfoEOk7ESHQLHmGx_w55Stp9ZW469c3Jed27YPZ3CdrmkrFkjOU5ZRbm8VXeUMtxvIC9wc5ac=s176-c-k-c0x00ffffff-no-rj-mo",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-20 10:59:59 IST",
-    "added_at": "2026-11-20T10:59:59.872882"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-20T10:59:59.872882",
+    "live_platform": null
   },
   {
     "id": "kaash plays",
@@ -478,8 +491,9 @@
     "avatar_url": "https://yt3.ggpht.com/14rfoEOk7ESHQLHmGx_w55Stp9ZW469c3Jed27YPZ3CdrmkrFkjOU5ZRbm8VXeUMtxvIC9wc5ac=s176-c-k-c0x00ffffff-no-rj-mo",
     "thumbnail": "",
     "url": "",
-    "last_check": "2026-11-20 11:04:17 IST",
-    "added_at": "2026-11-20T11:04:17.094957"
+    "last_check": "2026-11-20 22:51:48 IST",
+    "added_at": "2026-11-20T11:04:17.094957",
+    "live_platform": null
   },
   {
     "id": "snaxgaming",
@@ -498,8 +512,8 @@
     "url": "",
     "status": "offline",
     "is_live": false,
-    "last_check": "2026-11-20 11:04:42 IST",
-    "live_platform": "youtube",
+    "last_check": "2026-11-20 22:51:48 IST",
+    "live_platform": null,
     "stream_title": "",
     "viewer_count": 0,
     "viewers": 0,

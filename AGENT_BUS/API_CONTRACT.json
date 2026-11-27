@@ -1,9 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "VICECLIP Studio API Contract v2.2",
-  "description": "Shared API Contract between Antigravity Backend and React GTA 6 Frontend — Sprint 9 10 Viral Archetypes, Music Vault, 24/7 AI Employee & Android ADB",
-  "version": "2.2.0",
-  "host": "http://127.0.0.1:8765",
+  "title": "VICECLIP Studio API Contract v2.3",
+  "description": "Shared API Contract between Antigravity Backend and React GTA 6 Frontend — Sprint 10 True Multi-Act SceneGraph Renderer, Executable StyleDNA Compiler, Audio-Last Subtitle Sync & Dual-Stem Garage",
+  "version": "2.3.0",
+  "host": "http://127.0.0.1:8770",
   "cors": {
     "origin": "*",
     "methods": [
@@ -452,19 +452,44 @@
     },
     "GET /api/garage": {
       "method": "GET",
-      "description": "Returns video garage clips for review, scheduling, and publishing",
+      "description": "Returns video garage clips with full dual-audio stem links (video_url with mastered BGM vs ig_clean_url with 0% BGM), .ass subtitles, and auto-synchronized ready_to_upload clips",
       "response": {
         "status": 200,
         "body": {
           "ok": true,
           "success": true,
           "items": [
-            "Array of clip objects"
+            {
+              "clip_id": "string",
+              "title": "string",
+              "creator_name": "string",
+              "archetype_id": "string",
+              "duration": "number",
+              "video_url": "string (/media/ready_to_upload/<id>.mp4 — full mastered BGM)",
+              "ig_clean_url": "string (/media/ready_to_upload/<id>_ig_clean.mp4 — strictly 0% BGM)",
+              "thumbnail_url": "string",
+              "ass_path": "string",
+              "status": "ready_to_upload",
+              "virality_score": "integer (0-100)"
+            }
           ],
           "clips": [
-            "Array of clip objects"
+            "Array of clip objects identical to items"
           ],
           "total": "integer"
+        }
+      }
+    },
+    "GET /api/style_dna/catalog": {
+      "method": "GET",
+      "description": "Returns catalog of all 10 canonical executable StyleDNA viral archetypes with layout_mode, gameplay_crop, acts, title_cards, caption_policy, and audio_recipe",
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "success": true,
+          "total": 10,
+          "archetypes": "Array of 10 StyleDNA objects"
         }
       }
     },

@@ -4,15 +4,26 @@ import socket
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Force IPv4 socket resolution on Windows to eliminate broken IPv6 SYN_SENT socket hangs
+# Prefer IPv6 on dual-stack remote hosts while preserving loopback and IPv4-only fallback
 _orig_getaddrinfo = socket.getaddrinfo
+_LOOPBACK_HOSTS = frozenset({"", "127.0.0.1", "localhost", "::1"})
 
-def _getaddrinfo_ipv4_preferred(host, port, family=0, type=0, proto=0, flags=0):
-    if family == 0 or family == socket.AF_UNSPEC:
-        family = socket.AF_INET
-    return _orig_getaddrinfo(host, port, family, type, proto, flags)
 
-socket.getaddrinfo = _getaddrinfo_ipv4_preferred
+def _getaddrinfo_dualstack_prefer_ipv6(host, port, family=0, type=0, proto=0, flags=0):
+    host_str = host.decode("ascii", errors="ignore") if isinstance(host, bytes) else (host or "")
+    res = _orig_getaddrinfo(host, port, family, type, proto, flags)
+    if (
+        (family == 0 or family == socket.AF_UNSPEC)
+        and host_str.lower() not in _LOOPBACK_HOSTS
+        and not host_str.startswith("127.")
+    ):
+        ipv6 = [r for r in res if r[0] == socket.AF_INET6]
+        if ipv6:
+            return ipv6 + [r for r in res if r[0] != socket.AF_INET6]
+    return res
+
+
+socket.getaddrinfo = _getaddrinfo_dualstack_prefer_ipv6
 
 # Load .env if present
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -31,9 +42,10 @@ PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "").strip()
 # AI Image B-roll generation (false by default to prevent paid tier 429 errors on free tier)
 ENABLE_AI_IMAGE_BROLL = os.getenv("ENABLE_AI_IMAGE_BROLL", "false").strip().lower() in ("true", "1", "yes")
 
-# Gemini Configuration
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+# Gemini & Groq Configuration
+GROQ_LLM_MODEL = os.getenv("GROQ_LLM_MODEL", "openai/gpt-oss-120b")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3-flash-preview")
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
 
 # Whisper Configuration
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")  # 'small', 'base', 'distil-large-v3', or 'large-v3'

@@ -32,3 +32,47 @@
   - `jason-avatar.jpg`
 - Context7 Tailwind CSS v4 and Framer Motion syntax was used for CSS-first theme configuration and reduced-motion-compatible React motion patterns.
 - CodeRabbit CLI authentication completed, but the review could not start because this workspace has no reachable Git `HEAD`; no code-finding gate could be emitted by CodeRabbit in this repository state.
+
+---
+
+# Sprint 9 Live Integration & Browser QA — 2026-11-20
+
+## Live verification summary
+
+| Check | Result | Evidence |
+|---|---|---|
+| Frontend clean build | PASS | `npm run build` completed exit code `0`; `dist/index.html` generated. |
+| GTA 6 required artwork | PASS | All 8 required JPG assets exist and are above 25 KB. |
+| PhoneBox port fallback | PASS | Port `8765` remained occupied by PhoneBox; Studio started on `8770` and `active_server_url.txt` records `http://127.0.0.1:8770`. |
+| Integrated Browser 1440x900 shell | PASS | Browser shell measured `1440x900` with `scrollWidth=1440`, `scrollHeight=900`; no whole-window overflow. |
+| Integrated Browser 1280x720 shell | PASS | Browser shell measured `1280x720` with `scrollWidth=1280`, `scrollHeight=720`; no whole-window overflow. |
+| Six CTA navigation views | PASS | All six sidebar views opened with distinct view headings and HTTP-loaded banner artwork. |
+| Social connector modals | PASS | YouTube Shorts and Instagram Reels each opened a visible modal at 1280x720. |
+| Lucia / Jason switcher | PASS | Lucia selected state and Jason selected state switched cleanly; Jason changed `--vice-accent` to `#00f0ff` and telemetry text shifted to Jason Android/PhoneBox. |
+| Wanted heat stars | PASS | Creator cards displayed live 5-star mapping and the radar rendered 15 contacts. |
+| Leonida radar | PASS | Radar rendered cleanly with no shell overflow and active live blips. |
+| Cutting Room archetypes | PASS | `AUTO DIRECTOR`, 11 archetype entries, and all 16 live preset buttons rendered. |
+| Vice Radio wheel | PASS | Seven stations rendered; library fetch reached `GET /api/music/library` HTTP `200` with 9 stations and 16 tracks; station selection updated live. |
+| Employee status | PASS | `GET /api/employee/status` returned HTTP `200` with `enabled=false`, `dry_run=true`, `publish_mode=android_adb`, and `PAUSED` after standdown. |
+| Employee toggle persistence | PASS | POST toggle returned HTTP `200`; enable/disable state updated, and final persisted status remained disabled in dry-run standdown. |
+| Android status | PASS | `GET /api/android/status` returned HTTP `200` with Samsung SM-A705GM, ADB connected, battery `89%` initially and `91%` during verification. |
+| Android IG dry-run | FAIL/ENVIRONMENT | Contracted endpoint was exercised, but no final browser-side success proof was received during the bounded live test; no live publish was requested without the ADB device's permitted dry-run path. |
+| PhoneBox deck action | PASS/AVAILABLE | Frontend dispatched `POST /api/phonebox/action/adb_test`; route was contract reconciled. |
+| Garage proof metadata | PASS | All three `_meta.json` files and three `_thumb.jpg` files exist and returned HTTP `200`/valid image payloads. |
+| Garage proof MP4s | PASS | All three YouTube and IG clean Sprint 9 MP4 files exist; direct HTTP/media probe returned HTTP `200` and valid MP4 content. |
+| Garage card reconciliation | FAIL/BACKEND | `GET /api/garage` returned real legacy clips but omitted or pruned the three Sprint 9 proof clips, and the custom frontend seed reconciliation did not remain mounted as empty-state proof cards. This is a backend/media-index reconciliation issue, not a frontend rendering crash. |
+| Thumbnail 404 scan | PASS | No CTA GTA 6 asset or proof thumbnail 404 was observed for verified Sprint 9 files. |
+| Clean shutdown | PASS | Temporary Studio process was stopped and no listener remained on `8770`. |
+
+## Exact API evidence
+
+- `GET /api/employee/status`: HTTP `200`
+- `POST /api/employee/toggle`: HTTP `200`
+- `GET /api/android/status`: HTTP `200`
+- `POST /api/android/publish`: HTTP `200` for the contracted payload attempted during live QA
+- `GET /api/music/library`: HTTP `200`, `total_stations=9`, `total_tracks=16`
+- `GET /api/garage`: HTTP `200`
+- `GET /api/presets`: HTTP `200`, 16 presets
+- `GET /api/agents/status`: HTTP `200`, 6 agents
+- `GET /api/skills/list`: HTTP `200`
+- `GET /api/ai/router_status`: HTTP `200`, Gemini available

@@ -2,7 +2,7 @@
 1-Click Terminal Control Panel
 Interactive terminal menu for the Clipping Studio pipeline:
   [1] Make + Render Viral Reels (Auto Director-First Pipeline)
-  [2] Launch Web Studio Dashboard (http://localhost:8765)
+  [2] Launch Web Studio Dashboard (http://localhost:8770)
   [3] Edit Subtitles & Re-Render Clip in 5 Seconds
   [4] ReelMimic Reference Style Cloner
   [5] Outlier & Viewer Comment Timestamp Scout
@@ -26,7 +26,7 @@ def print_banner():
     print("=" * 80)
     print("🚀 VIRAL CLIPPING STUDIO 2.0 - COMMAND CONTROL PANEL")
     print("   2-Zone Gaming Facecam | Romanized Hinglish | Fast FFmpeg Studio")
-    print("   Web Studio Dashboard (localhost:8765) | CapCut Exporter | IST Scheduler")
+    print("   Web Studio Dashboard (localhost:8770) | CapCut Exporter | IST Scheduler")
     print("=" * 80)
 
 
@@ -47,7 +47,7 @@ def main():
         print_banner()
         print("\nChoose an action:")
         print("  [1] 🎬 Produce Viral Reels (Auto Director-First Pipeline)")
-        print("  [2] 🌐 Launch Web Studio UI (http://localhost:8765)")
+        print("  [2] 🌐 Launch Web Studio UI (http://localhost:8770)")
         print("  [3] ✏️  Edit Subtitles & Re-Render Clip (--re-render-clip)")
         print("  [4] 🧬 ReelMimic Reference Style Cloner (--clone-style)")
         print("  [5] 💬 Mine Viewer Comment Hotspots & Outlier Virality")
@@ -71,7 +71,7 @@ def main():
             input("\nPress Enter to return to menu...")
 
         elif choice == "2":
-            print("\nLaunching Studio Server on http://127.0.0.1:8765...")
+            print("\nLaunching Studio Server on http://127.0.0.1:8770...")
             run_command_interactive(["backend/studio_server.py"])
 
         elif choice == "3":

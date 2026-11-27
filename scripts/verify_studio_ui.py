@@ -41,8 +41,8 @@ def run_audit():
         page = context.new_page()
 
         # 1. Load Studio UI
-        log("Navigating to http://127.0.0.1:8765...")
-        page.goto("http://127.0.0.1:8765", wait_until="networkidle", timeout=15000)
+        log("Navigating to http://127.0.0.1:8770...")
+        page.goto("http://127.0.0.1:8770", wait_until="networkidle", timeout=15000)
         time.sleep(1.5)
 
         # 2. Verify Left Sidebar & Brand
@@ -246,23 +246,24 @@ def verify_real_viral_edit_and_no_circular_cutouts():
         ]
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
 
-    from backend.viral_editor_v3 import edit_viral_clip_v3
+    from backend.v4_motion_renderer import render_candidate_clip_v4
 
     clip_id = f"audit_{int(time.time())}"
-    log(f"Executing edit_viral_clip_v3 for clip_id: {clip_id} with meme_chaos preset...")
+    log(f"Executing render_candidate_clip_v4 for clip_id: {clip_id}...")
 
-    result = edit_viral_clip_v3(
-        raw_video_path=str(test_src),
-        clip_id=clip_id,
-        creator_name="GamerFleet",
-        ratio_mode="auto",
-        style_name="meme_chaos",
-        hook_title="WHEN THE CLUTCH GOES WRONG 💀",
-        impact_typography=True
+    meta = render_candidate_clip_v4(
+        candidate={
+            "slug": clip_id,
+            "title": "When The Clutch Goes Wrong",
+            "honest_hook": "WHEN THE CLUTCH GOES WRONG",
+            "start_sec": 0.0,
+            "end_sec": 12.0,
+            "story_category": "gameplay_chaos",
+        },
+        vod_path=test_src,
     )
 
-    assert result.get("success") is True, f"Viral edit failed: {result}"
-    output_video_path = Path(result["output_video"])
+    output_video_path = Path(meta["files"]["master_mp4"])
     assert output_video_path.exists(), f"Output video not found: {output_video_path}"
     log(f"✓ Output video successfully rendered: {output_video_path.name}")
 

@@ -46,3 +46,22 @@ remotion-studio/out/
 
 # Ready to upload clips (users can keep locally)
 /ready_to_upload/*.mp4
+
+.env
+.venv/
+frontend/node_modules/
+remotion-studio/node_modules/
+workspace/raw_vods/
+workspace/temp/
+workspace/cache/
+
+external_repos/
+workspace/bgm/
+workspace/assets/bgm/
+workspace/live_buffers/
+workspace/qa_sheets/
+workspace/candidates/
+workspace/capcut_drafts/
+workspace/editing_brain/refs/
+workspace/edit_jobs/
+workspace/frame_*.jpg

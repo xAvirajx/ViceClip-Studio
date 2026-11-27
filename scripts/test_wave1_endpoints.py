@@ -18,7 +18,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from backend.studio_server import ThreadedHTTPServer, StudioAPIHandler, PORT
-from backend.aligned_subtitles import process_aligned_subtitles, filter_whisper_hallucinations
+from backend.hinglish_captions import WordCaption, filter_anti_hallucinations
 
 TEST_PORT = 5055
 BASE_URL = f"http://127.0.0.1:{TEST_PORT}"
@@ -80,14 +80,14 @@ def run_tests():
 
     # Check anti-hallucination sanitization
     sample_hallucinations = [
-        {"word": "AGA", "start": 0.0, "end": 0.5},
-        {"word": "AGA", "start": 0.5, "end": 1.0},
-        {"word": "AGA", "start": 1.0, "end": 1.5},
-        {"word": "AGA", "start": 1.5, "end": 2.0},
-        {"word": "NORMAL", "start": 2.0, "end": 2.5}
+        WordCaption(word="AGA", start_sec=0.0, end_sec=0.5),
+        WordCaption(word="AGA", start_sec=0.5, end_sec=1.0),
+        WordCaption(word="AGA", start_sec=1.0, end_sec=1.5),
+        WordCaption(word="AGA", start_sec=1.5, end_sec=2.0),
+        WordCaption(word="NORMAL", start_sec=2.0, end_sec=2.5),
     ]
-    filtered = filter_whisper_hallucinations(sample_hallucinations)
-    aga_count = sum(1 for w in filtered if w["word"] == "AGA")
+    filtered = filter_anti_hallucinations(sample_hallucinations)
+    aga_count = sum(1 for w in filtered if w.word == "AGA")
     print(f"[Task 1] Anti-hallucination gate check: 4 repeated AGA filtered down to {aga_count} (PASS: {aga_count <= 2})")
     if aga_count > 2:
         all_passed = False

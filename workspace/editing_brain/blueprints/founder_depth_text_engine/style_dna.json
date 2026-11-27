@@ -1,0 +1,55 @@
+{
+  "archetype_id": "founder_depth_text_engine",
+  "name": "Founder Depth Text / Keynote Viral",
+  "creator_reference": "@byfounders_",
+  "layout_mode": "full_bleed_9_16",
+  "gameplay_crop": {
+    "zoom": 1.0,
+    "top_hud_crop_pct": 0.0,
+    "bottom_sub_crop_pct": 0.0
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_depth_narration",
+      "duration_pct": 1.0,
+      "cut_interval_sec": 2.2,
+      "color_grade": "eq=contrast=1.18:brightness=-0.02:saturation=0.90",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "depth_behind_person",
+      "description": ""
+    }
+  ],
+  "title_cards": [],
+  "caption_policy": {
+    "enabled": true,
+    "mode": "depth_behind_person",
+    "fontsize": 84,
+    "margin_v": 500,
+    "highlight_color": "#00F0FF",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 3
+  },
+  "audio_recipe": {
+    "bgm_mood": "founder_dark_hiphop",
+    "bgm_target_lufs": -16.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "",
+  "target_presets": [
+    "founder_depth",
+    "hormozi_hype",
+    "keynote_viral"
+  ],
+  "version": "4.0_sprint10"
+}

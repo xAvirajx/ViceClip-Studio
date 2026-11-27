@@ -31,7 +31,9 @@ if str(_ROOT_DIR) not in sys.path:
 
 from backend.config import WORKSPACE_DIR, BASE_DIR, READY_TO_UPLOAD_DIR
 from backend.stream_watcher_agent import scan_all_creators_now, MONITORED_CREATORS_PATH
-from backend.content_director import analyze_video_content
+from backend.shot_analyzer import analyze_clip_shots, ShotLayoutType
+from backend.v4_motion_renderer import render_candidate_clip_v4, get_media_duration
+from backend.render_qa_gate import RenderQAGate
 from backend.viral_archetypes import get_archetype_for_preset
 from backend.music_vault import get_vault_track, curate_ig_trending_song, detect_audio_drop_point
 
@@ -254,16 +256,24 @@ class AIEmployee247:
                     # STEP 2: AUTO-CAPTURE PEAK MOMENTS
                     # ---------------------------------------------------------
                     self.current_state = "CAPTURING_STREAM"
-                    self._execute_capture_step(top_live)
+                    try:
+                        self._execute_capture_step(top_live)
+                    except Exception as cap_ex:
+                        self.log_action(
+                            f"Capture/QA failed for {top_live.get('name', 'creator')}: {cap_ex}",
+                            level="ERROR",
+                        )
+                        self.current_state = "IDLE" if self.enabled else "PAUSED"
+                        self._save_persisted_state()
 
                 else:
                     self.active_creator = None
-                    self.current_state = "IDLE"
+                    self.current_state = "IDLE" if self.enabled else "PAUSED"
 
                 # -------------------------------------------------------------
                 # STEP 3: DISPATCH APPROVED QUEUE ACCORDING TO IST SCHEDULE
                 # -------------------------------------------------------------
-                if self.auto_publish and self.captured_clips_queue:
+                if self.enabled and self.auto_publish and self.captured_clips_queue:
                     self._check_and_dispatch_publish_slot()
 
             except Exception as ex:
@@ -293,31 +303,101 @@ class AIEmployee247:
         self.log_action(f"Slicing viral 20s–30s highlight from {source_video.name}...")
 
         # ---------------------------------------------------------------------
-        # STEP 3: AUTO-DIRECT & VIRAL EDIT (Dual-Export)
+        # STEP 3: AUTO-DIRECT & VIRAL EDIT (Unified v4 Motion Renderer)
         # ---------------------------------------------------------------------
         self.current_state = "AUTO_DIRECTING"
-        decision = analyze_video_content(source_video)
+        src_dur = get_media_duration(source_video)
+        win_start = 0.0
+        win_end = min(src_dur, 42.0)
+
+        # Select the peak highlight window first when buffer > 42s so we never clip a 0-42s dead intro
+        if src_dur > 42.0:
+            try:
+                from backend.v4_motion_renderer import TEMP_DIR, extract_final_dialogue_wav, compute_dynamic_audio_peaks
+                probe_wav = TEMP_DIR / f"{cid}_highlight_probe.wav"
+                try:
+                    extract_final_dialogue_wav(source_video, probe_wav)
+                    peaks, _ = compute_dynamic_audio_peaks(probe_wav, src_dur, min_spacing_sec=4.0, max_peaks=3)
+                finally:
+                    try:
+                        probe_wav.unlink(missing_ok=True)
+                    except Exception:
+                        pass
+                if peaks:
+                    best_peak = peaks[0]
+                    if best_peak > 20.0:
+                        win_start = max(0.0, round(best_peak - 12.0, 2))
+                        win_end = min(src_dur, round(win_start + 40.0, 2))
+                        if win_end - win_start < 24.0:
+                            win_start = max(0.0, round(win_end - 36.0, 2))
+            except Exception:
+                win_start = 0.0
+                win_end = min(src_dur, 42.0)
+
+        shots = analyze_clip_shots(source_video, win_start, win_end)
+        has_cam = any(s.layout_type == ShotLayoutType.GAMEPLAY_WITH_WEBCAM_PIP for s in shots)
+        preset_choice = "phonk_clutch" if has_cam else "comedy_reaction"
+        archetype_id = "hype_action" if has_cam else "comedy_banter"
 
         self.current_state = "EXPORTING_DUAL_MASTERS"
         out_yt = READY_TO_UPLOAD_DIR / f"{cid}.mp4"
         out_ig = READY_TO_UPLOAD_DIR / f"{cid}_ig_clean.mp4"
         out_thumb = READY_TO_UPLOAD_DIR / f"{cid}_thumb.jpg"
-        out_meta = READY_TO_UPLOAD_DIR / f"{cid}_meta.json"
 
-        # Run editor
-        from backend.viral_editor_v3 import edit_viral_clip_v3
-        edit_res = edit_viral_clip_v3(
-            input_video=source_video,
-            preset=decision.preset,
-            output_cid=cid,
-            creator_name=creator_name
-        )
+        derived_hook = ""
+        try:
+            import subprocess
+            from backend.hinglish_captions import transcribe_audio_clip_words, devanagari_to_hinglish
+            from backend.v4_motion_renderer import TEMP_DIR
+            hook_wav = TEMP_DIR / f"{cid}_hook_probe.wav"
+            try:
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y",
+                        "-ss", f"{win_start:.3f}",
+                        "-to", f"{min(win_end, win_start + 6.0):.3f}",
+                        "-i", str(source_video),
+                        "-vn", "-ac", "1", "-ar", "16000",
+                        str(hook_wav),
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=15,
+                    check=True,
+                )
+                h_words = transcribe_audio_clip_words(hook_wav, language="hi") or []
+                spoken = [devanagari_to_hinglish(w.word).upper() for w in h_words if w.start_sec <= 5.0 and w.word.strip()]
+                snippet = " ".join(spoken[:5]).strip()
+                if snippet and len(snippet) >= 4:
+                    derived_hook = f"{snippet}!" if len(snippet) <= 30 else f"{snippet[:27].rstrip()}?!"
+            finally:
+                hook_wav.unlink(missing_ok=True)
+        except Exception:
+            derived_hook = ""
+
+        story_cat = "gameplay_chaos" if has_cam else "comedy_reaction"
+        if not derived_hook:
+            if story_cat == "gameplay_chaos" and preset_choice == "phonk_clutch":
+                derived_hook = f"{creator_name.upper()} LIVE GAMEPLAY!"
+            else:
+                derived_hook = f"{creator_name.upper()} VIRAL MOMENT!"
+
+        clip_spec = {
+            "slug": cid,
+            "title": f"{creator_name} Live Highlight",
+            "honest_hook": derived_hook,
+            "start_sec": win_start,
+            "end_sec": win_end,
+            "story_category": story_cat,
+        }
+        render_candidate_clip_v4(candidate=clip_spec, vod_path=source_video)
+        RenderQAGate().verify_clip_pair(cid, extract_proof_frames=True, source_vod_path=source_video)
 
         meta_payload = {
             "cid": cid,
             "creator": creator_name,
-            "preset": decision.preset,
-            "archetype": decision.archetype_id,
+            "preset": preset_choice,
+            "archetype": archetype_id,
             "yt_master": str(out_yt),
             "ig_clean_master": str(out_ig),
             "thumb": str(out_thumb),
@@ -335,7 +415,7 @@ class AIEmployee247:
             notify_phonebox(
                 event="CLIP_RENDERED",
                 title=f"🎬 Clip Ready: {cid}",
-                body=f"Archetype: {decision.archetype_id} | Dual masters exported.",
+                body=f"Archetype: {archetype_id} | Dual masters exported.",
                 data=meta_payload
             )
         except Exception:

@@ -6,7 +6,7 @@ Runs as a normal user-controlled desktop application (interactive desktop sessio
 Features:
   - Single-instance Win32 Mutex guard (opens dashboard if clicked twice)
   - Manages backend/studio_server.py as a clean desktop child process
-  - Ensures port 8765 is never blocked by stale orphaned processes
+  - Ensures port 8770 is never blocked by stale orphaned processes
   - System Tray icon (Pystray + Pillow) with live status
   - Menu:
       • Open Studio Dashboard (default action / double click)
@@ -38,8 +38,8 @@ PYTHON_EXE = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 if not PYTHON_EXE.exists():
     PYTHON_EXE = Path(sys.executable)
 
-STUDIO_URL = "http://127.0.0.1:8765"
-MUTEX_NAME = "ViralClippingStudioMutex_8765"
+STUDIO_URL = "http://127.0.0.1:8770"
+MUTEX_NAME = "ViralClippingStudioMutex_8770"
 
 STARTUP_DIR = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
 STARTUP_SHORTCUT = STARTUP_DIR / "Viral Clipping Studio.lnk"
@@ -75,16 +75,16 @@ def acquire_single_instance_mutex() -> bool:
 # ==============================================================================
 # PORT & PROCESS HYGIENE
 # ==============================================================================
-def is_port_in_use(port: int = 8765) -> bool:
-    """Checks if port 8765 is currently open and listening."""
+def is_port_in_use(port: int = 8770) -> bool:
+    """Checks if port 8770 is currently open and listening."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.settimeout(0.6)
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
-def kill_port_listener(port: int = 8765):
+def kill_port_listener(port: int = 8770):
     """
-    Kills any stale orphaned process listening on port 8765 to prevent WinError 10048.
+    Kills any stale orphaned process listening on port 8770 to prevent WinError 10048.
     """
     try:
         cmd = f'powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess"'
@@ -187,8 +187,8 @@ class StudioController:
                 return
 
             # Clean port before binding
-            if is_port_in_use(8765):
-                kill_port_listener(8765)
+            if is_port_in_use(8770):
+                kill_port_listener(8770)
                 time.sleep(0.5)
 
             cmd = [str(PYTHON_EXE), "backend/studio_server.py"]
@@ -216,7 +216,7 @@ class StudioController:
                 self.process = None
 
             # Final port hygiene check
-            kill_port_listener(8765)
+            kill_port_listener(8770)
 
     def restart_server(self):
         print("[StudioController] Restarting studio server...")
@@ -227,7 +227,7 @@ class StudioController:
     def is_alive(self) -> bool:
         if self.process and self.process.poll() is None:
             return True
-        return is_port_in_use(8765)
+        return is_port_in_use(8770)
 
 
 # ==============================================================================
@@ -282,7 +282,7 @@ def main():
     icon = pystray.Icon(
         name="ViralClippingStudio",
         icon=create_tray_icon_image(is_running=True),
-        title="Viral Clipping Studio 3.0 (127.0.0.1:8765)",
+        title="Viral Clipping Studio 4.0 (127.0.0.1:8770)",
         menu=tray_menu
     )
 
@@ -293,9 +293,9 @@ def main():
             if not controller.is_shutting_down:
                 alive = controller.is_alive()
                 if alive:
-                    icon.title = "Viral Clipping Studio 3.0 (Running on :8765)"
+                    icon.title = "Viral Clipping Studio 4.0 (Running on :8770)"
                 else:
-                    icon.title = "Viral Clipping Studio 3.0 (Server Stopped)"
+                    icon.title = "Viral Clipping Studio 4.0 (Server Stopped)"
 
     watcher_thread = threading.Thread(target=_health_watcher, daemon=True, name="TrayHealthWatcher")
     watcher_thread.start()

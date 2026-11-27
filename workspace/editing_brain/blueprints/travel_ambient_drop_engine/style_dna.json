@@ -1,0 +1,65 @@
+{
+  "archetype_id": "travel_ambient_drop_engine",
+  "name": "Travel Ambient Drop",
+  "creator_reference": "@ADRIANA_MARIA_",
+  "layout_mode": "full_bleed_9_16",
+  "gameplay_crop": {
+    "zoom": 1.0,
+    "top_hud_crop_pct": 0.0,
+    "bottom_sub_crop_pct": 0.0
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_ambient_drone",
+      "duration_pct": 0.45,
+      "cut_interval_sec": 1.6,
+      "color_grade": "eq=contrast=1.08:brightness=0.02:saturation=1.20",
+      "speed_factor": 1.0,
+      "audio_filter": "lowpass=f=800",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    },
+    {
+      "act_index": 2,
+      "name": "act2_vista_drop",
+      "duration_pct": 0.55,
+      "cut_interval_sec": 0.9,
+      "color_grade": "eq=contrast=1.22:brightness=0.04:saturation=1.35",
+      "speed_factor": 0.9,
+      "audio_filter": "",
+      "beat_zoom_kick": true,
+      "overlay_type": "none",
+      "description": ""
+    }
+  ],
+  "title_cards": [],
+  "caption_policy": {
+    "enabled": true,
+    "mode": "hinglish_minimal_lower",
+    "fontsize": 56,
+    "margin_v": 240,
+    "highlight_color": "#FFE600",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 3
+  },
+  "audio_recipe": {
+    "bgm_mood": "cinematic_travel",
+    "bgm_target_lufs": -12.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "",
+  "target_presets": [
+    "cinematic_travel"
+  ],
+  "version": "4.0_sprint10"
+}

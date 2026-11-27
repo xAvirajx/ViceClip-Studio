@@ -1,0 +1,75 @@
+{
+  "archetype_id": "cloned_7a3cf189",
+  "name": "Trendy Cloned (@GAMERFLEETOG)",
+  "creator_reference": "@GAMERFLEETOG",
+  "layout_mode": "seamless_split_40_60",
+  "gameplay_crop": {
+    "zoom": 1.2,
+    "top_hud_crop_pct": 0.14,
+    "bottom_sub_crop_pct": 0.12
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_hook_lead",
+      "duration_pct": 0.35,
+      "cut_interval_sec": 6.8,
+      "color_grade": "eq=contrast=1.18:brightness=0.03:saturation=1.15",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    },
+    {
+      "act_index": 2,
+      "name": "act2_development",
+      "duration_pct": 0.35,
+      "cut_interval_sec": 8.0,
+      "color_grade": "eq=contrast=1.18:brightness=0.03:saturation=1.15",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    },
+    {
+      "act_index": 3,
+      "name": "act3_climax_reveal",
+      "duration_pct": 0.3,
+      "cut_interval_sec": 5.6,
+      "color_grade": "eq=contrast=1.18:brightness=0.03:saturation=1.15",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": true,
+      "overlay_type": "none",
+      "description": ""
+    }
+  ],
+  "title_cards": [],
+  "caption_policy": {
+    "enabled": true,
+    "mode": "hinglish_minimal_lower",
+    "fontsize": 68,
+    "margin_v": 280,
+    "highlight_color": "#FFE600",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 3
+  },
+  "audio_recipe": {
+    "bgm_mood": "phonk_clutch",
+    "bgm_target_lufs": -11.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "Auto-compiled from test_gamerfleet_raw_trim_0_25_trim_0_16.mp4: 1 cuts, 8.0s pace, BPM 117.5, layout seamless_split_40_60.",
+  "target_presets": [],
+  "version": "4.0_sprint10"
+}

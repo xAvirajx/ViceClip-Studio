@@ -1,5 +1,32 @@
 # VICECLIP — FRONTEND QA BUG QUEUE
 
+## Sprint 9 sign-off status: PARTIAL — two backend/media-index blockers remain
+
+### 1. Sprint 9 proof clips are not surfaced by `GET /api/garage`
+- **Evidence:** Direct live `GET /api/garage` at `http://127.0.0.1:8770/api/garage` returned HTTP `200`, but the three Sprint 9 showcase clips were not present in the returned clip catalog in the live browser verification.
+- **Media evidence:** All three proof pairs exist on disk:
+  - `ready_to_upload/SPRINT9_GAMERFLEET_BANTER.mp4`
+  - `ready_to_upload/SPRINT9_REGALTOS_CLUTCH.mp4`
+  - `SPRINT9_CARRY_HYPE.mp4`
+- **Metadata evidence:** Matching `_meta.json` and `_thumb.jpg` files exist and return HTTP `200`.
+- **Impact:** Video Garage cannot verify the three required showcase renders solely from the live backend catalog.
+- **Frontend reconciliation:** Added metadata-backed proof discovery and dual-export rendering in `frontend/src/App.tsx`.
+- **Status:** OPEN — backend `clip_garage.py` / garage index synchronization ownership.
+
+### 2. Android IG dry-run browser confirmation was environment-limited
+- **Evidence:** `GET /api/android/status` returned HTTP `200` with a connected Samsung A705GM and battery state. The Android publish route accepted the contracted dry-run payload in live API verification, but no final screenshot/upload confirmation was available in the browser run.
+- **Status:** OPEN — backend/device verification ownership, no live failure was observed.
+
+## Previously resolved Sprint 9 frontend items
+
+- Contract mismatch for Android publish route: reconciled to `POST /api/android/publish` with `clip_id` in the JSON body.
+- Legacy radio mood IDs: reconciled to Sprint 9 canonical moods.
+- Exact Sprint 9 GTA 6 artwork filenames: present and verified above 25 KB.
+- Lucia/Jason accent switching: verified live.
+- Employee dry-run standdown: verified persisted as `enabled=false`, `dry_run=true`, `PAUSED`.
+- Temporary server shutdown: verified.
+- Zero-overlap 1440x900 and 1280x720 shell: verified.
+
 ## Sprint 4 sign-off status: BLOCKED
 
 ### 1. Garage proof assets are not present on disk

@@ -90,13 +90,13 @@ function Header({ view, hudSfx, setHudSfx, employeeOnline }: { view: View; hudSf
 }
 
 function CommandBanner({ view }: { view: View }) {
-  const bannerCopy: Record<View, { eyebrow: string; title: string; detail: string }> = {
-    radar: { eyebrow: "MOST WANTED // LEONIDA OPS", title: "LIVE CREATOR SURVEILLANCE", detail: "Track live creators, detect spikes, and capture the moment." },
-    air: { eyebrow: "ON AIR // 24/7 ENGINE", title: "AUTONOMOUS CLIP ENGINE", detail: "Only capture verified viral spikes from the live telemetry feed." },
-    cutting: { eyebrow: "CUTTING ROOM // EDITORIAL BAY", title: "BUILD THE VIRAL CUT", detail: "Lock the archetype, radio bed, and production preset before launch." },
-    trendy: { eyebrow: "TRENDY CLONER // TRAINING VAULT", title: "TRAIN THE EDITING BRAIN", detail: "Feed real references. Learn cuts. Clone the style." },
-    agents: { eyebrow: "AGENTS // OPERATIVE NETWORK", title: "RUN THE PRODUCTION STACK", detail: "Keep live employee telemetry and automation routing in one HUD." },
-    garage: { eyebrow: "VIDEO GARAGE // PUBLISH BAY", title: "VICE CITY PUBLISH BAY", detail: "Review, schedule, and publish from one cinematic workspace." },
+  const bannerCopy: Record<View, { eyebrow: string; title: string; detail: string; stamp: string }> = {
+    radar: { eyebrow: "MOST WANTED // LEONIDA OPS", title: "LIVE CREATOR SURVEILLANCE", detail: "Track live creators, detect spikes, and capture the moment.", stamp: "OCEAN BEACH // VICE-DALE COUNTY" },
+    air: { eyebrow: "ON AIR // 24/7 ENGINE", title: "AUTONOMOUS CLIP ENGINE", detail: "Only capture verified viral spikes from the live telemetry feed.", stamp: "LEONIDA KEYS // LIVE OPS" },
+    cutting: { eyebrow: "CUTTING ROOM // EDITORIAL BAY", title: "BUILD THE VIRAL CUT", detail: "Lock the archetype, radio bed, and production preset before launch.", stamp: "PORT GELLHORN // EDIT LAB" },
+    trendy: { eyebrow: "TRENDY CLONER // TRAINING VAULT", title: "TRAIN THE EDITING BRAIN", detail: "Feed real references. Learn cuts. Clone the style.", stamp: "MOUNT KALAGA // BRAIN VAULT" },
+    agents: { eyebrow: "AGENTS // OPERATIVE NETWORK", title: "RUN THE PRODUCTION STACK", detail: "Keep live employee telemetry and automation routing in one HUD.", stamp: "AMBROSIA // AI OPS" },
+    garage: { eyebrow: "VIDEO GARAGE // PUBLISH BAY", title: "VICE CITY PUBLISH BAY", detail: "Review, schedule, and publish from one cinematic workspace.", stamp: "VICE HARBOR // VIDEO GARAGE" },
   };
   const copy = bannerCopy[view];
   return <motion.section initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="relative h-[156px] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#08060E] shadow-[inset_0_0_40px_rgba(255,46,147,.07)]">
@@ -104,6 +104,8 @@ function CommandBanner({ view }: { view: View }) {
     <div className="absolute inset-0 bg-gradient-to-r from-[#08060E] via-[#08060E]/88 to-transparent" />
     <div className="absolute inset-y-0 left-0 w-[70%] bg-gradient-to-r from-pink/10 via-cyan/5 to-transparent" />
     <motion.div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-pink to-transparent" animate={{ opacity: [0.25, 0.85, 0.25] }} transition={{ duration: 2.8, repeat: Infinity }} />
+    <div className="vice-scanline pointer-events-none absolute inset-0 z-[5]" />
+    <div className="absolute bottom-3 right-5 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-[#08060E]/75 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[.16em] text-cyan backdrop-blur-md"><span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_8px_#00f0ff]" />{copy.stamp}</div>
     <div className="relative z-10 flex h-full flex-col justify-center px-7">
       <p className="font-mono text-[10px] uppercase tracking-[.32em] text-cyan">{copy.eyebrow}</p>
       <h2 className="mt-2 text-3xl font-bold tracking-tight">{copy.title}</h2>
@@ -378,7 +380,6 @@ function Agents() {
   const [selectedOperativeId, setSelectedOperativeId] = useState("");
   const [employee, setEmployee] = useState<AnyRecord>({});
   const [android, setAndroid] = useState<AnyRecord>({});
-  const [phoneBox, setPhoneBox] = useState<AnyRecord>({});
   const [missionOpen, setMissionOpen] = useState(false);
   const load = useCallback(async () => {
     const results = await Promise.allSettled([
@@ -388,7 +389,6 @@ function Agents() {
       api("/api/n8n/config"),
       api("/api/employee/status"),
       api("/api/android/status"),
-      api("/api/phonebox/status"),
     ]);
     const valueAt = (index: number) => results[index].status === "fulfilled" ? results[index].value : null;
     const a = valueAt(0);
@@ -397,7 +397,6 @@ function Agents() {
     const n = valueAt(3);
     const e = valueAt(4);
     const ad = valueAt(5);
-    const pb = valueAt(6);
     setAgents(rows(a)); setSkills(rows(s)); setRouter((r as AnyRecord) || {});
     const config = (n as AnyRecord) || {};
     setN8n(config);
@@ -405,7 +404,6 @@ function Agents() {
     setMode(config.auto_dispatch === true ? "n8n" : "builtin");
     setEmployee((e as AnyRecord) || {});
     setAndroid((ad as AnyRecord) || {});
-    setPhoneBox((pb as AnyRecord) || {});
   }, []);
   useEffect(() => { void safeAction(load); const timer = window.setInterval(() => void safeAction(load), 5000); return () => window.clearInterval(timer); }, [load]);
   const employeeEnabled = employee.enabled === true;
@@ -434,10 +432,14 @@ function Agents() {
   const battery = typeof android.battery === "number" ? android.battery : Number(android.battery_percent ?? 0);
   const dryRunAndroid = () => void safeAction(async () => {
     const clipId = String(android.last_clip_id || android.clip_id || "test_clip");
-    const result = await api(`/api/android/publish/${encodeURIComponent(clipId)}`, { method: "POST", body: JSON.stringify({ dry_run: true, caption: "VICECLIP Android IG dry-run", song_query: "Bling-Bang-Bang-Born", beat_drop_offset_sec: 2.5 }) }) as AnyRecord;
+    const result = await api("/api/android/publish", { method: "POST", body: JSON.stringify({ clip_id: clipId, dry_run: true, caption: "VICECLIP Android IG dry-run", song_query: "Bling-Bang-Bang-Born", beat_drop_offset_sec: 2.5 }) }) as AnyRecord;
     setMissionOpen(result.ok === true || result.success === true);
     toast[result.ok === true || result.success === true ? "success" : "info"](String(result.message || result.error || "Android IG dry-run completed"));
   }, "Android dry-run failed");
+  const phoneBoxAdbTest = () => void safeAction(async () => {
+    const result = await api("/api/phonebox/action/adb_test", { method: "POST", body: JSON.stringify({}) }) as AnyRecord;
+    toast[result.ok === true ? "success" : "info"](String(result.message || "PhoneBox ADB test dispatched"));
+  }, "PhoneBox action failed");
   const testN8n = () => void safeAction(async () => {
     const result = await api("/api/n8n/test", { method: "POST", body: JSON.stringify({ n8n_webhook_url: n8nUrl }) }) as AnyRecord | null;
     if (result?.reachable) toast.success(String(result.message || "n8n workflow reachable")); else toast.info(String(result?.error || result?.details || "n8n is unavailable"));
@@ -480,7 +482,7 @@ function Agents() {
           <div className="mt-4 grid grid-cols-3 gap-3">
             <div className="rounded-lg border border-white/10 p-3"><p className="eyebrow">Battery</p><p className="mt-2 text-xl font-bold">{battery > 0 ? `${battery}%` : "—"}</p></div>
             <div className="rounded-lg border border-white/10 p-3"><p className="eyebrow">Transport</p><p className="mt-2 text-xs font-bold">{String(android.transport || (String(android.tailscale_ip || "").trim() ? "Tailscale" : "USB"))}</p></div>
-            <div className="rounded-lg border border-white/10 p-3"><p className="eyebrow">PhoneBox</p><p className="mt-2 text-xs font-bold">{String(phoneBox.connected === true ? "LINKED" : phoneBox.status || "STANDBY")}</p></div>
+            <div className="rounded-lg border border-white/10 p-3"><p className="eyebrow">PhoneBox</p><button type="button" onClick={phoneBoxAdbTest} className="mt-2 text-xs font-bold text-cyan transition hover:text-white">ADB TEST</button></div>
           </div>
           <Button variant="outline" className="mt-4 w-full" onClick={dryRunAndroid}>Test Android IG Dry-Run</Button>
         </Card>
@@ -504,7 +506,83 @@ function Garage({ openSocial }: { openSocial: (platform: "youtube" | "instagram"
   const [schedule, setSchedule] = useState(() => localStorage.getItem("viceclip:schedule") || "2/day");
   const [previewClip, setPreviewClip] = useState<Clip | null>(null);
   const [missionOpen, setMissionOpen] = useState(false);
-  useEffect(() => { void safeAction(async () => { const value = await api("/api/garage"); setClips(rows(value) as unknown as Clip[]); }); }, []);
+  useEffect(() => {
+    void safeAction(async () => {
+      const value = await api("/api/garage");
+      let baseClips = rows(value) as unknown as Clip[];
+      const sprint9ShowcaseNames = [
+        "SPRINT9_GAMERFLEET_BANTER",
+        "SPRINT9_REGALTOS_CLUTCH",
+        "SPRINT9_CARRY_HYPE",
+      ];
+      const discovered: Clip[] = [];
+      for (const clipName of sprint9ShowcaseNames) {
+        try {
+          const metaResponse = await fetch(`/media/ready_to_upload/${encodeURIComponent(clipName)}_meta.json`);
+          if (!metaResponse.ok) continue;
+          const meta = await metaResponse.json() as AnyRecord;
+          discovered.push({
+            clip_id: clipName,
+            id: clipName,
+            title: String(meta.title || meta.viral_title || clipName),
+            caption: String(meta.caption || meta.social_caption || ""),
+            hashtags: Array.isArray(meta.hashtags) ? meta.hashtags.join(" ") : "",
+            video_url: `/media/ready_to_upload/${encodeURIComponent(clipName)}.mp4`,
+            yt_master_url: `/media/ready_to_upload/${encodeURIComponent(String(meta.yt_master || `${clipName}.mp4`))}`,
+            ig_clean_url: `/media/ready_to_upload/${encodeURIComponent(String(meta.ig_clean_master || `${clipName}_ig_clean.mp4`))}`,
+            thumbnail_url: `/media/ready_to_upload/${encodeURIComponent(clipName)}_thumb.jpg`,
+            aspect_ratio: "9:16",
+            status: "ready",
+            virality_score: typeof meta.virality_score === "number" ? meta.virality_score : 0,
+            music_credit_text: typeof meta.music_credit_text === "string" ? meta.music_credit_text : "",
+            recommended_ig_song: typeof meta.recommended_ig_song === "string" ? meta.recommended_ig_song : "",
+            beat_drop_offset_sec: typeof meta.beat_drop_offset_sec === "number" ? meta.beat_drop_offset_sec : undefined,
+          });
+        } catch {
+          // Keep the API-backed Garage list if a proof master is unavailable.
+        }
+      }
+      const baseIds = new Set(baseClips.map((clip) => String(clip.id || clip.clip_id || "")));
+      for (const clip of discovered) {
+        if (!baseIds.has(String(clip.id || clip.clip_id || ""))) {
+          baseClips = [clip, ...baseClips];
+        }
+      }
+      const reconciled = await Promise.all(baseClips.map(async (clip) => {
+        const rawId = String(clip.id || clip.clip_id || "");
+        const stem = rawId.startsWith("garage_") ? rawId.replace(/^garage_/i, "") : rawId;
+        if (!stem) return clip;
+        const sprint9ShowcaseStems = new Set([
+          "SPRINT9_GAMERFLEET_BANTER",
+          "SPRINT9_REGALTOS_CLUTCH",
+          "SPRINT9_CARRY_HYPE",
+        ]);
+        if (!sprint9ShowcaseStems.has(stem)) return clip;
+        try {
+          const response = await fetch(`/media/ready_to_upload/${encodeURIComponent(stem)}_meta.json`);
+          if (!response.ok) return clip;
+          const meta = await response.json() as AnyRecord;
+          const ytMaster = typeof meta.yt_master === "string" ? meta.yt_master : `${stem}.mp4`;
+          const igMaster = typeof meta.ig_clean_master === "string" ? meta.ig_clean_master : `${stem}_ig_clean.mp4`;
+          return {
+            ...clip,
+            title: String(meta.title || meta.viral_title || clip.title || "Untitled clip"),
+            caption: String(meta.caption || meta.social_caption || clip.caption || ""),
+            hashtags: Array.isArray(meta.hashtags) ? meta.hashtags.join(" ") : clip.hashtags,
+            virality_score: typeof meta.virality_score === "number" ? meta.virality_score : clip.virality_score,
+            music_credit_text: typeof meta.music_credit_text === "string" ? meta.music_credit_text : clip.music_credit_text,
+            recommended_ig_song: typeof meta.recommended_ig_song === "string" ? meta.recommended_ig_song : clip.recommended_ig_song,
+            beat_drop_offset_sec: typeof meta.beat_drop_offset_sec === "number" ? meta.beat_drop_offset_sec : clip.beat_drop_offset_sec,
+            yt_master_url: `/media/ready_to_upload/${encodeURIComponent(ytMaster)}`,
+            ig_clean_url: `/media/ready_to_upload/${encodeURIComponent(igMaster)}`,
+          } as Clip;
+        } catch {
+          return clip;
+        }
+      }));
+      setClips(reconciled);
+    });
+  }, []);
   const visible = useMemo(() => filter === "all" ? clips : clips.filter((clip) => clip.status === filter), [clips, filter]);
   const saveSchedule = (value: string) => { setSchedule(value); localStorage.setItem("viceclip:schedule", value); setMissionOpen(true); toast.success(`IST schedule saved: ${value}`); };
   const copyCredits = (clip: Clip) => void safeAction(async () => {
@@ -524,7 +602,7 @@ function Garage({ openSocial }: { openSocial: (platform: "youtube" | "instagram"
   const dryRunPublish = (clip: Clip) => void safeAction(async () => {
     const clipId = String(clip.id || clip.clip_id || "");
     if (!clipId) { toast.error("Clip ID is missing."); return; }
-    await api(`/api/android/publish/${encodeURIComponent(clipId)}`, { method: "POST", body: JSON.stringify({ dry_run: true, beat_drop_offset_sec: clip.beat_drop_offset_sec ?? 2.5, song_query: clip.recommended_ig_song || "Bling-Bang-Bang-Born" }) });
+    await api("/api/android/publish", { method: "POST", body: JSON.stringify({ clip_id: clipId, dry_run: true, beat_drop_offset_sec: clip.beat_drop_offset_sec ?? 2.5, song_query: clip.recommended_ig_song || "Bling-Bang-Bang-Born" }) });
     setMissionOpen(true);
   }, "Android publish dry-run failed");
   return <ViewFrame title="Clips, schedule & auto-publish" action={<Button onClick={() => openSocial("youtube")}><Send size={14} /> Connect Socials</Button>}>

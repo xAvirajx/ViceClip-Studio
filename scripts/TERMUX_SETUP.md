@@ -36,8 +36,8 @@ Edit or export your laptop's connection details:
 # Your laptop's Tailscale IP address (or local Wi-Fi IP)
 export LAPTOP_HOST="100.101.102.103"
 
-# Port (default 8765 or fallback 8770)
-export VICECLIP_PORT="8765"
+# Port (default 8770)
+export VICECLIP_PORT="8770"
 
 # Your laptop's Wi-Fi / Ethernet MAC address (for Wake-on-LAN)
 # (Find it on Windows PowerShell via: Get-NetAdapter | Select-Object Name, MacAddress)

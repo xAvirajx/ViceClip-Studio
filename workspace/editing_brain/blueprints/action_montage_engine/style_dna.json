@@ -1,0 +1,67 @@
+{
+  "archetype_id": "action_montage_engine",
+  "name": "Action Montage / Scout Kinetic",
+  "creator_reference": "@SCOUTOP",
+  "layout_mode": "full_bleed_9_16",
+  "gameplay_crop": {
+    "zoom": 1.1,
+    "top_hud_crop_pct": 0.05,
+    "bottom_sub_crop_pct": 0.05
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_aim_buildup",
+      "duration_pct": 0.4,
+      "cut_interval_sec": 0.8,
+      "color_grade": "eq=contrast=1.14:brightness=0.01:saturation=1.10",
+      "speed_factor": 1.0,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    },
+    {
+      "act_index": 2,
+      "name": "act2_sniper_impacts",
+      "duration_pct": 0.6,
+      "cut_interval_sec": 0.38,
+      "color_grade": "eq=contrast=1.22:brightness=0.03:saturation=1.25",
+      "speed_factor": 1.1,
+      "audio_filter": "",
+      "beat_zoom_kick": true,
+      "overlay_type": "punch_zoom",
+      "description": ""
+    }
+  ],
+  "title_cards": [],
+  "caption_policy": {
+    "enabled": true,
+    "mode": "hero_word_pop",
+    "fontsize": 74,
+    "margin_v": 300,
+    "highlight_color": "#00F0FF",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 3
+  },
+  "audio_recipe": {
+    "bgm_mood": "hype_trap",
+    "bgm_target_lufs": -11.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "",
+  "target_presets": [
+    "montage_action",
+    "anime_amv",
+    "glitch_cyber"
+  ],
+  "version": "4.0_sprint10"
+}

@@ -4,7 +4,7 @@
   "description": "Studio-grade Remotion motion graphics engine for viral Reels and Shorts with Romanized Hinglish captions",
   "scripts": {
     "start": "remotion preview src/index.ts",
-    "build": "remotion render src/index.ts ViralReel out/video.mp4",
+    "build": "remotion render src/index.ts ViceClipMasterReel out/video.mp4",
     "upgrade": "remotion upgrade"
   },
   "dependencies": {

@@ -30,7 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.config import BASE_DIR, WORKSPACE_DIR
-from backend.qa_inspector_agent import run_full_site_audit, LATEST_REPORT_PATH
+from backend.qa_inspector_agent import run_full_site_audit, resolve_active_studio_url, LATEST_REPORT_PATH
 
 
 def apply_deterministic_fixes(bugs: List[Dict[str, Any]]) -> List[str]:
@@ -126,17 +126,18 @@ def apply_deterministic_fixes(bugs: List[Dict[str, Any]]) -> List[str]:
     return fixes_applied
 
 
-def run_self_healing_loop(max_iterations: int = 4, target_url: str = "http://127.0.0.1:8765") -> Dict[str, Any]:
+def run_self_healing_loop(max_iterations: int = 4, target_url: Optional[str] = None) -> Dict[str, Any]:
     """
     Executes Closed-Loop Self-Healing.
     Iteratively runs QA Inspector -> Patches Bugs -> Re-compiles -> Re-audits until 0 bugs remain.
     """
-    print(f"\n{'='*75}\n[SelfHealer] Initiating Closed-Loop Self-Healing Engine (Max Iterations: {max_iterations})...\n{'='*75}")
+    resolved_url = resolve_active_studio_url(target_url)
+    print(f"\n{'='*75}\n[SelfHealer] Initiating Closed-Loop Self-Healing Engine (Max Iterations: {max_iterations}, URL: {resolved_url})...\n{'='*75}")
     history = []
 
     for iteration in range(1, max_iterations + 1):
         print(f"\n[SelfHealer] --- ITERATION {iteration}/{max_iterations} ---")
-        audit_result = run_full_site_audit(target_url=target_url)
+        audit_result = run_full_site_audit(target_url=resolved_url)
         bug_count = audit_result.get("bug_count", 0)
 
         history.append({

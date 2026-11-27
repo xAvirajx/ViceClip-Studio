@@ -25,7 +25,7 @@ from typing import Dict, Any, List, Optional
 
 # Configuration via environment variables with intelligent local defaults
 LAPTOP_HOST = os.getenv("LAPTOP_HOST", "127.0.0.1")  # Or your Tailscale IP e.g. 100.101.102.103
-LAPTOP_PORT = int(os.getenv("VICECLIP_PORT", "8765"))
+LAPTOP_PORT = int(os.getenv("VICECLIP_PORT", "8770"))
 LAPTOP_MAC = os.getenv("LAPTOP_MAC", "AA:BB:CC:DD:EE:FF")
 POLL_INTERVAL_SEC = int(os.getenv("WATCHER_POLL_INTERVAL", "90"))
 

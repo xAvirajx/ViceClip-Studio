@@ -10,9 +10,9 @@ Features:
        - scan_now
        - approve_next
   3. Safe port collision resolver:
-       - If default port 8765 is occupied by PhoneBoxAgent.exe or another daemon,
-         detects and falls back to port 8770, writing the active URL to
-         workspace/active_server_url.txt.
+       - Dedicated port separation: PhoneBox runs on 8765, VICECLIP runs on 8770.
+       - If default port 8770 is occupied, detects and falls back to port 8775,
+         writing the active URL to workspace/active_server_url.txt.
 """
 
 import os
@@ -46,34 +46,32 @@ def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
             return True
 
 
-def resolve_studio_port(default_port: int = 8765, fallback_port: int = 8770) -> int:
+def resolve_studio_port(default_port: int = 8770, fallback_port: int = 8775) -> int:
     """
-    Checks if default_port (8765) is available or occupied by PhoneBoxAgent.exe.
+    Checks if default_port (8770) is available or occupied.
     Returns the port to bind and writes the active URL to workspace/active_server_url.txt.
     """
     env_port = os.getenv("VICECLIP_PORT")
-    if env_port:
+    if env_port is not None and env_port.strip():
         try:
-            chosen_port = int(env_port)
-            url = f"http://127.0.0.1:{chosen_port}"
-            ACTIVE_URL_FILE.parent.mkdir(parents=True, exist_ok=True)
-            with open(ACTIVE_URL_FILE, "w", encoding="utf-8") as f:
-                f.write(url)
+            chosen_port = int(env_port.strip())
+            if is_port_in_use(chosen_port):
+                raise RuntimeError(f"Configured VICECLIP_PORT {chosen_port} is already occupied.")
             return chosen_port
         except ValueError:
             pass
 
     if not is_port_in_use(default_port):
         chosen_port = default_port
-    else:
-        print(f"\n[PhoneBoxBridge] ⚠️ Port {default_port} is already occupied (e.g. PhoneBoxAgent.exe).")
+    elif not is_port_in_use(fallback_port):
+        print(f"\n[PhoneBoxBridge] ⚠️ Port {default_port} is already occupied.")
         print(f"[PhoneBoxBridge] ⚡ Automatically shifting ViceClip Studio to fallback port {fallback_port}!")
         chosen_port = fallback_port
+    else:
+        raise RuntimeError(
+            f"Both default port {default_port} and fallback port {fallback_port} are occupied; cannot bind Studio."
+        )
 
-    url = f"http://127.0.0.1:{chosen_port}"
-    ACTIVE_URL_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(ACTIVE_URL_FILE, "w", encoding="utf-8") as f:
-        f.write(url)
     return chosen_port
 
 

@@ -7,22 +7,24 @@ cooldown tracking, and health metrics.
 
 Multi-Tier Architecture:
   1. Text / Hook Scoring / Caption & Hinglish Chain:
-       • Tier 1: Groq Free API (openai/gpt-oss-120b -> llama-3.3-70b-versatile -> qwen/qwen3-32b)
-       • Tier 2: Google Gemini Free Tier (gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-2.0-flash)
+       • Tier 1: Groq Free API (openai/gpt-oss-120b -> qwen/qwen3.8-27b -> openai/gpt-oss-20b)
+       • Tier 2: Google Gemini Free Tier (gemini-3-flash-preview -> gemini-3.1-flash-lite)
        • Tier 3: OpenRouter Free Tier (openrouter/free)
        • Tier 4: Cloudflare Workers AI (@cf/meta/llama-3.3-70b-instruct-fp8-fast)
        • Tier 5: Local Ollama (auto-detects installed models via /api/tags)
   2. Vision / Frame & Style Reference Chain:
-       • Tier 1: Google Gemini Free Tier (gemini-2.5-flash -> gemini-2.5-flash-lite)
+       • Tier 1: Google Gemini Free Tier (gemini-3-flash-preview -> gemini-3.1-flash-lite)
        • Tier 2: OpenRouter Free Vision (openrouter/free)
        • Tier 3: Local OpenCV + MediaPipe heuristic analyzer (zero crash offline fallback)
   3. Speech-to-Text Chain:
-       • Tier 1: Groq Free whisper-large-v3 (word-level timestamp JSON)
+       • Tier 1: Groq Free whisper-large-v3-turbo (word-level timestamp JSON)
        • Tier 2: Local faster-whisper (auto-selected model: large-v3-turbo / medium / small)
 """
 
 import os
+import re
 import sys
+import math
 import time
 import json
 import base64
@@ -30,7 +32,7 @@ import random
 import threading
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Union, Tuple
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 
 import requests
 from dotenv import load_dotenv
@@ -62,6 +64,10 @@ CF_API_TOKEN = get_env_var("CF_API_TOKEN")
 OLLAMA_HOST = get_env_var("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 
 
+class _JsonFormatError(ValueError):
+    """Raised when a provider responds with invalid, empty retry, or shape-mismatched JSON."""
+
+
 # ==============================================================================
 # HEALTH & COOLDOWN TRACKING REGISTRY
 # ==============================================================================
@@ -76,32 +82,50 @@ class ModelEndpoint:
     cooldown_reason: str = ""
     fail_count: int = 0
     success_count: int = 0
+    state_gen: int = 0
     last_used: float = 0.0
     last_error: str = ""
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
+
+    def current_gen(self) -> int:
+        with self._lock:
+            return self.state_gen
+
+    def try_acquire_gen(self) -> Optional[int]:
+        """Atomically checks availability (expiring cooldowns if elapsed) and returns attempt state_gen."""
+        with self._lock:
+            now = time.time()
+            if self.status == "COOLDOWN":
+                if now >= self.cooldown_until:
+                    self.status = "HEALTHY"
+                    self.cooldown_reason = ""
+                    return self.state_gen
+                return None
+            return self.state_gen if self.status == "HEALTHY" else None
 
     def is_available(self) -> bool:
-        now = time.time()
-        if self.status == "COOLDOWN":
-            if now >= self.cooldown_until:
-                self.status = "HEALTHY"
-                self.cooldown_reason = ""
-                return True
-            return False
-        return self.status == "HEALTHY"
+        return self.try_acquire_gen() is not None
 
     def put_on_cooldown(self, duration_sec: float, reason: str, err_msg: str = ""):
-        self.status = "COOLDOWN"
-        self.cooldown_until = time.time() + duration_sec
-        self.cooldown_reason = reason
-        self.fail_count += 1
-        self.last_error = err_msg[:200]
+        with self._lock:
+            now = time.time()
+            new_until = now + duration_sec
+            if self.status != "COOLDOWN" or new_until >= self.cooldown_until:
+                self.status = "COOLDOWN"
+                self.cooldown_until = new_until
+                self.cooldown_reason = reason
+            self.state_gen += 1
+            self.fail_count += 1
+            self.last_error = err_msg[:200]
 
-    def record_success(self):
-        self.status = "HEALTHY"
-        self.cooldown_until = 0.0
-        self.cooldown_reason = ""
-        self.success_count += 1
-        self.last_used = time.time()
+    def record_success(self, expected_gen: Optional[int] = None):
+        with self._lock:
+            if expected_gen is None or self.state_gen == expected_gen:
+                self.status = "HEALTHY"
+                self.cooldown_until = 0.0
+                self.cooldown_reason = ""
+            self.success_count += 1
+            self.last_used = time.time()
 
 
 class RouterRegistry:
@@ -113,14 +137,13 @@ class RouterRegistry:
         self._init_defaults()
 
     def _init_defaults(self):
-        # 1. Text Chain
+        # 1. Text Chain (Live verified models only)
         text_models = [
             ("groq", "openai/gpt-oss-120b", 1),
-            ("groq", "llama-3.3-70b-versatile", 1),
-            ("groq", "qwen/qwen3-32b", 1),
-            ("gemini", "gemini-3.5-flash-lite", 2),
-            ("gemini", "gemini-2.5-flash-lite", 2),
-            ("gemini", "gemini-3.8-flash", 2),
+            ("groq", "qwen/qwen3.8-27b", 1),
+            ("groq", "openai/gpt-oss-20b", 1),
+            ("gemini", "gemini-3-flash-preview", 2),
+            ("gemini", "gemini-3.1-flash-lite", 2),
             ("openrouter", "openrouter/free", 3),
             ("cloudflare", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", 4),
             ("ollama", "local-auto", 5),
@@ -129,12 +152,10 @@ class RouterRegistry:
             key = f"text:{prov}:{mod}"
             self.endpoints[key] = ModelEndpoint(provider=prov, model=mod, tier=tier, task_type="text")
 
-        # 2. Vision Chain
+        # 2. Vision Chain (Live verified models only)
         vision_models = [
-            ("gemini", "gemini-2.5-flash", 1),
-            ("gemini", "gemini-2.5-flash-lite", 1),
-            ("gemini", "gemini-3.8-flash", 1),
-            ("gemini", "gemini-3.5-flash-lite", 1),
+            ("gemini", "gemini-3-flash-preview", 1),
+            ("gemini", "gemini-3.1-flash-lite", 1),
             ("openrouter", "openrouter/free", 2),
             ("local_cv", "opencv-mediapipe-heuristic", 3),
         ]
@@ -197,7 +218,8 @@ def _call_groq_text(
     prompt: str,
     system_instruction: Optional[str] = None,
     json_mode: bool = False,
-    timeout: int = 40
+    timeout: int = 30,
+    empty_as_json_error: bool = False,
 ) -> str:
     key = get_env_var("GROQ_API_KEY") or GROQ_API_KEY
     if not key:
@@ -209,15 +231,23 @@ def _call_groq_text(
         "Content-Type": "application/json"
     }
 
+    sys_msg = system_instruction or ""
+    if json_mode:
+        # Groq json_object mode strictly requires a top-level JSON object {...} and the word "json" in messages.
+        if "json" not in sys_msg.lower() and "json" not in prompt.lower():
+            sys_msg = (sys_msg + " Return a valid JSON object.").strip()
+        elif "object" not in sys_msg.lower():
+            sys_msg = (sys_msg + " Output MUST be a valid JSON object {...}.").strip()
+
     messages = []
-    if system_instruction:
-        messages.append({"role": "system", "content": system_instruction})
+    if sys_msg:
+        messages.append({"role": "system", "content": sys_msg})
     messages.append({"role": "user", "content": prompt})
 
     payload: Dict[str, Any] = {
         "model": model,
         "messages": messages,
-        "temperature": 0.7
+        "temperature": 0.3 if json_mode else 0.7
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
@@ -225,13 +255,54 @@ def _call_groq_text(
     res = requests.post(url, headers=headers, json=payload, timeout=timeout)
     if res.status_code == 200:
         data = res.json()
-        return data["choices"][0]["message"]["content"]
+        content = data["choices"][0]["message"]["content"]
+        if content:
+            return content
+        if json_mode or empty_as_json_error:
+            raise _JsonFormatError(f"Groq model {model} returned empty message content.")
+        raise RuntimeError(f"Groq model {model} returned empty message content.")
+
+    def _classify_and_raise_groq_error(resp_obj, allow_json_retry_err: bool = False) -> None:
+        r_text = resp_obj.text
+        if resp_obj.status_code == 404 or "model_not_found" in r_text.lower():
+            raise ModelUnavailableError(f"Groq model {model} not found (404): {r_text[:200]}")
+        if resp_obj.status_code == 429:
+            is_daily = "day" in r_text.lower() or "rpd" in r_text.lower()
+            retry_after_sec: Optional[float] = None
+            raw_headers = getattr(resp_obj, "headers", None) or {}
+            if hasattr(raw_headers, "items"):
+                for hk, hv in raw_headers.items():
+                    if str(hk).lower() == "retry-after":
+                        try:
+                            parsed_ra = float(str(hv).strip())
+                            if math.isfinite(parsed_ra) and parsed_ra > 0.0:
+                                retry_after_sec = parsed_ra
+                        except (TypeError, ValueError):
+                            retry_after_sec = None
+                        break
+            raise QuotaExhaustedError(
+                f"Groq 429 rate limit ({'Daily' if is_daily else 'RPM/TPM'}): {r_text}",
+                is_daily=is_daily,
+                retry_after_sec=retry_after_sec,
+            )
+        if allow_json_retry_err and resp_obj.status_code == 400 and "json_validate_failed" in r_text.lower():
+            raise _JsonFormatError(f"Groq 400 json_validate_failed on {model}: {r_text[:220]}")
+        resp_obj.raise_for_status()
 
     err_text = res.text
-    if res.status_code == 429:
-        is_daily = "day" in err_text.lower() or "rpd" in err_text.lower()
-        raise QuotaExhaustedError(f"Groq 429 rate limit ({'Daily' if is_daily else 'RPM/TPM'}): {err_text}", is_daily=is_daily)
-    res.raise_for_status()
+    if res.status_code == 400 and "json_validate_failed" in err_text.lower() and json_mode:
+        # Retry once without strict response_format so fenced JSON fallback can parse cleanly
+        payload.pop("response_format", None)
+        res2 = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        if res2.status_code == 200:
+            content2 = res2.json()["choices"][0]["message"]["content"]
+            if content2:
+                return content2
+            raise _JsonFormatError(f"Groq model {model} returned empty retry message content.")
+        _classify_and_raise_groq_error(res2, allow_json_retry_err=True)
+        raise RuntimeError(f"Groq retry failed ({res2.status_code}) on {model}: {res2.text[:220]}")
+
+    _classify_and_raise_groq_error(res)
     return ""
 
 
@@ -241,7 +312,8 @@ def _call_gemini_text(
     system_instruction: Optional[str] = None,
     json_mode: bool = False,
     response_schema: Optional[Any] = None,
-    timeout: int = 45
+    timeout: int = 30,
+    empty_as_json_error: bool = False,
 ) -> str:
     key = get_env_var("GEMINI_API_KEY") or GEMINI_API_KEY
     if not key:
@@ -268,6 +340,8 @@ def _call_gemini_text(
         )
         if resp and resp.text:
             return resp.text
+        if json_mode or empty_as_json_error:
+            raise _JsonFormatError(f"Gemini model {model} returned empty response.")
         raise RuntimeError("Gemini returned empty response.")
     except Exception as e:
         err_str = str(e).lower()
@@ -293,8 +367,8 @@ def _call_openrouter_text(
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {key}",
-        "HTTP-Referer": "http://127.0.0.1:8765",
-        "X-Title": "Viral Clipping Studio 3.0",
+        "HTTP-Referer": "http://127.0.0.1:8770",
+        "X-Title": "Viral Clipping Studio 4.0",
         "Content-Type": "application/json"
     }
 
@@ -361,13 +435,20 @@ def _call_cloudflare_text(
     return ""
 
 
+def _resolve_ollama_host() -> str:
+    """Resolves OLLAMA_HOST consistently across readiness checks and generation calls."""
+    return (get_env_var("OLLAMA_HOST", OLLAMA_HOST) or "").strip().rstrip("/")
+
+
 def _call_ollama_text(
     prompt: str,
     system_instruction: Optional[str] = None,
     json_mode: bool = False,
     timeout: int = 60
 ) -> str:
-    host = get_env_var("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+    host = _resolve_ollama_host()
+    if not host:
+        raise RuntimeError("Ollama disabled (OLLAMA_HOST is empty).")
     # 1. Discover installed models
     try:
         tags_res = requests.get(f"{host}/api/tags", timeout=3)
@@ -417,7 +498,7 @@ def _call_gemini_vision(
     image_paths: List[Union[str, Path]],
     prompt: str,
     system_instruction: Optional[str] = None,
-    timeout: int = 45
+    timeout: int = 30
 ) -> str:
     key = get_env_var("GEMINI_API_KEY") or GEMINI_API_KEY
     if not key:
@@ -487,8 +568,8 @@ def _call_openrouter_vision(
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {key}",
-        "HTTP-Referer": "http://127.0.0.1:8765",
-        "X-Title": "Viral Clipping Studio 3.0",
+        "HTTP-Referer": "http://127.0.0.1:8770",
+        "X-Title": "Viral Clipping Studio 4.0",
         "Content-Type": "application/json"
     }
 
@@ -781,9 +862,10 @@ def _call_faster_whisper_local(
 # EXCEPTIONS
 # ==============================================================================
 class QuotaExhaustedError(Exception):
-    def __init__(self, message: str, is_daily: bool = False):
+    def __init__(self, message: str, is_daily: bool = False, retry_after_sec: Optional[float] = None):
         super().__init__(message)
         self.is_daily = is_daily
+        self.retry_after_sec = retry_after_sec
 
 
 class ModelUnavailableError(Exception):
@@ -794,22 +876,23 @@ class ModelUnavailableError(Exception):
 # ==============================================================================
 # HIGH-LEVEL ROUTING API
 # ==============================================================================
-def route_text(
+def route_text_with_meta(
     prompt: str,
     system_instruction: Optional[str] = None,
     json_mode: bool = False,
     response_schema: Optional[Any] = None,
     label: str = "Text Task"
-) -> str:
+) -> Tuple[str, str]:
     """
-    Executes text generation through the auto-switching chain.
-    Automatically handles 429 quota exhaustion, 503/500 transient errors, and timeouts.
+    Executes text generation through the auto-switching chain and returns (text, provider_model).
+    Automatically handles 429 quota exhaustion, 404 deprecated models, and timeouts.
     """
     chain = ROUTER_REGISTRY.get_chain("text")
     last_error: Optional[Exception] = None
 
     for idx, ep in enumerate(chain):
-        if not ep.is_available():
+        attempt_gen = ep.try_acquire_gen()
+        if attempt_gen is None:
             continue
 
         prov_desc = f"{ep.provider}:{ep.model}"
@@ -829,8 +912,8 @@ def route_text(
                 result = _call_ollama_text(prompt, system_instruction, json_mode)
 
             if result:
-                ep.record_success()
-                return result
+                ep.record_success(expected_gen=attempt_gen)
+                return result, prov_desc
 
         except ModelUnavailableError as mue:
             ep.put_on_cooldown(86400.0, "Model Deprecated/404", str(mue))
@@ -840,7 +923,11 @@ def route_text(
             last_error = mue
 
         except QuotaExhaustedError as qe:
-            cooldown_time = 3600.0 if qe.is_daily else 60.0
+            cooldown_time = (
+                qe.retry_after_sec
+                if (qe.retry_after_sec is not None and qe.retry_after_sec > 0.0)
+                else (3600.0 if qe.is_daily else 60.0)
+            )
             ep.put_on_cooldown(cooldown_time, "Rate limit / Quota 429", str(qe))
             next_ep = chain[idx + 1] if idx + 1 < len(chain) else None
             next_desc = f"{next_ep.provider}:{next_ep.model}" if next_ep else "None"
@@ -860,38 +947,545 @@ def route_text(
     raise RuntimeError("All available AI router endpoints failed.")
 
 
+def route_text(
+    prompt: str,
+    system_instruction: Optional[str] = None,
+    json_mode: bool = False,
+    response_schema: Optional[Any] = None,
+    label: str = "Text Task"
+) -> str:
+    """Executes text generation through the auto-switching chain."""
+    text, _ = route_text_with_meta(
+        prompt=prompt,
+        system_instruction=system_instruction,
+        json_mode=json_mode,
+        response_schema=response_schema,
+        label=label,
+    )
+    return text
+
+
+def extract_json_candidates(
+    raw_text: str,
+    preferred_type: Optional[Union[type, Tuple[type, ...]]] = None,
+) -> List[Any]:
+    """
+    Extracts all candidate structured JSON values from raw LLM text in priority order
+    (fenced JSON blocks -> complete outer containers -> unfenced fallback, prioritizing preferred_type).
+    """
+    if not raw_text or not raw_text.strip():
+        raise ValueError("Empty LLM response received for JSON extraction.")
+
+    clean = raw_text.strip()
+    def _reject_non_json_constant(const_tok: str) -> Any:
+        raise ValueError(f"Non-standard JSON constant rejected: {const_tok}")
+
+    decoder = json.JSONDecoder(parse_constant=_reject_non_json_constant)
+
+    def _malformed_container_end(text_src: str, start_idx: int) -> Optional[int]:
+        """
+        If text_src[start_idx] opens a JSON-like container whose raw_decode failed,
+        returns the index past the unclosed EOF or matched outer closing brace/bracket
+        so nested children inside a truncated/malformed container are never promoted.
+        Returns None for plain-prose braces/brackets (e.g. '{note}' or '[section]').
+        """
+        opener = text_src[start_idx]
+        n = len(text_src)
+        j = start_idx + 1
+        while j < n and text_src[j].isspace():
+            j += 1
+        if j >= n:
+            return n
+        nxt = text_src[j]
+        if opener == "{" and nxt not in ('"', "}"):
+            if not re.match(r"\{\s*[A-Za-z_][A-Za-z0-9_]*\s*:", text_src[start_idx:start_idx + 128]):
+                return None
+        if opener == "[" and nxt not in ('{', '[', '"', '-', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 't', 'f', 'n', ']'):
+            return None
+
+        stack: List[str] = [opener]
+        in_str = False
+        escaped = False
+        idx = start_idx + 1
+        while idx < n:
+            c = text_src[idx]
+            if in_str:
+                if escaped:
+                    escaped = False
+                elif c == "\\":
+                    escaped = True
+                elif c == '"':
+                    in_str = False
+            else:
+                if c == '"':
+                    in_str = True
+                elif c in ("{", "["):
+                    stack.append(c)
+                elif c == "}":
+                    if not stack:
+                        return idx + 1
+                    if stack[-1] != "{":
+                        if len(stack) > 1:
+                            stack.pop()
+                            idx += 1
+                            continue
+                        return idx + 1
+                    stack.pop()
+                    if not stack:
+                        return idx + 1
+                elif c == "]":
+                    if not stack:
+                        return idx + 1
+                    if stack[-1] != "[":
+                        if len(stack) > 1:
+                            stack.pop()
+                            idx += 1
+                            continue
+                        return idx + 1
+                    stack.pop()
+                    if not stack:
+                        return idx + 1
+            idx += 1
+        return n if stack else None
+
+    def _collect_candidates(text_src: str) -> Tuple[List[Any], List[Tuple[int, int]]]:
+        found: List[Any] = []
+        excluded_spans: List[Tuple[int, int]] = []
+        try:
+            found.append(json.loads(text_src, parse_constant=_reject_non_json_constant))
+            excluded_spans.append((0, len(text_src)))
+            return found, excluded_spans
+        except Exception:
+            pass
+        pos = 0
+        while pos < len(text_src):
+            ch = text_src[pos]
+            if ch in ("{", "["):
+                try:
+                    val, end_pos = decoder.raw_decode(text_src, pos)
+                    found.append(val)
+                    next_pos = max(pos + 1, end_pos)
+                    excluded_spans.append((pos, next_pos))
+                    pos = next_pos
+                    continue
+                except Exception:
+                    bad_end = _malformed_container_end(text_src, pos)
+                    if bad_end is not None:
+                        next_pos = max(pos + 1, bad_end)
+                        excluded_spans.append((pos, next_pos))
+                        pos = next_pos
+                        continue
+            pos += 1
+        return found, excluded_spans
+
+    try:
+        whole = json.loads(clean, parse_constant=_reject_non_json_constant)
+        return [whole]
+    except Exception:
+        pass
+
+    # Decode outer JSON containers first so valid & malformed container spans exclude nested fenced blocks
+    orig_candidates, outer_spans = _collect_candidates(clean)
+    fenced_candidates: List[Any] = []
+    for fm in re.finditer(r"```(?:json)?\s*([\s\S]*?)\s*```", clean, re.IGNORECASE):
+        if any(bad_s <= fm.start() and fm.end() <= bad_e for bad_s, bad_e in outer_spans) or any(
+            bad_s <= fm.start() < bad_e for bad_s, bad_e in outer_spans
+        ):
+            continue
+        block = (fm.group(1) or "").strip()
+        if block:
+            f_vals, _ = _collect_candidates(block)
+            fenced_candidates.extend(f_vals)
+
+    fallback_candidates: List[Any] = []
+    if not fenced_candidates and not orig_candidates and not outer_spans:
+        unfenced_text = re.sub(r"```(?:json)?\s*[\s\S]*?\s*```", "\n", clean, flags=re.IGNORECASE).strip()
+        if unfenced_text:
+            fallback_candidates, _ = _collect_candidates(unfenced_text)
+
+    ordered: List[Any] = []
+    all_raw = fenced_candidates + orig_candidates + fallback_candidates
+    if preferred_type is not None:
+        for val in all_raw:
+            if val is not None and isinstance(val, preferred_type):
+                ordered.append(val)
+        for val in all_raw:
+            if val is None or not isinstance(val, preferred_type):
+                ordered.append(val)
+    else:
+        ordered.extend(all_raw)
+
+    if ordered:
+        return ordered
+
+    raise ValueError(f"Failed to parse JSON payload from response: {clean[:180]}")
+
+
+def extract_json_payload(
+    raw_text: str,
+    preferred_type: Optional[Union[type, Tuple[type, ...]]] = None,
+) -> Any:
+    """
+    Extracts structured JSON from raw LLM text, returning the highest-priority candidate.
+    """
+    return extract_json_candidates(raw_text, preferred_type=preferred_type)[0]
+
+
+def _normalize_response_schema(response_schema: Optional[Any]) -> Optional[Dict[str, Any]]:
+    """Normalizes dict or SDK Schema objects into a plain JSON-schema dict for cross-provider validation."""
+    if response_schema is None:
+        return None
+    if isinstance(response_schema, dict):
+        norm_dict = dict(response_schema)
+        if isinstance(norm_dict.get("type"), str):
+            norm_dict["type"] = norm_dict["type"].strip().lower()
+        elif norm_dict.get("type") is not None:
+            t_raw = getattr(norm_dict["type"], "name", None) or getattr(norm_dict["type"], "value", None) or str(norm_dict["type"])
+            norm_dict["type"] = str(t_raw).split(".")[-1].strip().lower()
+        props = norm_dict.get("properties")
+        if isinstance(props, dict):
+            norm_dict["properties"] = {
+                str(k): (_normalize_response_schema(v) or {})
+                for k, v in props.items()
+            }
+        if norm_dict.get("items") is not None:
+            norm_dict["items"] = _normalize_response_schema(norm_dict["items"])
+        return norm_dict
+
+    out: Dict[str, Any] = {}
+    raw_type = getattr(response_schema, "type", None)
+    if raw_type is not None:
+        t_raw = getattr(raw_type, "name", None) or getattr(raw_type, "value", None) or str(raw_type)
+        out["type"] = str(t_raw).split(".")[-1].strip().lower()
+    req_fields = getattr(response_schema, "required", None)
+    if isinstance(req_fields, (list, tuple)):
+        out["required"] = [str(x) for x in req_fields]
+    enum_vals = getattr(response_schema, "enum", None)
+    if isinstance(enum_vals, (list, tuple)):
+        out["enum"] = list(enum_vals)
+    props = getattr(response_schema, "properties", None)
+    if isinstance(props, dict):
+        out["properties"] = {
+            str(k): (_normalize_response_schema(v) or {})
+            for k, v in props.items()
+        }
+    items_obj = getattr(response_schema, "items", None)
+    if items_obj is not None:
+        out["items"] = _normalize_response_schema(items_obj)
+    for attr_k, dst_k in (("min_items", "minItems"), ("minItems", "minItems"), ("minimum", "minimum"), ("maximum", "maximum")):
+        val = getattr(response_schema, attr_k, None)
+        if val is not None and dst_k not in out:
+            out[dst_k] = val
+    return out or None
+
+
+def _schema_top_level_type(response_schema: Optional[Any]) -> Optional[Union[type, Tuple[type, ...]]]:
+    """Reads the actual top-level schema type rather than inspecting nested property strings."""
+    norm_schema = _normalize_response_schema(response_schema)
+    if not isinstance(norm_schema, dict):
+        return None
+    norm = str(norm_schema.get("type") or "").strip().lower()
+    if norm == "array":
+        return list
+    if norm == "object":
+        return dict
+    return None
+
+
+def _validate_against_response_schema(val: Any, schema: Dict[str, Any], path: str = "$") -> Optional[str]:
+    """Validates a parsed JSON value against a caller-supplied JSON/OpenAPI response_schema."""
+    if not isinstance(schema, dict) or not schema:
+        return None
+    raw_type = schema.get("type")
+    if isinstance(raw_type, str) and raw_type.strip():
+        t_norm = raw_type.strip().lower()
+        type_ok = True
+        if t_norm == "object":
+            type_ok = isinstance(val, dict)
+        elif t_norm == "array":
+            type_ok = isinstance(val, list)
+        elif t_norm == "string":
+            type_ok = isinstance(val, str)
+        elif t_norm == "integer":
+            type_ok = isinstance(val, int) and not isinstance(val, bool)
+        elif t_norm == "number":
+            type_ok = isinstance(val, (int, float)) and not isinstance(val, bool)
+        elif t_norm == "boolean":
+            type_ok = isinstance(val, bool)
+        elif t_norm == "null":
+            type_ok = val is None
+        if not type_ok:
+            return f"{path} expected type '{t_norm}', got '{type(val).__name__}'"
+
+    if "enum" in schema and isinstance(schema["enum"], list) and val not in schema["enum"]:
+        return f"{path} value not in enum"
+
+    if isinstance(val, dict):
+        req_fields = schema.get("required")
+        if isinstance(req_fields, list):
+            for rk in req_fields:
+                if rk not in val:
+                    return f"{path} missing required property '{rk}'"
+        props = schema.get("properties")
+        if isinstance(props, dict):
+            for pk, p_schema in props.items():
+                if pk in val and isinstance(p_schema, dict):
+                    sub_err = _validate_against_response_schema(val[pk], p_schema, f"{path}.{pk}")
+                    if sub_err:
+                        return sub_err
+    elif isinstance(val, list):
+        min_items = schema.get("minItems")
+        if isinstance(min_items, int) and len(val) < min_items:
+            return f"{path} has {len(val)} items < minItems {min_items}"
+        max_items = schema.get("maxItems")
+        if max_items is None:
+            max_items = schema.get("max_items")
+        if isinstance(max_items, int) and len(val) > max_items:
+            return f"{path} has {len(val)} items > maxItems {max_items}"
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for idx_i, item_v in enumerate(val):
+                sub_err = _validate_against_response_schema(item_v, item_schema, f"{path}[{idx_i}]")
+                if sub_err:
+                    return sub_err
+    elif isinstance(val, (int, float)) and not isinstance(val, bool):
+        import math
+        if not math.isfinite(val):
+            return f"{path} non-finite numeric value {val}"
+        if "minimum" in schema and isinstance(schema["minimum"], (int, float)) and val < schema["minimum"]:
+            return f"{path} {val} < minimum {schema['minimum']}"
+        if "maximum" in schema and isinstance(schema["maximum"], (int, float)) and val > schema["maximum"]:
+            return f"{path} {val} > maximum {schema['maximum']}"
+    return None
+
+
+def _is_provider_configured(provider: str) -> bool:
+    """Checks whether credentials or local runtime configuration exist for the given provider."""
+    if provider == "groq":
+        return bool(get_env_var("GROQ_API_KEY") or GROQ_API_KEY)
+    if provider == "gemini":
+        return bool(get_env_var("GEMINI_API_KEY") or GEMINI_API_KEY)
+    if provider == "openrouter":
+        return bool(get_env_var("OPENROUTER_API_KEY") or OPENROUTER_API_KEY)
+    if provider == "cloudflare":
+        return bool((get_env_var("CF_ACCOUNT_ID") or CF_ACCOUNT_ID) and (get_env_var("CF_API_TOKEN") or CF_API_TOKEN))
+    if provider == "ollama":
+        return bool(_resolve_ollama_host())
+    if provider == "faster_whisper":
+        return HAS_FASTER_WHISPER
+    return True
+
+
 def route_json(
     prompt: str,
     system_instruction: Optional[str] = None,
     response_schema: Optional[Any] = None,
-    label: str = "JSON Task"
-) -> Optional[Dict[str, Any]]:
+    label: str = "JSON Task",
+    expected_type: Optional[Union[type, Tuple[type, ...]]] = None,
+) -> Any:
     """
     Convenience wrapper to generate and parse structured JSON with automatic failover.
+    Infers requested JSON shape from explicit type / top-level schema type before prompt
+    hints, uses array-compatible non-object mode for list tasks, and isolates format failures.
     """
-    raw_text = route_text(
-        prompt=prompt,
-        system_instruction=system_instruction,
-        json_mode=True,
-        response_schema=response_schema,
-        label=label
-    )
-    if not raw_text:
-        return None
+    norm_response_schema = _normalize_response_schema(response_schema)
+    schema_top_type = _schema_top_level_type(norm_response_schema)
+    soft_preferred_type: Optional[Union[type, Tuple[type, ...]]] = None
+    if expected_type is not None:
+        required_types = expected_type
+    elif schema_top_type is not None:
+        required_types = schema_top_type
+    else:
+        raw_sys = system_instruction or ""
+        combined_hint = f"{raw_sys} {prompt[:400]}".lower()
+        # Strip item-level instructions ("For each record, return an object...") up to clause end or final-response directive
+        scope_hint = re.sub(
+            r"\bfor\s+(?:each|every)\s+(?:record|item|entry|element|row|object)\b"
+            r"(?:(?!\b(?:final|overall)\s+(?:response|output|result)\b|\btop[- ]level\b)[^.!?;:\n])*",
+            "",
+            combined_hint,
+        )
+        # Strip negated container prohibitions (e.g. "Never return a JSON array.", "Do not output an object")
+        scope_hint = re.sub(
+            r"\b(?:never|do\s+not|don't|must\s+not|mustn't|should\s+not|shouldn't|cannot|can't|"
+            r"avoid|not\s+to|instead\s+of|rather\s+than)\b[^,;:.!?\n]*?\b(?:json\s+)?(?:array|list|object)\b",
+            "",
+            scope_hint,
+        )
+        scope_hint = re.sub(
+            r"\b(?:not|no)\s+(?:a\s+|an\s+|the\s+|valid\s+|single\s+)?(?:json\s+)?(?:array|list|object)\b",
+            "",
+            scope_hint,
+        )
+        # Priority 1: Capture the exact declared container immediately after final-response / top-level directives
+        declared_finals = set()
+        for m in re.finditer(
+            r"\b(?:final\s+(?:response|output|result)|overall\s+(?:response|output|result)|top[- ]level(?:\s+json)?)\b"
+            r"(?:\s*[:\-]|\s+is|\s+must\s+be|\s+should\s+be)?"
+            r"\s*(?:a\s+|an\s+|the\s+|valid\s+|single\s+)?(?:json\s+)?(array|list|object)\b",
+            scope_hint,
+        ):
+            tok = m.group(1)
+            declared_finals.add(list if tok in ("array", "list") else dict)
+        if re.search(r"\barray\s+at\s+(?:the\s+)?top[- ]level\b", scope_hint):
+            declared_finals.add(list)
 
-    clean = raw_text.strip()
-    if clean.startswith("```json"):
-        clean = clean[7:]
-    if clean.startswith("```"):
-        clean = clean[3:]
-    if clean.endswith("```"):
-        clean = clean[:-3]
+        if len(declared_finals) == 1:
+            required_types = next(iter(declared_finals))
+        elif len(declared_finals) > 1:
+            required_types = (dict, list)
+        else:
+            # Priority 2: Return/output verb directives (outside stripped item-level clauses)
+            exp_types = set()
+            for m in re.finditer(
+                r"\b(?:return|output|produce|generate|respond\s+with|emit)\s+"
+                r"(?:only\s+)?(?:a\s+|an\s+|valid\s+|single\s+)?(?:top[- ]level\s+)?(?:json\s+)?(array|list|object)\b",
+                scope_hint,
+            ):
+                tok = m.group(1)
+                exp_types.add(list if tok in ("array", "list") else dict)
 
-    try:
-        return json.loads(clean.strip())
-    except Exception as e:
-        _log_router(f"[{label}] JSON parsing error: {e}. Raw content: {clean[:120]}")
-        return None
+            if len(exp_types) == 1:
+                required_types = next(iter(exp_types))
+            elif len(exp_types) > 1:
+                required_types = (dict, list)
+            else:
+                # Priority 3: Generic container mentions act as soft extraction hints, never rejection criteria
+                required_types = (dict, list)
+                masked_hint = re.sub(r"\bof\s+(?:json\s+)?(?:objects?|dicts?)\b", "of_items", scope_hint)
+                gen_obj_pos = [masked_hint.find(k) for k in ("json object",) if k in masked_hint]
+                gen_arr_pos = [masked_hint.find(k) for k in ("json array",) if k in masked_hint]
+                if gen_arr_pos and not gen_obj_pos:
+                    required_types = (dict, list)
+                    soft_preferred_type = list
+                elif gen_obj_pos and not gen_arr_pos:
+                    required_types = dict
+                    soft_preferred_type = dict
+                elif gen_arr_pos and gen_obj_pos:
+                    required_types = (dict, list)
+                    soft_preferred_type = list if min(gen_arr_pos) < min(gen_obj_pos) else dict
+                else:
+                    required_types = dict
+
+    required_types_tuple = required_types if isinstance(required_types, tuple) else (required_types,)
+    if expected_type is not None and schema_top_type is not None:
+        allowed_types = tuple(t for t in required_types_tuple if t is schema_top_type)
+        if not allowed_types:
+            raise ValueError(
+                f"Conflicting expected_type ({expected_type}) and response_schema top-level type ({schema_top_type})."
+            )
+        required_types_tuple = allowed_types
+        required_types = required_types_tuple[0] if len(required_types_tuple) == 1 else required_types_tuple
+    is_list_only = set(required_types_tuple) == {list}
+    requires_object_only = set(required_types_tuple) == {dict}
+
+    if system_instruction:
+        sys_msg = system_instruction
+    elif is_list_only:
+        sys_msg = "Return a valid JSON array."
+    elif requires_object_only:
+        sys_msg = "Return a valid JSON object."
+    else:
+        sys_msg = "Return valid JSON matching the requested format."
+
+    use_object_json_mode = requires_object_only
+    raw_chain = ROUTER_REGISTRY.get_chain("text")
+    chain = [ep for ep in raw_chain if ep.is_available() and _is_provider_configured(ep.provider)]
+    last_error: Optional[Exception] = None
+
+    for idx, ep in enumerate(chain):
+        attempt_gen = ep.try_acquire_gen()
+        if attempt_gen is None:
+            continue
+        prov_desc = f"{ep.provider}:{ep.model}"
+        try:
+            _log_router(f"[{label}] Attempting JSON via {prov_desc} (Tier {ep.tier})...")
+            result = ""
+            if ep.provider == "groq":
+                result = _call_groq_text(
+                    ep.model,
+                    prompt,
+                    sys_msg,
+                    json_mode=use_object_json_mode,
+                    empty_as_json_error=True,
+                )
+            elif ep.provider == "gemini":
+                result = _call_gemini_text(
+                    ep.model,
+                    prompt,
+                    sys_msg,
+                    json_mode=use_object_json_mode or bool(response_schema),
+                    response_schema=response_schema,
+                    empty_as_json_error=True,
+                )
+            elif ep.provider == "openrouter":
+                result = _call_openrouter_text(ep.model, prompt, sys_msg, json_mode=use_object_json_mode)
+            elif ep.provider == "cloudflare":
+                result = _call_cloudflare_text(ep.model, prompt, sys_msg)
+            elif ep.provider == "ollama":
+                result = _call_ollama_text(prompt, sys_msg, json_mode=use_object_json_mode)
+
+            if not result or not str(result).strip():
+                raise _JsonFormatError(f"Empty JSON response from {prov_desc}")
+
+            try:
+                candidates = extract_json_candidates(result, preferred_type=soft_preferred_type or required_types)
+            except ValueError as json_err:
+                raise _JsonFormatError(str(json_err)) from json_err
+
+            parsed = None
+            last_rejection = ""
+            for cand in candidates:
+                if cand is None or not isinstance(cand, required_types):
+                    last_rejection = f"Unexpected JSON type {type(cand).__name__}; expected {required_types}"
+                    continue
+                if isinstance(norm_response_schema, dict) and norm_response_schema:
+                    schema_err = _validate_against_response_schema(cand, norm_response_schema)
+                    if schema_err:
+                        last_rejection = f"Response schema validation failed: {schema_err}"
+                        continue
+                parsed = cand
+                break
+
+            if parsed is None:
+                raise _JsonFormatError(last_rejection or f"No eligible JSON candidate from {prov_desc}")
+
+            ep.record_success(expected_gen=attempt_gen)
+            return parsed
+
+        except _JsonFormatError as jfe:
+            next_ep = chain[idx + 1] if idx + 1 < len(chain) else None
+            next_desc = f"{next_ep.provider}:{next_ep.model}" if next_ep else "None"
+            _log_switch(prov_desc, next_desc, "JSON format/schema error (no text cooldown)")
+            last_error = jfe
+        except ModelUnavailableError as mue:
+            ep.put_on_cooldown(86400.0, "Model Deprecated/404", str(mue))
+            next_ep = chain[idx + 1] if idx + 1 < len(chain) else None
+            next_desc = f"{next_ep.provider}:{next_ep.model}" if next_ep else "None"
+            _log_switch(prov_desc, next_desc, "Model Unavailable (404)")
+            last_error = mue
+        except QuotaExhaustedError as qe:
+            cooldown_time = (
+                qe.retry_after_sec
+                if (qe.retry_after_sec is not None and qe.retry_after_sec > 0.0)
+                else (3600.0 if qe.is_daily else 60.0)
+            )
+            ep.put_on_cooldown(cooldown_time, "Rate limit / Quota 429", str(qe))
+            next_ep = chain[idx + 1] if idx + 1 < len(chain) else None
+            next_desc = f"{next_ep.provider}:{next_ep.model}" if next_ep else "None"
+            _log_switch(prov_desc, next_desc, f"HTTP 429 Quota Exhausted ({'Daily' if qe.is_daily else 'RPM'})")
+            last_error = qe
+        except Exception as e:
+            err_msg = str(e)
+            ep.put_on_cooldown(20.0, "API Error", err_msg)
+            next_ep = chain[idx + 1] if idx + 1 < len(chain) else None
+            next_desc = f"{next_ep.provider}:{next_ep.model}" if next_ep else "None"
+            _log_switch(prov_desc, next_desc, f"Error: {err_msg[:60]}")
+            last_error = e
+
+    if last_error:
+        raise last_error
+    raise RuntimeError("All available AI router endpoints failed for JSON task.")
 
 
 def route_vision(
@@ -908,7 +1502,8 @@ def route_vision(
     last_error: Optional[Exception] = None
 
     for idx, ep in enumerate(chain):
-        if not ep.is_available():
+        attempt_gen = ep.try_acquire_gen()
+        if attempt_gen is None:
             continue
 
         prov_desc = f"{ep.provider}:{ep.model}"
@@ -916,15 +1511,15 @@ def route_vision(
             _log_router(f"[{label}] Analyzing {len(image_paths)} frame(s) via {prov_desc} (Tier {ep.tier})...")
             if ep.provider == "gemini":
                 txt = _call_gemini_vision(ep.model, image_paths, prompt, system_instruction)
-                ep.record_success()
+                ep.record_success(expected_gen=attempt_gen)
                 return {"provider": prov_desc, "analysis": txt}
             elif ep.provider == "openrouter":
                 txt = _call_openrouter_vision(ep.model, image_paths, prompt, system_instruction)
-                ep.record_success()
+                ep.record_success(expected_gen=attempt_gen)
                 return {"provider": prov_desc, "analysis": txt}
             elif ep.provider == "local_cv":
                 cv_result = _call_opencv_mediapipe_vision_fallback(image_paths, prompt)
-                ep.record_success()
+                ep.record_success(expected_gen=attempt_gen)
                 return cv_result
 
         except QuotaExhaustedError as qe:
@@ -956,7 +1551,8 @@ def route_transcribe(
     last_error: Optional[Exception] = None
 
     for idx, ep in enumerate(chain):
-        if not ep.is_available():
+        attempt_gen = ep.try_acquire_gen()
+        if attempt_gen is None:
             continue
 
         prov_desc = f"{ep.provider}:{ep.model}"
@@ -965,12 +1561,12 @@ def route_transcribe(
             if ep.provider == "groq":
                 res = _call_groq_whisper(audio_path)
                 if res and res.get("words"):
-                    ep.record_success()
+                    ep.record_success(expected_gen=attempt_gen)
                     return res
             elif ep.provider == "faster_whisper":
                 res = _call_faster_whisper_local(audio_path)
                 if res and res.get("words"):
-                    ep.record_success()
+                    ep.record_success(expected_gen=attempt_gen)
                     return res
 
         except QuotaExhaustedError as qe:
@@ -990,8 +1586,74 @@ def route_transcribe(
 # ==============================================================================
 # STATUS TRACKER (FOR DASHBOARD & GET /api/ai/router_status)
 # ==============================================================================
-_ROUTER_STATUS_CACHE: Dict[str, Any] = {}
-_ROUTER_STATUS_CACHE_TIME: float = 0.0
+_ROUTER_STATUS_SNAPSHOT: Tuple[Optional[Dict[str, Any]], float, int] = (None, 0.0, -1)
+_OLLAMA_PROBE_LOCK = threading.Lock()
+_OLLAMA_PROBE_CACHE: Dict[str, Any] = {
+    "host": "",
+    "checked_at": 0.0,
+    "ready": False,
+    "refreshing": False,
+    "gen": 0,
+}
+
+
+def _refresh_ollama_probe_worker(host: str, probe_token: int) -> None:
+    ready = False
+    try:
+        probe_res = requests.get(f"{host}/api/tags", timeout=3.0)
+        if probe_res.status_code == 200:
+            models = [m.get("name") for m in probe_res.json().get("models", []) if isinstance(m, dict) and m.get("name")]
+            ready = len(models) > 0
+    except Exception:
+        ready = False
+    with _OLLAMA_PROBE_LOCK:
+        # Ignore stale completion if host or generation token changed while in-flight
+        if _OLLAMA_PROBE_CACHE.get("host") != host or int(_OLLAMA_PROBE_CACHE.get("gen", 0)) != probe_token:
+            return
+        _OLLAMA_PROBE_CACHE["checked_at"] = time.monotonic()
+        _OLLAMA_PROBE_CACHE["ready"] = ready
+        _OLLAMA_PROBE_CACHE["refreshing"] = False
+        _OLLAMA_PROBE_CACHE["gen"] = probe_token + 1
+
+
+def _is_ollama_ready(cache_ttl: float = 15.0) -> Tuple[bool, int]:
+    """Non-blocking cached readiness reader; refreshes per-host asynchronously via generation token."""
+    host = _resolve_ollama_host()
+    if not host:
+        with _OLLAMA_PROBE_LOCK:
+            if _OLLAMA_PROBE_CACHE.get("host") != "":
+                _OLLAMA_PROBE_CACHE["host"] = ""
+                _OLLAMA_PROBE_CACHE["checked_at"] = 0.0
+                _OLLAMA_PROBE_CACHE["ready"] = False
+                _OLLAMA_PROBE_CACHE["refreshing"] = False
+                _OLLAMA_PROBE_CACHE["gen"] = int(_OLLAMA_PROBE_CACHE.get("gen", 0)) + 1
+            return False, int(_OLLAMA_PROBE_CACHE.get("gen", 0))
+    now = time.monotonic()
+    should_spawn = False
+    spawn_token = 0
+    with _OLLAMA_PROBE_LOCK:
+        if _OLLAMA_PROBE_CACHE["host"] != host:
+            _OLLAMA_PROBE_CACHE["host"] = host
+            _OLLAMA_PROBE_CACHE["checked_at"] = 0.0
+            _OLLAMA_PROBE_CACHE["ready"] = False
+            _OLLAMA_PROBE_CACHE["refreshing"] = False
+            _OLLAMA_PROBE_CACHE["gen"] = int(_OLLAMA_PROBE_CACHE.get("gen", 0)) + 1
+        stale = _OLLAMA_PROBE_CACHE["checked_at"] == 0.0 or (now - float(_OLLAMA_PROBE_CACHE["checked_at"])) >= cache_ttl
+        cached_ready = bool(_OLLAMA_PROBE_CACHE["ready"])
+        cached_gen = int(_OLLAMA_PROBE_CACHE.get("gen", 0))
+        if stale and not _OLLAMA_PROBE_CACHE["refreshing"]:
+            _OLLAMA_PROBE_CACHE["refreshing"] = True
+            should_spawn = True
+            spawn_token = cached_gen
+    if should_spawn:
+        try:
+            threading.Thread(target=_refresh_ollama_probe_worker, args=(host, spawn_token), daemon=True).start()
+        except Exception:
+            with _OLLAMA_PROBE_LOCK:
+                if _OLLAMA_PROBE_CACHE.get("host") == host and int(_OLLAMA_PROBE_CACHE.get("gen", 0)) == spawn_token:
+                    _OLLAMA_PROBE_CACHE["refreshing"] = False
+    return cached_ready, cached_gen
+
 
 def get_router_status() -> Dict[str, Any]:
     """
@@ -1000,88 +1662,106 @@ def get_router_status() -> Dict[str, Any]:
       - Return {"ok": True, "available": True|False, "active_provider": "...", "active_model": "...", "status_label": "...", "fallback_chain": [...], ...}
       - Accurate available: False and "Offline / Check API Key" when no valid provider is configured.
     """
-    global _ROUTER_STATUS_CACHE, _ROUTER_STATUS_CACHE_TIME
+    global _ROUTER_STATUS_SNAPSHOT
     now = time.time()
-    if _ROUTER_STATUS_CACHE and (now - _ROUTER_STATUS_CACHE_TIME) < 5.0:
-        return _ROUTER_STATUS_CACHE
+    has_ollama, ollama_gen = _is_ollama_ready()
+    snap_res, snap_ts, snap_gen = _ROUTER_STATUS_SNAPSHOT
+    if snap_res is not None and (now - snap_ts) < 5.0 and snap_gen == ollama_gen:
+        return snap_res
 
     has_gemini = bool(get_env_var("GEMINI_API_KEY") or GEMINI_API_KEY)
     has_groq = bool(get_env_var("GROQ_API_KEY") or GROQ_API_KEY)
     has_openrouter = bool(get_env_var("OPENROUTER_API_KEY") or OPENROUTER_API_KEY)
     has_cf = bool((get_env_var("CF_ACCOUNT_ID") or CF_ACCOUNT_ID) and (get_env_var("CF_API_TOKEN") or CF_API_TOKEN))
-    has_ollama = bool(OLLAMA_HOST)
 
     has_local_whisper = HAS_FASTER_WHISPER
 
-    # Determine active primary provider and model
-    # Priority: Gemini -> Groq -> OpenRouter -> Cloudflare -> Ollama
+    # Determine active primary provider and model using both credentials and live registry cooldown state
+    cred_map = {
+        "groq": has_groq,
+        "gemini": has_gemini,
+        "openrouter": has_openrouter,
+        "cloudflare": has_cf,
+        "ollama": has_ollama,
+    }
+    label_map = {
+        "groq": "Online / Ready (Groq Free)",
+        "gemini": "Online / Ready (Gemini)",
+        "openrouter": "Online / Ready (OpenRouter Free)",
+        "cloudflare": "Online / Ready (Cloudflare Workers AI)",
+        "ollama": "Online / Ready (Local Ollama)",
+    }
+
+    def _ep_ready(task_type: str, prov: str, mod: str, cred_ok: bool) -> bool:
+        if not cred_ok:
+            return False
+        ep = ROUTER_REGISTRY.get_endpoint(task_type, prov, mod)
+        return ep.is_available() if ep is not None else cred_ok
+
     active_provider = "none"
     active_model = "none"
     status_label = "Offline / Check API Key"
     is_available = False
 
-    if has_gemini:
-        is_available = True
-        active_provider = "gemini"
-        active_model = "gemini-2.5-flash"
-        status_label = "Online / Ready (Gemini)"
-    elif has_groq:
-        is_available = True
-        active_provider = "groq"
-        active_model = "llama-3.3-70b-versatile"
-        status_label = "Online / Ready (Groq Free)"
-    elif has_openrouter:
-        is_available = True
-        active_provider = "openrouter"
-        active_model = "meta-llama/llama-3.2-3b-instruct:free"
-        status_label = "Online / Ready (OpenRouter Free)"
-    elif has_cf:
-        is_available = True
-        active_provider = "cloudflare"
-        active_model = "@cf/meta/llama-3.1-8b-instruct"
-        status_label = "Online / Ready (Cloudflare Workers AI)"
-    elif has_ollama:
-        is_available = True
-        active_provider = "ollama"
-        active_model = "llama3:latest"
-        status_label = "Online / Ready (Local Ollama)"
-    elif has_local_whisper:
-        is_available = False
+    for ep in ROUTER_REGISTRY.get_chain("text"):
+        if _ep_ready("text", ep.provider, ep.model, cred_map.get(ep.provider, False)):
+            is_available = True
+            active_provider = ep.provider
+            active_model = ep.model
+            status_label = label_map.get(ep.provider, f"Online / Ready ({ep.provider})")
+            break
+
+    if not is_available and has_local_whisper:
         active_provider = "faster_whisper"
         active_model = "local-auto-size"
         status_label = "Offline / Check API Key"
 
+    def _ep_ready_for_row(ep: ModelEndpoint) -> bool:
+        if ep.provider == "faster_whisper":
+            return has_local_whisper and ep.is_available()
+        if ep.provider == "local_cv":
+            return ep.is_available()
+        return _ep_ready(ep.task_type, ep.provider, ep.model, cred_map.get(ep.provider, False))
+
+    ordered_chains = (
+        ("text", ROUTER_REGISTRY.get_chain("text")),
+        ("vision", ROUTER_REGISTRY.get_chain("vision")),
+        ("audio", ROUTER_REGISTRY.get_chain("audio")),
+    )
     fallback_chain = [
-        {"provider": "gemini", "model": "gemini-2.5-flash", "tier": 1, "task": "text/vision", "available": has_gemini},
-        {"provider": "groq", "model": "whisper-large-v3-turbo", "tier": 1, "task": "audio", "available": has_groq},
-        {"provider": "groq", "model": "llama-3.3-70b-versatile", "tier": 1, "task": "text", "available": has_groq},
-        {"provider": "faster_whisper", "model": "local-auto-size", "tier": 2, "task": "audio", "available": has_local_whisper},
-        {"provider": "openrouter", "model": "meta-llama/llama-3.2-3b-instruct:free", "tier": 3, "task": "text", "available": has_openrouter},
-        {"provider": "cloudflare", "model": "@cf/meta/llama-3.1-8b-instruct", "tier": 4, "task": "text", "available": has_cf},
-        {"provider": "ollama", "model": "llama3:latest", "tier": 5, "task": "text/vision", "available": has_ollama}
+        {
+            "provider": ep.provider,
+            "model": ep.model,
+            "tier": ep.tier,
+            "task": task_name,
+            "available": _ep_ready_for_row(ep),
+        }
+        for task_name, chain_items in ordered_chains
+        for ep in chain_items
     ]
 
     endpoints_info = []
     for key, ep in ROUTER_REGISTRY.endpoints.items():
-        is_avail = ep.is_available()
-        # Verify credentials exist
-        if ep.provider == "gemini" and not has_gemini:
-            is_avail = False
-        elif ep.provider == "groq" and not has_groq:
-            is_avail = False
-        elif ep.provider == "openrouter" and not has_openrouter:
-            is_avail = False
-        elif ep.provider == "cloudflare" and not has_cf:
-            is_avail = False
+        is_avail = _ep_ready_for_row(ep)
 
         cooldown_remaining = max(0.0, round(ep.cooldown_until - now, 1)) if ep.status == "COOLDOWN" else 0.0
+        if is_avail:
+            ep_status_str = "HEALTHY"
+        elif ep.status == "COOLDOWN":
+            ep_status_str = "COOLDOWN"
+        elif ep.provider == "faster_whisper":
+            ep_status_str = "UNAVAILABLE"
+        elif ep.provider == "ollama":
+            ep_status_str = "UNCONFIGURED"
+        else:
+            ep_status_str = "NO_API_KEY"
         endpoints_info.append({
             "key": key,
             "task_type": ep.task_type,
             "provider": ep.provider,
             "model": ep.model,
             "tier": ep.tier,
-            "status": "HEALTHY" if is_avail else ("COOLDOWN" if ep.status == "COOLDOWN" else "NO_API_KEY"),
+            "status": ep_status_str,
             "available": is_avail,
             "cooldown_remaining_sec": cooldown_remaining,
             "cooldown_reason": ep.cooldown_reason,
@@ -1112,6 +1792,5 @@ def get_router_status() -> Dict[str, Any]:
         "configured_providers": configured_keys,
         "endpoints": endpoints_info
     }
-    _ROUTER_STATUS_CACHE = result
-    _ROUTER_STATUS_CACHE_TIME = now
+    _ROUTER_STATUS_SNAPSHOT = (result, now, ollama_gen)
     return result

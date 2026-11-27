@@ -46,8 +46,24 @@ QA_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 LATEST_REPORT_PATH = QA_REPORTS_DIR / "latest_qa_report.json"
 
 
-def ensure_studio_server_running(host: str = "127.0.0.1", port: int = 8765) -> bool:
-    """Verifies http://127.0.0.1:8765 is responsive, spawning a thread if needed."""
+def resolve_active_studio_url(override_url: Optional[str] = None) -> str:
+    """Resolves the active local Studio URL from an explicit override or workspace discovery."""
+    if override_url and str(override_url).strip():
+        return str(override_url).strip().rstrip("/")
+    url_file = WORKSPACE_DIR / "active_server_url.txt"
+    if url_file.is_file():
+        try:
+            raw = url_file.read_text(encoding="utf-8").strip()
+            import re
+            if re.fullmatch(r"https?://(?:127\.0\.0\.1|localhost):\d{2,5}/?", raw):
+                return raw.rstrip("/")
+        except Exception:
+            pass
+    return "http://127.0.0.1:8770"
+
+
+def ensure_studio_server_running(host: str = "127.0.0.1", port: int = 8770) -> bool:
+    """Verifies http://<host>:<port> is responsive, spawning a thread if needed."""
     url = f"http://{host}:{port}/"
     try:
         with urllib.request.urlopen(url, timeout=2) as resp:
@@ -69,7 +85,7 @@ def ensure_studio_server_running(host: str = "127.0.0.1", port: int = 8765) -> b
         return False
 
 
-def run_api_contract_tests(base_url: str = "http://127.0.0.1:8765") -> List[Dict[str, Any]]:
+def run_api_contract_tests(base_url: str = "http://127.0.0.1:8770") -> List[Dict[str, Any]]:
     """Runs Check 8, 17, 18, 19: API Contract Smoke Tests."""
     bugs = []
 
@@ -355,23 +371,37 @@ def check_creator_avatars_exist() -> List[Dict[str, Any]]:
     return bugs
 
 
-def run_full_site_audit(target_url: str = "http://127.0.0.1:8765") -> Dict[str, Any]:
+def run_full_site_audit(target_url: Optional[str] = None) -> Dict[str, Any]:
     """
     Main Autonomous Headless Browser QA Inspector.
     Executes the strict 20-point audit via Playwright Chromium at 1920x1080.
     """
-    print(f"\n{'='*75}\n[QAInspector] Starting Autonomous 20-Point QA Site Audit on {target_url}...\n{'='*75}")
+    resolved_url = resolve_active_studio_url(target_url)
+    import urllib.parse
+    parsed_u = urllib.parse.urlparse(resolved_url)
+    target_host = parsed_u.hostname or "127.0.0.1"
+    target_port = parsed_u.port or 8770
+
+    print(f"\n{'='*75}\n[QAInspector] Starting Autonomous 20-Point QA Site Audit on {resolved_url}...\n{'='*75}")
     start_time = time.time()
     bugs: List[Dict[str, Any]] = []
     screenshots_taken: List[str] = []
 
-    # Ensure studio server is live
-    server_ok = ensure_studio_server_running()
+    # Probe resolved_url directly preserving its scheme; start local HTTP server only when eligible
+    server_ok = False
+    try:
+        with urllib.request.urlopen(f"{resolved_url}/", timeout=2) as resp:
+            if resp.status == 200:
+                server_ok = True
+    except Exception:
+        server_ok = False
+    if not server_ok and parsed_u.scheme == "http" and target_host in ("127.0.0.1", "localhost"):
+        server_ok = ensure_studio_server_running(host=target_host, port=target_port)
     if not server_ok:
         bugs.append({
             "id": "SERVER_UNAVAILABLE", "category": "network",
-            "selector_or_endpoint": target_url,
-            "error": "Could not connect to studio server on 127.0.0.1:8765",
+            "selector_or_endpoint": resolved_url,
+            "error": f"Could not connect to studio server on {resolved_url}",
             "suggested_file": "backend/studio_server.py"
         })
         report = {
@@ -386,7 +416,7 @@ def run_full_site_audit(target_url: str = "http://127.0.0.1:8765") -> Dict[str, 
 
     # Checks 8, 17, 18: API Contract smoke tests
     print("[QAInspector] Running API Contract Smoke Tests...")
-    bugs.extend(run_api_contract_tests(target_url))
+    bugs.extend(run_api_contract_tests(resolved_url))
 
     # Check 9: Subtitles & Artifacts
     print("[QAInspector] Running Subtitles & Artifacts Integrity Check...")
@@ -412,8 +442,8 @@ def run_full_site_audit(target_url: str = "http://127.0.0.1:8765") -> Dict[str, 
             page.on("pageerror", lambda err: page_errors.append(str(err)))
             page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
 
-            print(f"[QAInspector] Navigating to {target_url}...")
-            page.goto(target_url, wait_until="networkidle", timeout=30000)
+            print(f"[QAInspector] Navigating to {resolved_url}...")
+            page.goto(resolved_url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(2000)
 
             # Check 1: Console & Page Errors

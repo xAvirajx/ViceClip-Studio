@@ -483,6 +483,23 @@ def analyze_video_dna(
         notes=notes
     )
 
+    # 7b. Compile executable StyleDNA JSON specification for Scene Graph Renderer
+    style_dna_path = ""
+    archetype_id = ""
+    try:
+        from backend.style_dna_compiler import compile_style_dna_from_reference
+        c_dna = compile_style_dna_from_reference(
+            video_path=video_path,
+            notes=notes,
+            creator_handle=notes.split()[0] if notes and notes.startswith("@") else "@creator",
+            output_blueprint_dir=BLUEPRINTS_DIR / item_id
+        )
+        style_dna_path = str(BLUEPRINTS_DIR / item_id / "style_dna.json")
+        archetype_id = c_dna.archetype_id
+        print(f"[EditingBrain] 🧬 Compiled executable style_dna.json -> {style_dna_path}")
+    except Exception as dna_err:
+        print(f"[EditingBrain] StyleDNA compilation note: {dna_err}")
+
     return {
         "id": item_id,
         "title": inferred_title,
@@ -491,6 +508,8 @@ def analyze_video_dna(
         "source_file": str(video_path.relative_to(BASE_DIR)) if BASE_DIR in video_path.parents else str(video_path),
         "thumbnail": str(thumb_path.relative_to(BASE_DIR)) if (thumb_path.exists() and BASE_DIR in thumb_path.parents) else (str(thumb_path) if thumb_path.exists() else ""),
         "blueprint": str(blueprint_file.relative_to(BASE_DIR)) if BASE_DIR in blueprint_file.parents else str(blueprint_file),
+        "style_dna": style_dna_path,
+        "archetype_id": archetype_id,
         "duration": round(total_dur, 2),
         "cuts_detected": cut_count,
         "cut_pace_sec": avg_cut,

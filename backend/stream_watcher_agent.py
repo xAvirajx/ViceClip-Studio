@@ -1269,44 +1269,103 @@ class StreamWatcherAgent:
             job_id = f"job_live_{int(time.time())}_{name}"
             clip_id = f"{name}_{int(time.time())}"
 
-            # Register into garage as ready_to_post
-            clip_entry = {
-                "clip_id": f"garage_{clip_id}",
-                "title": viral_title,
-                "creator": display,
-                "creator_name": name,
-                "stream_title": stream_title,
-                "game": game,
-                "status": "ready_to_post",
-                "mood": mood,
-                "virality_score": virality_score,
-                "aspect_ratio": "9:16_split",
-                "top_reactions": keywords[:4],
-                "caption": caption,
-                "hashtags": hashtags,
-                "video_path": str(raw_clip_path),
-                "video_url": f"/media/workspace/raw_live_clips/{raw_clip_path.name}",
-                "thumbnail_path": "",
-                "thumbnail_url": "",
-                "duration": 50.0,
-                "job_id": job_id
-            }
-            add_clip_to_garage(clip_entry)
+            from backend.clip_garage import add_clip_to_garage, sync_ready_clip_to_garage, update_garage_clip
 
-            # Trigger 6-Layer Viral Editor Pipeline
+            garage_id = f"garage_{clip_id}"
+            garage_registered = False
             try:
-                from backend.viral_editor_v3 import edit_viral_clip_v3
-                edit_viral_clip_v3(
-                    raw_video_path=str(raw_clip_path),
-                    clip_id=clip_id,
-                    creator_name=name,
-                    ratio_mode="9:16_split",
-                    style_name="phonk_clutch",
-                    hook_title=hook_banner,
-                    impact_typography=True
+                # Register into garage as non-publishable until v4 render + QA pass
+                clip_entry = {
+                    "clip_id": garage_id,
+                    "title": viral_title,
+                    "creator": display,
+                    "creator_name": name,
+                    "stream_title": stream_title,
+                    "game": game,
+                    "status": "processing",
+                    "qa_passed": False,
+                    "live_auto_render": True,
+                    "mood": mood,
+                    "virality_score": virality_score,
+                    "aspect_ratio": "9:16_split",
+                    "top_reactions": keywords[:4],
+                    "caption": caption,
+                    "hashtags": hashtags,
+                    "video_path": str(raw_clip_path),
+                    "video_url": f"/media/workspace/raw_live_clips/{raw_clip_path.name}",
+                    "thumbnail_path": "",
+                    "thumbnail_url": "",
+                    "duration": 50.0,
+                    "job_id": job_id
+                }
+                add_clip_to_garage(clip_entry)
+                garage_registered = True
+
+                # Trigger Unified v4 Motion Renderer + QA Gate Pipeline
+                from backend.v4_motion_renderer import render_candidate_clip_v4, get_media_duration
+                from backend.render_qa_gate import RenderQAGate
+                clip_dur = get_media_duration(raw_clip_path)
+                raw_trig = spike_record.get("trigger_offset_sec")
+                if raw_trig is not None:
+                    trig_s = min(max(0.0, float(raw_trig)), clip_dur)
+                    win_end = min(clip_dur, max(trig_s + 10.0, min(clip_dur, 45.0)))
+                    win_start = max(0.0, win_end - 45.0)
+                else:
+                    win_end = clip_dur
+                    win_start = max(0.0, clip_dur - 45.0)
+                render_res = render_candidate_clip_v4(
+                    candidate={
+                        "slug": clip_id,
+                        "title": viral_title,
+                        "honest_hook": hook_banner,
+                        "start_sec": win_start,
+                        "end_sec": win_end,
+                        "story_category": "gameplay_chaos" if mood == "phonk_clutch" else "comedy_reaction",
+                    },
+                    vod_path=raw_clip_path,
                 )
-                _log_clipper(f"✓ {display} clip edited & ready for IST posting!")
+                RenderQAGate().verify_clip_pair(clip_id, extract_proof_frames=True, source_vod_path=raw_clip_path)
+                files_map = render_res.get("files", {}) if isinstance(render_res, dict) else {}
+                master_p = files_map.get("master_mp4") or str(raw_clip_path)
+                thumb_p = files_map.get("thumbnail_jpg") or ""
+                sync_res = sync_ready_clip_to_garage(
+                    {
+                        "clip_id": garage_id,
+                        "title": viral_title,
+                        "creator_name": name,
+                        "video_path": master_p,
+                        "thumbnail_path": thumb_p,
+                        "duration": round(win_end - win_start, 2),
+                        "qa_passed": True,
+                        "status": "ready_to_post",
+                    },
+                    require_existing_job_id=job_id,
+                )
+                if isinstance(sync_res, dict) and sync_res.get("success") is False:
+                    err_msg = sync_res.get("error", "Clip removed or superseded during render")
+                    spike_record["status"] = str(sync_res.get("error_code") or "cancelled")
+                    spike_record["error"] = str(err_msg)
+                    self._save_spikes_log()
+                    _log_clipper(f"Skipped promotion for {garage_id}: {err_msg}")
+                else:
+                    spike_record["status"] = "ready_to_post"
+                    self._save_spikes_log()
+                    _log_clipper(f"✓ {display} clip edited & QA-verified for IST posting!")
             except Exception as ex:
+                spike_record["status"] = "failed"
+                spike_record["error"] = str(ex)
+                self._save_spikes_log()
+                if garage_registered:
+                    try:
+                        rev_res = update_garage_clip(
+                            garage_id,
+                            {"status": "render_failed", "qa_passed": False, "error": str(ex)},
+                            require_job_id=job_id,
+                        )
+                        if not rev_res.get("success"):
+                            _log_clipper(f"⚠️ Garage render_failed status write failed for {garage_id}: {rev_res.get('error')}")
+                    except Exception as rev_ex:
+                        _log_clipper(f"⚠️ Garage render_failed update error for {garage_id}: {rev_ex}")
                 _log_clipper(f"Viral Editor error: {ex}")
 
     def trigger_manual_spike(self, streamer_name: str) -> Dict[str, Any]:

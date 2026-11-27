@@ -1,0 +1,82 @@
+{
+  "archetype_id": "luxury_cinematic_engine",
+  "name": "Luxury Cinematic / Alexerwn Minimal",
+  "creator_reference": "@ALEXERWN",
+  "layout_mode": "cinema_letterbox_16_9",
+  "gameplay_crop": {
+    "zoom": 1.0,
+    "top_hud_crop_pct": 0.0,
+    "bottom_sub_crop_pct": 0.0
+  },
+  "acts": [
+    {
+      "act_index": 1,
+      "name": "act1_slow_pan",
+      "duration_pct": 0.5,
+      "cut_interval_sec": 2.2,
+      "color_grade": "eq=contrast=1.16:brightness=-0.04:saturation=0.88",
+      "speed_factor": 0.85,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    },
+    {
+      "act_index": 2,
+      "name": "act2_detail_reveal",
+      "duration_pct": 0.5,
+      "cut_interval_sec": 1.8,
+      "color_grade": "eq=contrast=1.20:brightness=-0.02:saturation=0.92",
+      "speed_factor": 0.9,
+      "audio_filter": "",
+      "beat_zoom_kick": false,
+      "overlay_type": "none",
+      "description": ""
+    }
+  ],
+  "title_cards": [
+    {
+      "act_index": 1,
+      "start_pct": 0.05,
+      "duration_sec": 2.0,
+      "line1": "QUIET",
+      "accent_word": "LUXURY",
+      "accent_color": "#E0D7C6",
+      "font_path": "georgiab.ttf",
+      "tracking": 2,
+      "has_drop_shadow": true,
+      "has_glow": false,
+      "scale_animation": "1.00_to_1.06_ease_out",
+      "is_full_black_screen": false,
+      "subtext": ""
+    }
+  ],
+  "caption_policy": {
+    "enabled": false,
+    "mode": "none",
+    "fontsize": 68,
+    "margin_v": 280,
+    "highlight_color": "#FFE600",
+    "primary_color": "#FFFFFF",
+    "outline_width": 4,
+    "shadow_depth": 3,
+    "max_words_per_beat": 3
+  },
+  "audio_recipe": {
+    "bgm_mood": "dark_luxury",
+    "bgm_target_lufs": -16.0,
+    "dialogue_target_lufs": -14.0,
+    "duck_under_speech": true,
+    "punchline_dropout_sec": 0.65,
+    "punchline_duck_db": -40.0,
+    "mute_dialogue_on_drop": false,
+    "asmr_only": false,
+    "master_limiter_db": -0.5
+  },
+  "description": "",
+  "target_presets": [
+    "luxury_cars",
+    "aesthetic_vlog"
+  ],
+  "version": "4.0_sprint10"
+}

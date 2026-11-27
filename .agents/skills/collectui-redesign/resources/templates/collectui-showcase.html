@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CollectUI Redesign — Production Component Showcase</title>
+  <style>
+    :root {
+      --cui-bg-root: #0a0812;
+      --cui-bg-surface: #141122;
+      --cui-bg-surface-raised: #1c182e;
+      --cui-bg-surface-lowest: #0e0c18;
+      --cui-border-subtle: rgba(255, 255, 255, 0.06);
+      --cui-border-default: rgba(255, 255, 255, 0.12);
+      --cui-border-hover: rgba(255, 255, 255, 0.25);
+      --cui-text-primary: #f8fafc;
+      --cui-text-secondary: #94a3b8;
+      --cui-text-muted: #64748b;
+      --cui-text-inverse: #09090b;
+      --cui-accent-gold: #ffe600;
+      --cui-accent-cyan: #00f0ff;
+      --cui-accent-magenta: #ff2e93;
+      --cui-accent-emerald: #10b981;
+      --cui-radius-sm: 6px;
+      --cui-radius-md: 10px;
+      --cui-radius-lg: 16px;
+      --cui-radius-pill: 9999px;
+      --cui-shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --cui-glow-gold: 0 0 20px -3px rgba(255, 230, 0, 0.3);
+      --cui-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* STEP 4: ZERO ROOT SCROLL LEAK */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--cui-bg-root);
+      color: var(--cui-text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    .app-container {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: 64px 1fr;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: var(--cui-bg-surface);
+      border-bottom: 1px solid var(--cui-border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 18px;
+    }
+
+    .badge-pro {
+      background: var(--cui-accent-gold);
+      color: var(--cui-text-inverse);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--cui-radius-pill);
+      letter-spacing: 0.05em;
+    }
+
+    /* SIDEBAR */
+    aside {
+      background: var(--cui-bg-surface-lowest);
+      border-right: 1px solid var(--cui-border-subtle);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--cui-radius-md);
+      color: var(--cui-text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: var(--cui-transition);
+    }
+
+    .nav-item:hover {
+      background: var(--cui-bg-surface-raised);
+      color: var(--cui-text-primary);
+    }
+
+    .nav-item.active {
+      background: rgba(255, 230, 0, 0.1);
+      color: var(--cui-accent-gold);
+      border: 1px solid rgba(255, 230, 0, 0.3);
+    }
+
+    /* MAIN WORKSPACE */
+    main {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    main::-webkit-scrollbar {
+      width: 6px;
+    }
+    main::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(28, 24, 46, 0.8), rgba(20, 17, 34, 0.95));
+      border: 1px solid var(--cui-border-default);
+      border-radius: var(--cui-radius-lg);
+      padding: 24px;
+      box-shadow: var(--cui-shadow-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .metric-card {
+      background: var(--cui-bg-surface);
+      border: 1px solid var(--cui-border-default);
+      border-radius: var(--cui-radius-md);
+      padding: 20px;
+      box-shadow: var(--cui-shadow-md);
+      transition: var(--cui-transition);
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cui-border-hover);
+      box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6), var(--cui-glow-gold);
+    }
+
+    .metric-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cui-text-muted);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--cui-text-primary);
+      margin-bottom: 8px;
+    }
+
+    .metric-trend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cui-accent-emerald);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* FORM CONTROLS: STEP 1 PREVENT WHITE-ON-WHITE */
+    .controls-panel {
+      background: var(--cui-bg-surface);
+      border: 1px solid var(--cui-border-default);
+      border-radius: var(--cui-radius-md);
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    select, input {
+      background: var(--cui-bg-surface-lowest);
+      border: 1px solid var(--cui-border-default);
+      color: var(--cui-text-primary);
+      padding: 10px 14px;
+      border-radius: var(--cui-radius-md);
+      font-size: 14px;
+      outline: none;
+      transition: var(--cui-transition);
+    }
+
+    select:focus, input:focus {
+      border-color: var(--cui-accent-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+    }
+
+    /* STEP 5: 5-STATE BUTTON */
+    .btn-primary {
+      background: var(--cui-accent-gold);
+      color: var(--cui-text-inverse);
+      font-weight: 700;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--cui-radius-md);
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--cui-transition);
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.02);
+      filter: brightness(1.08);
+      box-shadow: var(--cui-glow-gold);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--cui-accent-cyan);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <span>COLLECTUI STUDIO</span>
+        <span class="badge-pro">7-STEP ENGINE</span>
+      </div>
+      <div>
+        <button class="btn-primary" aria-label="Export Production Code">Export Production Code</button>
+      </div>
+    </header>
+
+    <aside>
+      <a href="#dashboard" class="nav-item active">Dashboard</a>
+      <a href="#timeline" class="nav-item">NLE Timeline</a>
+      <a href="#tokens" class="nav-item">Design Tokens</a>
+      <a href="#qa" class="nav-item">Headless QA</a>
+      <a href="#settings" class="nav-item">Settings</a>
+    </aside>
+
+    <main>
+      <div class="hero-banner">
+        <div>
+          <h2>High-Aesthetic UI Redesign Pipeline</h2>
+          <p style="color: var(--cui-text-secondary); margin-top: 6px;">Zero scroll leaks, dark obsidian surfaces, and verified WCAG AA contrast.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="metric-card">
+          <div class="metric-title">Render Pacing</div>
+          <div class="metric-value">1.8s</div>
+          <div class="metric-trend">▲ 24% Retention Boost</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">DOM Geometry Score</div>
+          <div class="metric-value">100/100</div>
+          <div class="metric-trend" style="color: var(--cui-accent-cyan);">● Zero Overlaps</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-title">Accessibility Ratio</div>
+          <div class="metric-value">14.2:1</div>
+          <div class="metric-trend">✓ WCAG 2.1 AA Pass</div>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <label for="preset-select" style="font-size: 14px; color: var(--cui-text-secondary);">Select Preset Archetype:</label>
+        <select id="preset-select" class="cui-select" aria-label="Select Preset Archetype">
+          <option value="meme_comedy">Meme Comedy (Dynamic Zooms)</option>
+          <option value="phonk_clutch">Phonk Clutch (Sigma Grade)</option>
+          <option value="banter_flow">Banter Flow (Two-Host Split)</option>
+          <option value="hype_story">Hype Story (Cinema Letterbox)</option>
+        </select>
+        <button class="btn-primary" aria-label="Apply Redesign Tokens">Apply Redesign</button>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
